@@ -1,0 +1,135 @@
+# Limitations, Open Items and Roadmap
+
+An honest account of what the site does **not** do yet, what the business still needs to
+confirm or supply, and a prioritised list of sensible next steps. Nothing here blocks the
+current release for an online-only WhatsApp-ordered perfume-oil business.
+
+---
+
+## 1. Architectural constraints (by design)
+
+| Constraint | Consequence | Why it is acceptable for now | How to change it later |
+| --- | --- | --- | --- |
+| **No backend / database** | No stock quantities, no order records, no customer accounts, no server-side price enforcement. Orders exist only as WhatsApp messages after the visitor sends them. | The business already sells conversationally on WhatsApp and confirms availability manually. | Add a small serverless API or BaaS; see §4. |
+| **Client-side pricing and promo dates** | Prices and active promotions are computed from the visitor's device date. A device with a wrong clock sees different promotions (never wrong unit prices). | Price changes are rare and announced; promotion windows are days long. | Server-side pricing or pre-rendered snapshots per campaign. |
+| **No online payment** | Customers pay MTN/Orange Mobile Money after confirmation and send a screenshot on WhatsApp. | This is the business's actual process; no gateway integration exists for their accounts yet. | Payment provider / Mobile Money API with a backend and compliance work. |
+| **Client-rendered SPA on GitHub Pages** | First-load deep links return HTTP 404 status while rendering the page via `404.html`; per-route OG tags/titles are static for link scrapers (Google renders JS and uses the updated title; social scrapers mostly do not). | Acceptable for a local business site shared mainly via WhatsApp/TikTok/Google Business Profile; sitemap and meta on home are complete. | Add prerendering/SSG or host with native rewrites and prerender; custom domain. |
+| **Content edited in git** | Changing a price, product, phone number or FAQ requires editing TypeScript files (via GitHub web editor or a developer) and waiting for a deploy (≈ 1–2 min). | Low change frequency (a few times a year) and build-time type safety outweigh CMS overhead. | Headless CMS (e.g. Sanity/Contentful/Decap) feeding the same typed shapes. |
+| **No analytics or cookies** | The business gets no built-in traffic reports, conversion funnels or search-term data. | Privacy, speed and no consent banner. | Add privacy-friendly analytics (e.g. Plausible/Umami) or rely on TikTok/Google Business insights. |
+| **English only, latin font subsets** | No French interface (Cameroon is bilingual) and no non-Latin glyphs. | The supplied business material and audience operate in English. | Add `i18next`/route-prefixed locales and extended font subsets. |
+| **Static app shell + static JSON-LD** | `index.html` duplicates a few facts (phones, `sameAs`, priceRange) from `siteConfig`; they must be kept in sync manually. | Small and stable set of facts, documented in [CONTENT_AND_ASSETS.md](CONTENT_AND_ASSETS.md). | Generate JSON-LD/meta from `siteConfig` in `postbuild.mjs`. |
+| **Manual image pipeline** | Converting new photos to WebP and adding them to `IMAGES`/`assets/source-images` is a manual step. | 36 assets are already curated and documented. | Add an image optimisation script or let a CMS handle transforms. |
+| **Modal focus management** | Menu, filter sheet and cart drawer lock scroll and close on Escape, but do not trap Tab focus or explicitly restore focus to the trigger. | Low risk for small overlays; keyboard users can still operate everything and close with Escape. | Add a focus-trap utility (or Radix/Headless UI dialog). |
+| **No automated browser tests in CI** | Interactive browser QA was ad-hoc (raw CDP scripts outside the repo) and is not re-run on every PR; date-sensitive assertions are tied to December 2026. | Unit tests cover all pricing/promo/message logic; the site has no backend and few interactive paths. | Port the flows to Playwright with a mocked clock in CI. |
+
+---
+
+## 2. Items awaiting confirmation or input from S & N Fragrance World
+
+These are collected from [CONTENT_AND_ASSETS.md](CONTENT_AND_ASSETS.md) §5 and are the
+highest-value follow-ups for accuracy.
+
+| # | Item | Current state | Needed |
+| --- | --- | --- | --- |
+| 1 | **Product descriptions, families and notes** | Empty; neutral fallback “100% undiluted perfume oil, bottled in Cameroon.” Family/notes blocks hidden. | Real per-fragrance descriptions and top/middle/base notes from the business. Do not invent claims. |
+| 2 | **Collections and mood/occasion tags** | Nine curated collections, editorial and provisional (ADR-014); every product is in `gifts` so that collection shows all 26. | Confirm names, membership, which appear on Home; or supply a simpler taxonomy. |
+| 3 | **Popularity ranking and featured flags** | Editorial `popularity` values, 7 `featured: true` (Home shows top 4). | Update from real sales data. |
+| 4 | **Product tints** | Editorial oil colours used by the illustrated fallback for 10 photo-less products. | Prefer real photos for those 10; keep tints only if illustrations remain. |
+| 5 | **Product photos for 10 fragrances** | Illustrated fallback for: VS Sugar Baby, VS Pure Seduction, 212 VIP Women, 212 VIP Men, Hypnotic Poison, Gucci Rush Men, Nebras, Jo Malone Nectar Honey, Chanel No. 5, Musk Tahara. | Clean bottle/label photos in the same style as the existing 16. |
+| 6 | **Facebook page URL** | Links to a Facebook search for “S&N Fragrance World” (no URL on flyers). | Real page URL → `siteConfig.social` and `index.html` `sameAs`. |
+| 7 | **TikTok handle** | Normalised to `@sn_fragrance_world` (`&`/spaces invalid in URLs). | Confirm exact profile URL. |
+| 8 | **WhatsApp ordering number** | `237652279222` (first number on flyers). | Confirm it is the WhatsApp line; update `contact.whatsappNumber` + display if not. |
+| 9 | **Catalogue/brand disclaimer wording** | “Our perfume oils are named after the scent each one is matched to. S & N Fragrance World is not affiliated with the brands those names belong to.” | Confirm wording (or provide preferred legal text). |
+| 10 | **Anniversary 4 × 3 ml deal** | Shown on `/offers` (5,000 FCFA) as an anniversary-only deal; 3 ml is not a catalogue size and has no cart rule, so it cannot be added to the cart online. | Confirm WhatsApp-only ordering for 3 ml, or add a 3 ml size/pack to the catalogue. |
+| 11 | **Testimonials** | Empty; Home invites Google reviews instead of displaying quotes. | Real quotes with customer permission → `siteConfig.testimonials`. |
+| 12 | **Founding story / founder names** | Values-based About narrative only; no names, dates or milestones. | Supply real founding story if wanted. |
+| 13 | **Custom blends** | Mentioned in About/FAQ/sizes as available on request in 30 ml/50 ml via WhatsApp; not a catalogue product. | Confirm sizes, pricing and wording. |
+| 14 | **Delivery and pickup terms** | Saturdays only; Buea 1,000 / out-of-town 1,500 FCFA; transport agencies; pickup at Moki's Garage Tue–Fri 9:00–4:00 PM, “Pickup point only — no walk-in store”. | Confirm fees, days and hours; edit `siteConfig.delivery`/`pickup`. |
+| 15 | **Payment details** | MTN 683 315 497 (Sakwe Melvis) + merchant code `*126*4*802390*amount#`; Orange 692 358 645 (Yannick Bebongnchu). | Confirm they are current. |
+| 16 | **50 ml price change** | 13,000 FCFA from 2026-12-01 (10,000 before retained in history). | Confirm effective date/price. |
+| 17 | **Future promotions** | Only the 12–20 Dec 2026 anniversary is active; 1–12 Dec gift promo is expired and hidden. | Add new campaigns to `promotions.ts` with dates before launch. |
+| 18 | **FAQ, About copy and inquiry topics** | Written from flyer facts and business process. | Review tone and specifics. |
+| 19 | **Email address** | None published (legacy placeholder removed). | Supply an email only if the business wants one shown. |
+| 20 | **Real Google review content** | Only the review link is shown, not review text or star rating (avoids stale/unverified data). | Optionally quote real reviews with permission. |
+
+---
+
+## 3. Known technical limitations worth fixing soon
+
+1. **Static `index.html` metadata for non-home routes** — per-route `<title>`/meta
+   description are correct after JS runs, but `og:*`/`twitter:*` and canonical still
+   describe the home page for shared deep links. Prerendering or a small SSG would fix
+   this and remove the HTTP 404-on-first-hit issue on GitHub Pages.
+2. **`index.html` JSON-LD/meta duplicated from `siteConfig`** — generate at post-build to
+   eliminate drift.
+3. **Focus trap / focus restore** for overlays.
+4. **Announce cart changes** to assistive tech (a polite live region when items are added).
+5. **Playwright E2E in CI** with `page.clock` fixed dates, covering the 61 manual flows.
+6. **Accessibility/performance audits in CI** — Lighthouse CI or axe-core, plus budget for
+   JS/CSS/image sizes.
+7. **Structured product data** — optional `Product`/`ItemList` JSON-LD without fake offers
+   or ratings; could help product rich results once prices are stable enough.
+8. **Sitemap `lastmod`** is the build date for every URL; per-route real modification dates
+   would be more precise if the catalogue grows.
+9. **Design/asset guardrails** — an automated check that every `IMAGES` entry exists in
+   `public/` and every deployed product image is referenced could prevent manifest drift.
+10. **Promotion scheduling ergonomics** — a failing test or build warning when two active
+    promotions share the same `featuredRank` and both define conflicting cart rules for the
+    same size would catch mistakes early.
+
+---
+
+## 4. Suggested roadmap
+
+### Phase 1 — Content completion (no engineering blockers)
+
+- Collect items 1–5, 6–9, 10, 12–19 from §2 from the owner; update data files; add
+  confirmations to [CONTENT_AND_ASSETS.md](CONTENT_AND_ASSETS.md).
+- Replace the 10 illustrated products with real photos.
+- Add future promotions before their start dates.
+
+### Phase 2 — Hardening the current static site
+
+- Generate JSON-LD/meta/sitemap details from `siteConfig`/`catalog.ts` in post-build.
+- Port browser QA to Playwright in CI (fixed clock, sub-path build, deep links).
+- Add focus trap and live-region announcements; run axe/Lighthouse and fix findings.
+- Consider prerendering routes for ideal SEO/social previews.
+- Add a custom domain (e.g. `snfragranceworld.cm`) with `BASE_PATH=/` and HTTPS, if the
+  business acquires one.
+
+### Phase 3 — Deeper commerce (only if business needs grow)
+
+- **Lightweight order intake backend**: serverless function (Cloudflare Workers / Vercel
+  / Netlify) + database to store order requests and optionally notify WhatsApp/SMS/email.
+  Keep client pricing as a display aid but re-price on the server.
+- **Headless CMS** for non-technical editing of products, prices, promotions, delivery,
+  FAQ and testimonials, with scheduled publishing for campaigns.
+- **Online payments**: Mobile Money aggregator (MTN/Orange Cameroun via a payment
+  provider) once volume justifies fees and compliance; order status and payment proof
+  tracking.
+- **Accounts / order history** and stock flags (“in stock / low / made to order”).
+- **French localisation** (and possibly Cameroon Pidgin/English copy review), currency
+  formatting unchanged (FCFA).
+- **Analytics & marketing**: privacy-friendly analytics, campaign links (UTM) from TikTok,
+  Google Business Profile, and WhatsApp click tracking.
+
+### Phase 4 — Scale and operational maturity
+
+- CDN image transforms or AVIF/WebP responsive `srcset` generation at build.
+- Automated visual regression snapshots for key pages.
+- Uptime and broken-link monitoring; scheduled link/audit checks.
+- Expand to physical pickup scheduling, delivery-zone selection with richer address input,
+  and inventory-aware availability if the catalogue and order volume grow.
+
+---
+
+## 5. Maintenance quick reference
+
+| Task | Where to look |
+| --- | --- |
+| Change a price / product / promotion | [CATALOGUE_AND_PRICING.md](CATALOGUE_AND_PRICING.md) |
+| Change a phone, fee, FAQ or pickup/payment text | `src/data/config.ts` (+ duplicate facts in `index.html`); [CONTENT_AND_ASSETS.md](CONTENT_AND_ASSETS.md) §6 |
+| Add/replace a photo | [CONTENT_AND_ASSETS.md](CONTENT_AND_ASSETS.md), `public/images/**`, `src/data/images.ts` |
+| Deploy / rollback / custom domain | [DEPLOYMENT.md](DEPLOYMENT.md) |
+| Run checks and manual QA | [TESTING_AND_QA.md](TESTING_AND_QA.md) |
+| Review architecture and ADRs | [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md) |

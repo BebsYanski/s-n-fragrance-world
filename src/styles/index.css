@@ -1,0 +1,98 @@
+@import 'tailwindcss';
+
+/* ------------------------------------------------------------------ */
+/*  S & N Fragrance World — design tokens                             */
+/*  Palette: near-black ink, champagne gold, warm ivory.              */
+/* ------------------------------------------------------------------ */
+@theme {
+  --font-serif: 'Cormorant Garamond', 'Times New Roman', Georgia, serif;
+  --font-sans: 'Jost', ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  --color-ink: #16130f;
+  --color-ink-2: #221d17;
+  --color-ink-3: #2f2820;
+  --color-gold: #cfae74;
+  --color-gold-soft: #e4cfa4;
+  --color-gold-deep: #7d5d25;
+  --color-ivory: #fbf8f2;
+  --color-cream: #f4ede1;
+  --color-sand: #e7dcc9;
+  --color-taupe: #b3a48d;
+  --color-body: #4a4238;
+  --color-muted: #675e52;
+  --color-bronze: #9a5f27;
+  --color-whatsapp: #1f7a4d;
+  --color-whatsapp-dark: #186540;
+  --color-danger: #a3322a;
+
+  --ease-luxe: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-ivory);
+    color: var(--color-ink);
+    min-height: 100vh;
+  }
+
+  ::selection {
+    background-color: var(--color-gold-soft);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+
+  /* Light surfaces need a darker focus ring to stay visible */
+  .surface-light :focus-visible {
+    outline-color: var(--color-gold-deep);
+  }
+
+  img {
+    max-width: 100%;
+  }
+}
+
+@utility no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility container-luxe {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1320px;
+  padding-inline: 1.25rem;
+  @media (min-width: 640px) {
+    padding-inline: 1.5rem;
+  }
+  @media (min-width: 1024px) {
+    padding-inline: 2.5rem;
+  }
+}

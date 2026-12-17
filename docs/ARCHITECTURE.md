@@ -1,0 +1,321 @@
+# Architecture
+
+This document describes how the S & N Fragrance World website is structured and why.
+Requirements are in [SRS.md](SRS.md); the reasoning behind individual choices is recorded
+as ADRs in [DECISIONS.md](DECISIONS.md).
+
+## 1. System context
+
+The system is a **static single-page application** with **no backend**. It is compiled at
+build time and hosted on GitHub Pages. The only runtime interaction with a third party is
+a user-initiated navigation to WhatsApp.
+
+```
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ Build time (GitHub Actions, Node 22)                                         │
+│                                                                              │
+│  src/data/*.ts ──┐                                                           │
+│  src/**/*.tsx ───┼─► tsc --noEmit ─► vite build ─► dist/ (hashed JS/CSS,     │
+│  public/** ──────┘                                  images, fonts, icons)    │
+│                                        │                                     │
+│                                        ▼                                     │
+│                              scripts/postbuild.mjs                           │
+│                    • replace __SITE_URL__ in index.html                      │
+│                    • write 404.html (SPA fallback for GitHub Pages)          │
+│                    • import src/data/catalog.ts → sitemap.xml                │
+│                    • write robots.txt                                        │
+└──────────────────────────────────────┬───────────────────────────────────────┘
+                                       ▼
+                          GitHub Pages (HTTPS, static)
+                                       │
+                    ┌──────────────────┴──────────────────┐
+                    ▼                                     ▼
+            Visitor's browser                     GitHub review page link
+            ┌─────────────────────────────┐       (external)
+            │ React SPA                   │
+            │  • reads bundled data       │
+            │  • localStorage sn-order-v1 │
+            │  • wa.me/237652279222 ──────┼──────► WhatsApp (external)
+            │  • tel:, TikTok, Google     │
+            └─────────────────────────────┘
+```
+
+### Trust and data boundaries
+
+- **Business data** is authored in `src/data/` and bundled at build time. There is no
+  runtime API or CMS.
+- **Visitor data** consists only of the order selection (localStorage), form fields on
+  `/order` and `/contact` (React state, never sent to a server), and URL parameters.
+  The only outbound transfer is the message text the visitor themselves sends through
+  WhatsApp.
+- **No secrets** exist in the repository or the bundle.
+
+## 2. Architectural principles
+
+1. **Content is data, not markup.** Prices, products, promotions, contact details,
+   delivery, payment and FAQ copy live in typed data modules. Components read from them.
+2. **Pure logic is testable in Node.** Pricing, promotions and message building are pure
+   functions with an injectable “today” date, covered by Vitest.
+3. **Static first.** No server runtime; anything dynamic is computed in the browser or
+   generated at build time.
+4. **Progressive enhancement where cheap.** `<noscript>` fallback, semantic HTML, native
+   links for WhatsApp/phone/review, CSS-driven reduced motion.
+5. **Base-path agnostic.** The same source builds for `/` or a project sub-path; nothing
+   assumes the site lives at the domain root.
+6. **Truthful copy.** No fabricated testimonials, history, contact details or stock
+   claims; pending content is isolated and documented.
+
+## 3. Technology stack
+
+| Layer | Choice | Notes |
+| --- | --- | --- |
+| UI library | React 18.3.1 | Established ecosystem; hooks + `useSyncExternalStore`. |
+| Language | TypeScript 5.9 (strict) | `noUnusedLocals`, `noUnusedParameters`, bundler module resolution. |
+| Router | React Router 7 (`react-router-dom`) declarative mode | `BrowserRouter` with `basename` derived from `import.meta.env.BASE_URL`. |
+| Bundler | Vite 8 (`@vitejs/plugin-react`) | ES2020 target, no source maps in production. |
+| Styling | Tailwind CSS v4 via `@tailwindcss/vite` | Tokens declared with `@theme` in `src/styles/index.css`. |
+| Motion | framer-motion 11 | Entrance reveals, drawer/menu/sheet transitions, badge pop. |
+| Icons | lucide-react | Tree-shaken SVG icons. |
+| Fonts | `@fontsource/cormorant-garamond`, `@fontsource/jost` (latin subsets) | Bundled WOFF2, no Google Fonts requests. |
+| Unit tests | Vitest 5 (node environment) | Pricing and WhatsApp tests. |
+| Quality | ESLint 9 (flat config), typescript-eslint, react-hooks, react-refresh; Prettier 3 | Zero warnings policy. |
+| Hosting | GitHub Pages | Static files from `dist/`, deployed via official Pages actions. |
+
+## 4. Repository layout
+
+```
+.
+├── .github/workflows/
+│   ├── ci.yml                    # PR/push quality gate
+│   └── deploy.yml                # Build + deploy to GitHub Pages on main
+├── assets/source-images/         # 84 original business photos/flyers (archive; not deployed)
+├── docs/                         # This documentation set + reference screenshots
+├── public/                       # Copied verbatim to dist/ by Vite
+│   ├── images/                   # 36 optimised WebP photographs (hero, products, collections, gallery…)
+│   ├── icons/                    # PWA icons 192/512
+│   ├── favicon.*, apple-touch-icon.png
+│   ├── og-image.jpg              # 1200×630 social preview
+│   └── site.webmanifest
+├── scripts/postbuild.mjs         # SPA fallback, sitemap, robots, URL replacement
+├── src/
+│   ├── main.tsx                  # Font imports, CSS, React root
+│   ├── App.tsx                   # Router, routes, ScrollManager
+│   ├── styles/index.css          # Tailwind import, theme tokens, base styles, utilities
+│   ├── data/
+│   │   ├── catalog.ts            # PRODUCTS, SIZES, MULTI_BUY, AUDIENCES, helpers (pure, no imports)
+│   │   ├── collections.ts        # COLLECTIONS + collectionHref()
+│   │   ├── promotions.ts         # PROMOTIONS (dated, optional cart rules)
+│   │   ├── config.ts             # siteConfig: business facts, delivery, pickup, payment, FAQ
+│   │   └── images.ts             # IMAGES manifest, asset() base-path resolver, productImage()
+│   ├── lib/
+│   │   ├── pricing.ts            # today(), priceFor(), promoStatus(), cartTotals(), fcfa(), dates
+│   │   ├── cart.ts               # localStorage-backed external store + useCart()
+│   │   ├── whatsapp.ts           # buildOrderMessage(), whatsappLink(), quickMessage()
+│   │   ├── seo.ts                # usePageMeta(), default title/description constants
+│   │   ├── navigation.ts         # NAV_ITEMS and shop link builders
+│   │   ├── buttonStyles.ts       # buttonClass() variants/sizes
+│   │   ├── pricing.test.ts       # 21 unit tests
+│   │   └── whatsapp.test.ts      # 7 unit tests
+│   ├── components/               # Shared UI (layout, cards, buttons, dialog-like overlays)
+│   └── pages/
+│       ├── Home.tsx + home/*.tsx # Home sections
+│       ├── Shop.tsx, ProductDetail.tsx, Collections.tsx, SizesPrices.tsx,
+│       ├── SpecialOffers.tsx, AboutUs.tsx, ContactDelivery.tsx, OrderReview.tsx, NotFound.tsx
+├── index.html                    # HTML shell, SEO meta, JSON-LD, SPA restore script, noscript
+├── vite.config.ts                # base from BASE_PATH, react + tailwind plugins, vitest config
+├── eslint.config.js, .prettierrc.json, tsconfig.json, package.json
+└── README.md
+```
+
+## 5. Modules and responsibilities
+
+### 5.1 Data layer (`src/data/`)
+
+| Module | Responsibility | Key exports |
+| --- | --- | --- |
+| `catalog.ts` | Single source of truth for products, sizes, prices, standing multi-buy rules, audiences. **No imports** so Node can import it in `scripts/postbuild.mjs`. | `PRODUCTS`, `SIZES`, `MULTI_BUY`, `AUDIENCES`, `getProduct`, `audienceLabel`, `audienceTitle`, `describe`, `relatedTo`, `productsInCollection` |
+| `collections.ts` | Merchandising collections and their mapping to shop URLs. | `COLLECTIONS`, `getCollection`, `collectionHref` |
+| `promotions.ts` | Dated promotional campaigns, deals, optional cart rule, terms. | `PROMOTIONS` |
+| `config.ts` | Business identity, contacts, social links, review URL, delivery zones/terms, pickup point, payment methods, product facts/cautions, catalogue notice, testimonials, FAQ. | `siteConfig` |
+| `images.ts` | Resolves public asset paths against `BASE_URL`; keeps product photo mapping separate from catalogue. | `IMAGES`, `asset`, `productImage` |
+
+Why `catalog.ts` has no imports: the sitemap generator needs product ids and collection
+tags at build time, and keeping the file free of imports lets Node 22 execute it directly
+via type stripping without a separate build step. Image paths would pull in
+`import.meta.env`, which is why they live in `images.ts`.
+
+### 5.2 Libraries (`src/lib/`)
+
+| Module | Responsibility |
+| --- | --- |
+| `pricing.ts` | Clock (`today`), money formatting (`fcfa`), dated prices (`priceFor`, `upcomingPrice`, `lowestPrice`), promotions (`promoStatus`, `livePromotions`, `featuredPromotion`, `daysLeft`, `formatDate`, `formatRange`), cart totals (`cartTotals` with per-size DP, `multiBuySaving`). |
+| `cart.ts` | Minimal external store for the order selection with `localStorage` persistence, schema validation (`sanitise`), quantity clamping (1–99), drawer open state, and `useCart()` via `useSyncExternalStore`. |
+| `whatsapp.ts` | Builds the order message text (`buildOrderMessage`), `wa.me` link (`whatsappLink`) and quick chat links (`quickMessage`). Reuses `cartTotals`/`priceFor` so the message matches the UI. |
+| `seo.ts` | `usePageMeta(title, description, { isHome })` updates `document.title` and the meta description on route changes; exports homepage title and suffix. |
+| `navigation.ts` | Header/footer navigation items and shop URL builders. |
+| `buttonStyles.ts` | Shared button classes (`gold`, `ink`, `outline-light`, `outline-dark`, `whatsapp` variants × `sm`/`md`/`lg` sizes) usable on `<Link>`, `<a>`, `<button>`. |
+
+### 5.3 Components (`src/components/`)
+
+| Component | Role |
+| --- | --- |
+| `PageShell` | Wraps every page: skip link, `SiteHeader`, `<main id="main">`, `SiteFooter`, `CartDrawer`, mobile order bar. |
+| `SiteHeader` | Promo announcement bar, sticky header, desktop nav, “Shop now”, order button with badge, animated mobile menu dialog with scroll lock and Escape handling. |
+| `SiteFooter` | Link columns, contact info, socials, review link, catalogue notice. |
+| `CartDrawer` | Right-side order drawer (dialog) with line items, `QtyStepper`, savings summary, empty state, “Review order”. |
+| `QtyStepper` | Accessible −/+ stepper with `aria-live` quantity. |
+| `SizeSelector` | Radio-group size chooser used on product detail and product cards. |
+| `ProductCard` | Product tile with image/illustration, audience badge, name, description, size chips, price, add-to-order. |
+| `ProductThumb` | Renders `productImage(id)` or falls back to `BottleArt`. |
+| `BottleArt` | Unbranded illustrative bottle using the product's tint and a size scale; used for products without photos. |
+| `CollectionCard` | Collection tile with image, name, line and link. |
+| `Reveal` | framer-motion `whileInView` fade/rise wrapper; CSS media query neutralises motion when reduced motion is requested. |
+| `Buttons` | `Button`/`ButtonLink`-style wrapper and `WhatsAppLink` (icon + external link with `rel="noopener noreferrer"`). |
+| `Logo` | Brand lockup recreated from the business flyers: serif “S&N” with a gold italic ampersand, line-art perfume bottle SVG mark, “FRAGRANCE WORLD” underneath and an optional “Creating Memories That Last” tagline; light/dark tones and three sizes. Exposed as a single labelled `role="img"`. |
+
+### 5.4 Pages (`src/pages/`)
+
+| Page | File(s) | Notes |
+| --- | --- | --- |
+| Home | `Home.tsx`, `home/{Hero,Welcome,CollectionsRow,Featured,WhyUs,OffersBand,Story,Testimonials,FinalCta}.tsx` | Each section is its own component; Home composes them and sets SEO. |
+| Shop | `Shop.tsx` | URL-driven audience/collection/search/sort; local size/budget filters; desktop sidebar and mobile filter sheet share one `FilterPanel`. |
+| Product detail | `ProductDetail.tsx` | Resolves `:productId`, shows Not Found fallback, manages selected size/qty, STICKY mobile add bar, related products. |
+| Collections | `Collections.tsx` | Grouped by kind from `COLLECTIONS`. |
+| Sizes & prices | `SizesPrices.tsx` | Size cards, interactive table, multi-buy section. |
+| Special offers | `SpecialOffers.tsx` | Lead active promo (inline flyer on mobile, right-half artwork on desktop), upcoming promos, standing offers. |
+| About | `AboutUs.tsx` | Editorial sections array, photos, CTA band. |
+| Contact | `ContactDelivery.tsx` | Contact cards, `#delivery`, `#payment`, `#faq` accordion, WhatsApp inquiry form. |
+| Order review | `OrderReview.tsx` | Empty state, editable lines, delivery/pickup details, validation, preview, send, sent state. |
+| Not found | `NotFound.tsx` | Friendly 404 inside the shell. |
+
+## 6. Routing and navigation
+
+- `BrowserRouter` is mounted with `basename` derived from `import.meta.env.BASE_URL`
+  (trailing slashes stripped; `/` stays `/`).
+- Routes are declared centrally in `src/App.tsx`.
+- `ScrollManager` listens to `pathname` and `hash`: a hash scrolls to the element after a
+  short timeout (allowing the page to render); otherwise the window scrolls to top. It
+  does not react to search-param changes, so filtering the shop does not jump the page.
+- Unknown routes render `NotFound` inside the normal shell (HTTP status is still 200 in an
+  SPA; the host serves `404.html` which boots the app and shows the same page).
+- On GitHub Pages, a deep link such as `/s-n-fragrance-world/fragrance/oud-dove` hits the
+  host's 404 response, which returns `404.html`. Its inline script rewrites the URL to
+  `/s-n-fragrance-world/?/fragrance/oud-dove`; the inline script in `index.html` sees the
+  `?/` prefix before React Router initialises and restores the real URL with
+  `history.replaceState`. Query strings are encoded (`&` ↔ `~and~`) so they survive the
+  round trip. Verified in sub-path QA for static routes, query routes, product routes,
+  anchors and the in-app 404.
+
+## 7. State management
+
+| State | Where it lives | Why |
+| --- | --- | --- |
+| Order selection (lines) | `cart.ts` module store, persisted to `localStorage` `sn-order-v1` | Shared by header badge, product cards, drawer, mobile bar, order page; survives navigation and reload; no prop drilling or context provider. |
+| Drawer open/closed | `cart.ts` (`open` flag) | Any “Add to order” can open the drawer without routing. |
+| Shop filters tied to navigation | URL search params (`useSearchParams`) | Shareable, reload-safe, and works with browser back/forward for audience, collection, q, sort. |
+| Shop size/budget | Local component state | Session-only refinement; reset when audience/collection changes. |
+| Product detail size/qty | Local component state | Ephemeral until added to selection. |
+| Order review form | Local component state (`name`, `method`, `location`, `instructions`, `preview`, `sent`, `touched`) | Not persisted; submitted only via WhatsApp. |
+| Contact inquiry | Local component state | Not persisted. |
+| Open overlays (menu, filter sheet, drawer) | Local state / store; each locks body scroll and handles Escape | Accessibility and predictable closing. |
+
+`useSyncExternalStore` is used so React 18 renders stay consistent with the module store
+and updates are synchronous across all subscribers.
+
+## 8. Pricing and order computation
+
+`cartTotals(lines, on)` is the single source of truth for totals in the drawer, order page
+and WhatsApp message:
+
+1. Drop lines whose product no longer exists.
+2. List total = Σ `priceFor(ml, on) × qty`.
+3. Sum quantities per bottle size across all fragrances.
+4. For each size, run a one-dimensional dynamic program over `n = 1..qty`:
+   `best[n] = min(best[n−1] + unitPrice, best[n−rule.quantity] + rule.price)` over all
+   standing multi-buy rules plus cart rules from promotions active on `on`.
+5. Subtotal = Σ best cost per size; savings = list total − subtotal; applied labels
+   summarised with counts.
+
+Details, worked examples and editing rules are in
+[CATALOGUE_AND_PRICING.md](CATALOGUE_AND_PRICING.md).
+
+## 9. Build and post-build pipeline
+
+```
+npm run build
+  ├─ npm run typecheck          (tsc --noEmit)
+  ├─ vite build                 (base = BASE_PATH ?? '/', outDir dist, target es2020)
+  └─ node scripts/postbuild.mjs
+        ├─ replaceAll('__SITE_URL__', SITE_URL) in dist/index.html
+        ├─ write dist/404.html (index.html + redirect script injected before <head> content)
+        ├─ write dist/robots.txt (points to sitemap)
+        └─ import src/data/catalog.ts → write dist/sitemap.xml
+```
+
+- **Sitemap contents (39 URLs):** 7 static routes (`/`, `/shop`, `/collections`,
+  `/sizes-prices`, `/offers`, `/about`, `/contact`), 26 product pages
+  (`/fragrance/<id>`), and 6 curated collection shop URLs
+  (`/shop?collection=everyday|special-occasions|gifts|fresh-clean|sweet-sensual|bold-intense`).
+  `lastmod` is the build date. `changelog`/priority are sensible defaults.
+- **Environment variables:**
+  - `BASE_PATH` — defaults to `/` (used by Vite and postbuild).
+  - `SITE_URL` — defaults to `https://bebsyanski.github.io/s-n-fragrance-world/`;
+    normalised to have a protocol and trailing slash; a warning is emitted if its path
+    does not start with `BASE_PATH`.
+- **Path handling at runtime:** Vite rewrites asset URLs in `index.html` and JS/CSS for
+  the configured base. Public images referenced from code go through `asset()` in
+  `images.ts`. Router links are basename-relative.
+
+## 10. Hosting and delivery
+
+- **Host:** GitHub Pages, project site for `BebsYanski/s-n-fragrance-world` →
+  `https://bebsyanski.github.io/s-n-fragrance-world/`, source “GitHub Actions”.
+- **Workflows:** `ci.yml` (typecheck, lint, format check, test, build on PRs and pushes
+  to `main`) and `deploy.yml` (typecheck, lint, test, build with derived base/site URL,
+  upload Pages artifact, deploy). Details in [DEPLOYMENT.md](DEPLOYMENT.md).
+- **Caching:** Vite fingerprints JS/CSS in `assets/`; images and fonts have stable names
+  so GitHub Pages caching applies; HTML is served fresh on each deploy.
+- **No server, no redirects file:** GitHub Pages ignores `_redirects`; the SPA fallback is
+  implemented with `404.html`.
+
+## 11. Performance profile
+
+- One JS bundle (React, React Router, framer-motion, icons) and one CSS file; the
+  catalogue data is small (26 products).
+- The single HTML file carries SEO metadata and JSON-LD so crawlers and link previews see
+  content without executing JavaScript.
+- Images: 36 WebP files totalling ≈ 2.9 MB, with responsive display sizes; hero and
+  above-the-fold imagery load eagerly, the rest use `loading="lazy" decoding="async"`.
+  Product/collection photos are pre-resized (≈ 700–900 px wide; hero 1600 px).
+- Fonts: latin-only WOFF2 weights (6 Cormorant Garamond, 4 Jost) imported in `main.tsx`;
+  Vite bundles them into `assets/` so there are no runtime font requests.
+- Animations are GPU-friendly opacity/transform transitions; reduced-motion users get
+  effectively static pages.
+
+## 12. Extensibility
+
+- **New product:** add an entry to `PRODUCTS` in `catalog.ts`, optionally add a photo in
+  `public/images/products/` and map it in `IMAGES.products`. Sitemap, shop, collections,
+  related items and order handling update automatically.
+- **New collection:** add to `COLLECTIONS`, tag products in `collections[]`; the sitemap
+  picks up new curated collection ids automatically.
+- **New promotion:** add to `PROMOTIONS` with dates; it appears/hides automatically and
+  its cart rule (if any) is applied only while active.
+- **New page:** create a component under `src/pages/`, add a `<Route>` in `App.tsx`, add
+  a nav item in `navigation.ts` if needed, add it to `staticRoutes` in
+  `scripts/postbuild.mjs` for the sitemap.
+- **Headless CMS or backend later:** data modules already mimic API responses (typed
+  objects). Replacing imports with fetched data would be localised to `src/data/` and
+  loading states. An API would also allow real order persistence — see
+  [LIMITATIONS_AND_ROADMAP.md](LIMITATIONS_AND_ROADMAP.md).
+- **Custom domain / root hosting:** set `BASE_PATH=/` and `SITE_URL=https://domain/`, add
+  a `CNAME` file in `public/` (or configure Pages), and deploy. See
+  [DEPLOYMENT.md](DEPLOYMENT.md).
+
+## 13. Related documents
+
+- [SRS.md](SRS.md) — requirements baseline.
+- [DECISIONS.md](DECISIONS.md) — ADRs for all choices above.
+- [CATALOGUE_AND_PRICING.md](CATALOGUE_AND_PRICING.md) — data editing and pricing rules.
+- [DEPLOYMENT.md](DEPLOYMENT.md) — pipeline and hosting details.
+- [TESTING_AND_QA.md](TESTING_AND_QA.md) — verification of this architecture in practice.
