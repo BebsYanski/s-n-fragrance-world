@@ -45,13 +45,13 @@ mid-publish.
    - Example for this repository: `BASE=/s-n-fragrance-world/`,
      `SITE_URL=https://bebsyanski.github.io/s-n-fragrance-world/`.
 5. `npm run build` with `BASE_PATH` and `SITE_URL` environment variables.
-6. `actions/configure-pages@v5`.
-7. `actions/upload-pages-artifact@v3` with `path: dist`, `retention-days: 7`.
+6. `actions/configure-pages@v6`.
+7. `actions/upload-pages-artifact@v5` with `path: dist`, `retention-days: 7`.
 
 **Job `deploy`** (needs `build`):
 
 - Environment `github-pages`, URL from `steps.deployment.outputs.page_url`.
-- `actions/deploy-pages@v4`.
+- `actions/deploy-pages@v5`.
 
 ### 1.3 Typical flow
 
