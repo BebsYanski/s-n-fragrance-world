@@ -7,12 +7,13 @@ as ADRs in [DECISIONS.md](DECISIONS.md).
 ## 1. System context
 
 The system is a **static single-page application** with **no backend**. It is compiled at
-build time and hosted on Cloudflare Pages (recommended) or GitHub Pages (fallback). The
-only runtime interaction with a third party is a user-initiated navigation to WhatsApp.
+build time and hosted on Cloudflare Workers with Static Assets (recommended; Workers
+Builds) or GitHub Pages (fallback). The only runtime interaction with a third party is a
+user-initiated navigation to WhatsApp.
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│ Build time (Cloudflare Pages Git build or GitHub Actions, Node 22)           │
+│ Build time (Cloudflare Workers Builds or GitHub Actions, Node 22)            │
 │                                                                              │
 │  src/data/*.ts ──┐                                                           │
 │  src/**/*.tsx ───┼─► tsc --noEmit ─► vite build ─► dist/ (hashed JS/CSS,     │
@@ -21,13 +22,14 @@ only runtime interaction with a third party is a user-initiated navigation to Wh
 │                                        ▼                                     │
 │                              scripts/postbuild.mjs                           │
 │                    • replace __SITE_URL__ in index.html                      │
-│                    • Cloudflare: _redirects + _headers                       │
-│                      GitHub: 404.html SPA fallback                           │
+│                    • Cloudflare Workers: _headers (SPA via wrangler.toml)   │
+│                      Cloudflare Pages:   _redirects + _headers               │
+│                      GitHub Pages:       404.html SPA fallback                │
 │                    • import src/data/catalog.ts → sitemap.xml                │
 │                    • write robots.txt                                        │
 └──────────────────────────────────────┬───────────────────────────────────────┘
                                        ▼
-                Cloudflare Pages (HTTPS, static) / GitHub Pages fallback
+        Cloudflare Workers (HTTPS, static) / GitHub Pages fallback
                                        │
                     ┌──────────────────┴──────────────────┐
                     ▼                                     ▼
@@ -80,7 +82,7 @@ only runtime interaction with a third party is a user-initiated navigation to Wh
 | Fonts | `@fontsource/cormorant-garamond`, `@fontsource/jost` (latin subsets) | Bundled WOFF2, no Google Fonts requests. |
 | Unit tests | Vitest 5 (node environment) | Pricing and WhatsApp tests. |
 | Quality | ESLint 9 (flat config), typescript-eslint, react-hooks, react-refresh; Prettier 3 | Zero warnings policy. |
-| Hosting | Cloudflare Pages (recommended); GitHub Pages (fallback) | Static files from `dist/`. Cloudflare uses `_redirects` and serves from a Douala PoP; GitHub Pages uses Actions + `404.html`. |
+| Hosting | Cloudflare Workers Static Assets (recommended); GitHub Pages (fallback) | Static files from `dist/`. Workers Builds deploys via `wrangler deploy` with `_headers` + `wrangler.toml` SPA fallback and serves from a Douala PoP; GitHub Pages uses Actions + `404.html`. |
 
 ## 4. Repository layout
 
@@ -198,10 +200,11 @@ via type stripping without a separate build step. Image paths would pull in
   short timeout (allowing the page to render); otherwise the window scrolls to top. It
   does not react to search-param changes, so filtering the shop does not jump the page.
 - Unknown routes render `NotFound` inside the normal shell.
-- On **Cloudflare Pages** (the recommended host), `dist/_redirects` contains
-  `/* /index.html 200`; deep links such as `/fragrance/oud-dove` return the app with
-  HTTP 200 at the original URL, and React Router renders the matching route (or
-  `NotFound` for an unknown path) without any URL rewriting.
+- On **Cloudflare Workers** (recommended host), `wrangler.toml` sets
+  `[assets] not_found_handling = "single-page-application"`; any path that does not match
+  a static asset returns `index.html` with HTTP 200 at the original URL, and React Router
+  renders the matching route (or `NotFound` for an unknown path) without any URL
+  rewriting. Cloudflare Pages alternatively uses `_redirects` (`/* /index.html 200`).
 - On **GitHub Pages** (fallback), a deep link such as
   `/s-n-fragrance-world/fragrance/oud-dove` hits the host's 404 response, which returns
   `404.html`. Its inline script rewrites the URL to
@@ -252,8 +255,10 @@ npm run build
   ├─ vite build                 (base = BASE_PATH ?? '/', outDir dist, target es2020)
   └─ node scripts/postbuild.mjs
         ├─ replaceAll('__SITE_URL__', SITE_URL) in dist/index.html
+        ├─ Cloudflare Workers (WORKERS_CI=1): write dist/_headers only
+        │  (SPA fallback from wrangler.toml [assets] not_found_handling)
         ├─ Cloudflare Pages (CF_PAGES=1): write dist/_redirects + dist/_headers
-        │  GitHub Pages (default):        write dist/404.html (redirect script before <head>)
+        │  GitHub Pages (default): write dist/404.html (redirect script before <head>)
         ├─ write dist/robots.txt (points to sitemap)
         └─ import src/data/catalog.ts → write dist/sitemap.xml
 ```
@@ -266,30 +271,39 @@ npm run build
 - **Environment variables:**
   - `BASE_PATH` — defaults to `/` (used by Vite and postbuild).
   - `SITE_URL` — defaults to `https://bebsyanski.github.io/s-n-fragrance-world/`, or to
-    `CF_PAGES_URL` when Cloudflare builds; normalised to have a protocol and trailing
-    slash; a warning is emitted if its path does not start with `BASE_PATH`.
-  - `CF_PAGES` (set to `1` by Cloudflare) / `HOSTING=cloudflare` — selects the
-    Cloudflare `_redirects` + `_headers` output instead of GitHub's `404.html`.
+    `CF_PAGES_URL` on Cloudflare Pages (Workers Builds has no deployment URL variable, so
+    set it explicitly); normalised to have a protocol and trailing slash; a warning is
+    emitted if omitted on Workers or if its path does not start with `BASE_PATH`.
+  - `WORKERS_CI=1` (injected by Cloudflare Workers Builds) — writes `_headers` only and
+    relies on `wrangler.toml` for SPA routing.
+  - `CF_PAGES=1` (injected by Cloudflare Pages) / `HOSTING=cloudflare-workers` or
+    `HOSTING=cloudflare-pages` — explicit equivalents for local testing.
 - **Path handling at runtime:** Vite rewrites asset URLs in `index.html` and JS/CSS for
   the configured base. Public images referenced from code go through `asset()` in
   `images.ts`. Router links are basename-relative.
 
 ## 10. Hosting and delivery
 
-- **Recommended host:** Cloudflare Pages, connected to the same GitHub repository
-  (build command `npm ci && npm run build`, output `dist`, `BASE_PATH=/`,
-  `SITE_URL=https://s-n-fragrance-world.pages.dev/`). Cloudflare has a Douala PoP with
+- **Recommended host:** Cloudflare Workers with Static Assets, connected to the same
+  GitHub repository through **Workers Builds** (build command `npm run build`, deploy
+  command `npx wrangler deploy`, `BASE_PATH=/`, `SITE_URL` set to the Worker URL or
+  custom domain). `wrangler.toml` uploads `dist/` with
+  `not_found_handling = "single-page-application"`. Cloudflare has a Douala PoP with
   local peering, which is more reliable than Fastly/GitHub Pages on some Cameroonian
   mobile networks. See [DEPLOYMENT.md](DEPLOYMENT.md) §0 and §5.1.
+- **Alternative Cloudflare host:** Pages (`CF_PAGES=1`) with `_redirects`/`_headers` at
+  `https://s-n-fragrance-world.pages.dev/`.
 - **Fallback host:** GitHub Pages, project site for `BebsYanski/s-n-fragrance-world` →
   `https://bebsyanski.github.io/s-n-fragrance-world/`, source “GitHub Actions”.
 - **Workflows:** `ci.yml` (typecheck, lint, format check, test, build on PRs and pushes
   to `main`) and `deploy.yml` (typecheck, lint, test, build with derived base/site URL,
   upload Pages artifact, deploy). Details in [DEPLOYMENT.md](DEPLOYMENT.md).
-- **SPA routing:** Cloudflare Pages uses `dist/_redirects` (`/* /index.html 200`) and
-  returns HTTP 200 for deep links. GitHub Pages ignores `_redirects` and uses
-  `dist/404.html` with a redirect script because it has no server-side rewrites.
-- **Caching:** Vite fingerprints JS/CSS in `assets/`; on Cloudflare `_headers` sets
+- **SPA routing:** Workers Static Assets uses `wrangler.toml`
+  (`[assets] not_found_handling = "single-page-application"`) and returns HTTP 200 with
+  `index.html` for deep links; Pages uses `dist/_redirects` (`/* /index.html 200`).
+  GitHub Pages ignores `_redirects` and uses `dist/404.html` with a redirect script
+  because it has no server-side rewrites.
+- **Caching:** Vite fingerprints JS/CSS in `assets/`; Cloudflare `_headers` sets
   `immutable` caching for `/assets/*` and one week for `/images/*` and `/icons/*`.
   GitHub Pages applies its own caching. HTML is served fresh on each deploy.
 

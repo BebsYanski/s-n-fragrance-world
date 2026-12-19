@@ -1,10 +1,10 @@
 # Deployment and Operations
 
-How the site is built, published to Cloudflare Pages (recommended) or GitHub Pages
+How the site is built, published to Cloudflare Workers (recommended) or GitHub Pages
 (fallback), verified, and how to adapt it to a custom domain or another static host.
 
 - **Repository:** <https://github.com/BebsYanski/s-n-fragrance-world> (public)
-- **Recommended hosting target:** Cloudflare Pages — <https://s-n-fragrance-world.pages.dev/> (connect the repo as described in §5.1)
+- **Recommended hosting target:** Cloudflare Workers with Static Assets via **Workers Builds** — URL `https://s-n-fragrance-world.<your-subdomain>.workers.dev/` (connect the repo as described in §5.1)
 - **Live fallback:** GitHub Pages — <https://bebsyanski.github.io/s-n-fragrance-world/>
 - **GitHub Pages setup:** source **GitHub Actions** (not “Deploy from a branch”)
 - **Build output:** `dist/` (static files only)
@@ -14,41 +14,48 @@ How the site is built, published to Cloudflare Pages (recommended) or GitHub Pag
 ## 0. Hosting strategy and the mobile-network issue
 
 The site is a static SPA and can be published on any HTTPS static host. It is live on
-GitHub Pages today and is prepared for **Cloudflare Pages** as the primary host.
+GitHub Pages today and is prepared for **Cloudflare** (Workers Static Assets or Pages) as
+the primary host.
 
-### Why Cloudflare Pages is the recommended production host
+### Why Cloudflare is the recommended production host
 
 GitHub Pages serves from Fastly. Some mobile carriers in Cameroon route or resolve
 `github.io` poorly, so the site can open on Starlink/Wi-Fi while failing to load on
 mobile data even though the deployment itself is healthy. Cloudflare operates a point of
 presence in **Douala (DLA)** with local peering (including MTN/CAMIX), so
-`*.pages.dev` — and later a custom domain on Cloudflare — is served from within Cameroon
-and is generally more reliable on local mobile networks.
+`*.workers.dev`, `*.pages.dev` — and later a custom domain on Cloudflare — is served from
+within Cameroon and is generally more reliable on local mobile networks.
 
-Cloudflare Pages is free for this traffic profile, serves static files over HTTPS from
-Cloudflare's edge, and supports SPA routing natively through `_redirects`. No server is
-required.
+Cloudflare's free plan covers this traffic profile, serves static files over HTTPS from
+Cloudflare's edge, and needs no server. Cloudflare's current dashboard flow for new
+Git-connected sites is **Workers Builds** (the screen shows *Build command*, *Deploy
+command `npx wrangler deploy`* and *Build variables*), which deploys the built folder as
+a Worker with Static Assets. A Cloudflare Pages project (`CF_PAGES=1`, `_redirects`) is
+also supported by the build script.
 
 ### What changes in the build
 
-`scripts/postbuild.mjs` detects a Cloudflare Pages build (`CF_PAGES=1`, set
-automatically by Cloudflare, or `HOSTING=cloudflare`) and writes:
+`scripts/postbuild.mjs` detects the Cloudflare target automatically:
 
-- `dist/_redirects` — `/* /index.html 200` so deep links and reloads render the SPA at
-  the original URL with HTTP 200 (no `404.html` is generated)
-- `dist/_headers` — long-lived caching for hashed `/assets/*`, one week for `/images/*`
-  and `/icons/*`, plus `X-Content-Type-Options`, `Referrer-Policy` and `X-Frame-Options`
-- URLs in `index.html`, `sitemap.xml` and `robots.txt` use `SITE_URL` (defaults to
-  `CF_PAGES_URL` when Cloudflare runs the build)
+- **Workers Builds (`WORKERS_CI=1`):**
+  - `wrangler.toml` sets `[assets] directory = "./dist"` and
+    `not_found_handling = "single-page-application"`, so deep links and reloads return
+    `index.html` with HTTP 200 at the original URL (no `404.html` is generated).
+  - writes `dist/_headers` — long-lived caching for hashed `/assets/*`, one week for
+    `/images/*` and `/icons/*`, plus `X-Content-Type-Options`, `Referrer-Policy` and
+    `X-Frame-Options` (Workers Static Assets parses `_headers` natively).
+  - URLs in `index.html`, `sitemap.xml` and `robots.txt` use `SITE_URL`. Workers Builds
+    does not inject a deployment URL, so `SITE_URL` **must** be set in the build
+    variables to the Worker URL or custom domain.
+- **Cloudflare Pages (`CF_PAGES=1`):** writes `dist/_redirects` (`/* /index.html 200`) and
+  `dist/_headers`; `SITE_URL` defaults to `CF_PAGES_URL`.
+- **GitHub Pages (default):** writes `dist/404.html` with the redirect script.
 
-`wrangler.toml` declares the project (`s-n-fragrance-world`) and
-`pages_build_output_dir = "./dist"`. Cloudflare serves the site from the domain root, so
-`BASE_PATH=/` and `SITE_URL=https://s-n-fragrance-world.pages.dev/` (or the custom domain
-once configured).
+Cloudflare serves the site from the domain root, so `BASE_PATH=/`.
 
 The GitHub Pages workflow remains in place as a fallback and as an independent check
-that the default sub-path build still works. The GitHub Pages build continues to use
-`404.html`; Cloudflare ignores it.
+that the sub-path build still works. The GitHub Pages build continues to use `404.html`;
+Cloudflare ignores it.
 
 ---
 
@@ -61,9 +68,9 @@ Two workflows live in `.github/workflows/`:
 | **CI** | `ci.yml` | `pull_request`; `push` to `main` | Quality gate: type-check, lint, format check, unit tests, build |
 | **Deploy to GitHub Pages** | `deploy.yml` | `push` to `main`; `workflow_dispatch` | Re-run checks, build for the derived base path/site URL, upload artifact, deploy to Pages |
 
-These workflows publish the GitHub Pages fallback. Cloudflare Pages (recommended;
-§5.1) deploys from the same `main` branch through Cloudflare's Git integration and does
-not need a workflow in this repository.
+These workflows publish the GitHub Pages fallback. Cloudflare (recommended; §5.1)
+deploys from the same `main` branch through Cloudflare's Git integration and does not
+need a workflow in this repository.
 
 ### 1.1 `ci.yml`
 
@@ -117,10 +124,11 @@ Pages write permission and OIDC token access.
 | Variable | Used by | Default | Meaning |
 | --- | --- | --- | --- |
 | `BASE_PATH` | `vite.config.ts`, `scripts/postbuild.mjs` | `/` | URL path prefix of the site; normalised to leading and trailing slash. Becomes Vite `base`, React Router `basename` (via `import.meta.env.BASE_URL`), asset URLs (`asset()`), the 404 redirect base, sitemap/robots URLs. |
-| `SITE_URL` | `scripts/postbuild.mjs` | GitHub Pages URL, or `CF_PAGES_URL` on Cloudflare | Absolute public URL of the site (trailing slash added, `https://` added if missing). Replaces `__SITE_URL__` placeholders in `dist/index.html` (canonical, Open Graph, Twitter, JSON-LD) and prefixes `sitemap.xml` URLs. The script warns if the URL path does not start with `BASE_PATH`. |
-| `CF_PAGES` | `scripts/postbuild.mjs` | unset | Set automatically to `1` by Cloudflare Pages. Selects the Cloudflare fallback (`_redirects`/`_headers`) instead of GitHub's `404.html`. |
+| `SITE_URL` | `scripts/postbuild.mjs` | GitHub Pages URL, or `CF_PAGES_URL` on Cloudflare Pages | Absolute public URL of the site (trailing slash added, `https://` added if missing). Replaces `__SITE_URL__` placeholders in `dist/index.html` (canonical, Open Graph, Twitter, JSON-LD) and prefixes `sitemap.xml` URLs. On Workers Builds set it to the Worker URL or custom domain; the script warns if it is omitted or if its path does not start with `BASE_PATH`. |
+| `WORKERS_CI` | `scripts/postbuild.mjs` | unset | Set automatically to `1` by Cloudflare Workers Builds. Selects the Workers output (`_headers`, no `_redirects`/`404.html`; SPA fallback via `wrangler.toml`). |
+| `CF_PAGES` | `scripts/postbuild.mjs` | unset | Set automatically to `1` by Cloudflare Pages. Selects the Pages output (`_redirects`/`_headers`). |
 | `CF_PAGES_URL` | `scripts/postbuild.mjs` | unset | Set automatically by Cloudflare Pages to the deployment URL. Used as the `SITE_URL` fallback when `SITE_URL` is not set. |
-| `HOSTING` | `scripts/postbuild.mjs` | unset | Optional explicit switch: set to `cloudflare` to force the Cloudflare output outside Cloudflare's build environment (useful for local testing). |
+| `HOSTING` | `scripts/postbuild.mjs` | unset | Optional explicit switch for local testing: `cloudflare-workers`, `cloudflare-pages` or `cloudflare` (Pages behaviour). |
 
 `vite.config.ts` reads `process.env.BASE_PATH ?? '/'`; these are **build-time** variables
 only. There are no runtime secrets or environment files.
@@ -151,6 +159,14 @@ post-build prints a summary line:
 
 ```
 [postbuild] site URL: https://bebsyanski.github.io/s-n-fragrance-world/ · base: /s-n-fragrance-world/ · sitemap entries: 39 · 404 fallback written
+```
+
+**Cloudflare Workers build (`WORKERS_CI=1`).** `dist/` contains `_headers` (and no
+`_redirects` or `404.html`); `wrangler deploy` uploads `dist/` as Worker Static Assets
+with SPA fallback from `wrangler.toml`:
+
+```
+[postbuild] site URL: https://s-n-fragrance-world.<your-subdomain>.workers.dev/ · base: / · sitemap entries: 39 · Cloudflare Workers _headers written (SPA fallback via wrangler.toml)
 ```
 
 **Cloudflare Pages build (`CF_PAGES=1`).** `dist/` contains `_redirects` and `_headers`
@@ -234,56 +250,73 @@ gh run watch --repo BebsYanski/s-n-fragrance-world
 Source: **GitHub Actions**. The deploy workflow will fail with a Pages-not-enabled error
 until this is set or the API call above is made.
 
-### 5.1 Cloudflare Pages setup (recommended primary host)
+### 5.1 Cloudflare Workers setup (recommended primary host)
 
-Cloudflare Pages builds from the same repository and deploys to
-`https://s-n-fragrance-world.pages.dev/` (or a custom domain). Connecting the repo is a
-one-time dashboard step because it authorises Cloudflare to read the repository and
-build it on Cloudflare's infrastructure.
+Cloudflare's current Git-connected flow for static sites is **Workers Builds**: Cloudflare
+builds the repository and runs `npx wrangler deploy`, and `wrangler.toml` uploads `dist/`
+as **Static Assets** on a Worker. It is free for this traffic profile and served from
+Cloudflare's edge (including the Douala PoP). The URL is
+`https://s-n-fragrance-world.<your-subdomain>.workers.dev/` (the exact subdomain is shown
+in the Worker's **Overview** / **Settings → Domains & Routes** after creation), or a
+custom domain.
 
-**Dashboard (recommended, automatic on every push):**
+**Dashboard (automatic on every push):**
 
 1. Sign in to the Cloudflare dashboard → **Workers & Pages** → **Create** →
-   **Pages** → **Connect to Git**.
+   **Workers** → **Import a repository** (or **Connect to Git**).
 2. Authorise GitHub if prompted and select **BebsYanski/s-n-fragrance-world**.
-3. Project name: **`s-n-fragrance-world`** (must match `wrangler.toml`; if the name is
-   taken, choose another and update `wrangler.toml` and `SITE_URL`).
+3. Worker name: **`s-n-fragrance-world`** (must match `name` in `wrangler.toml`; if the
+   name is taken, choose another and update `wrangler.toml` and `SITE_URL`).
 4. Production branch: **`main`**.
-5. Build command: **`npm ci && npm run build`**.
-6. Build output directory: **`dist`**.
-7. Environment variables (Production — and Preview if desired):
+5. Build settings:
+   - **Build command:** **`npm run build`** (Cloudflare runs `npm ci`/`npm install`
+     itself before the build command — do not include `npm ci` again).
+   - **Deploy command:** **`npx wrangler deploy`** (the default; `wrangler` is pinned in
+     `devDependencies` and `wrangler.toml` points it at `dist/`).
+   - **Root directory:** **`/`**.
+6. Build variables and secrets (Production — and Preview if desired):
 
    | Variable | Value |
    | --- | --- |
    | `NODE_VERSION` | `22` |
    | `BASE_PATH` | `/` |
-   | `SITE_URL` | `https://s-n-fragrance-world.pages.dev/` (or the custom domain) |
+   | `SITE_URL` | `https://s-n-fragrance-world.<your-subdomain>.workers.dev/` (or the custom domain, with trailing slash) |
 
-8. **Save and deploy**. Cloudflare runs the checks/build, detects `CF_PAGES=1`, writes
-   `_redirects`/`_headers` instead of `404.html`, and publishes `dist/`.
-9. Every subsequent push to `main` (and PR previews, if enabled) builds and deploys
+   `SITE_URL` must be the Worker's real public URL (copy it from the dashboard after the
+   first deploy and update it if needed). Workers Builds does not inject a deployment URL,
+   so if `SITE_URL` is left at a different host the canonical/OG/sitemap URLs will point
+   at the wrong place.
+
+7. **Save and deploy**. Cloudflare detects `WORKERS_CI=1`, the post-build writes
+   `_headers` (no `_redirects`/`404.html`), and `wrangler deploy` uploads `dist/` with
+   SPA routing from `[assets] not_found_handling = "single-page-application"`.
+8. Every subsequent push to `main` (and PR previews, if enabled) builds and deploys
    automatically. No GitHub secrets or workflow changes are needed for this option.
 
 **CLI alternative (if you prefer deploying from this machine):**
 
 ```bash
 # One-time: authenticate Wrangler in a browser (or set CLOUDFLARE_API_TOKEN)
-npx wrangler@4.176.0 login
+npx wrangler login
 
-# One-time: create the Pages project if it does not exist
-npx wrangler@4.176.0 pages project create s-n-fragrance-world --production-branch=main
-
-# Build for Cloudflare and deploy
-CF_PAGES=1 BASE_PATH=/ SITE_URL=https://s-n-fragrance-world.pages.dev/ npm run build
-npx wrangler@4.176.0 pages deploy dist --project-name=s-n-fragrance-world --branch=main
+# Build for Cloudflare Workers and deploy
+WORKERS_CI=1 BASE_PATH=/ SITE_URL=https://s-n-fragrance-world.<your-subdomain>.workers.dev/ npm run build
+npx wrangler deploy
 ```
 
-For non-interactive CI, set `CLOUDFLARE_API_TOKEN` (permission: **Cloudflare Pages:
-Edit**) and `CLOUDFLARE_ACCOUNT_ID` in the environment instead of `wrangler login`.
+For non-interactive CI, set `CLOUDFLARE_API_TOKEN` (account permission **Workers
+Scripts: Edit**) and `CLOUDFLARE_ACCOUNT_ID` in the environment instead of
+`wrangler login`.
 
-**If `s-n-fragrance-world.pages.dev` is unavailable:** choose a unique project name and
-set `SITE_URL` (and the `name` in `wrangler.toml`) to match the URL Cloudflare shows in
-the project overview.
+**If the Worker name or URL differs:** choose a unique `name` in `wrangler.toml` and set
+`SITE_URL` (and the repository homepage) to the URL Cloudflare shows in the Worker
+overview.
+
+**Alternatively — Cloudflare Pages:** if you create a classic Pages project instead
+(*Create → Pages → Connect to Git*, build command `npm run build`, build output directory
+`dist`, same build variables), Cloudflare sets `CF_PAGES=1` and the post-build emits
+`_redirects`/`_headers`; the site is served at `https://s-n-fragrance-world.pages.dev/`.
+`wrangler.toml` is not used by Pages; configure the output directory in the dashboard.
 
 **Verification after the first deployment:** run the Cloudflare checks in §6.1 and the
 post-deploy live checks below, then test the URL on a Cameroonian mobile network (not
@@ -297,12 +330,12 @@ only Wi-Fi).
 # Dev server
 npm run dev
 
-# Production build for the Pages project path, then preview at http://localhost:4173/s-n-fragrance-world/
-BASE_PATH=/s-n-fragrance-world/ SITE_URL=https://bebsyanski.github.io/s-n-fragrance-world/ npm run build
+# Production build for the Cloudflare Workers target, then preview at http://localhost:4173/
+WORKERS_CI=1 BASE_PATH=/ SITE_URL=https://s-n-fragrance-world.<your-subdomain>.workers.dev/ npm run build
 npm run preview
 
-# Root build (e.g. for a custom domain at /)
-npm run build
+# GitHub Pages sub-path build
+BASE_PATH=/s-n-fragrance-world/ SITE_URL=https://bebsyanski.github.io/s-n-fragrance-world/ npm run build
 npm run preview
 ```
 
@@ -311,36 +344,44 @@ fallback for deep links under a sub-path; use the built-in navigation from `/` o
 Pages-like static server. The site works fully when navigated client-side from the home
 page.
 
-### 6.1 Cloudflare Pages build verification
+### 6.1 Cloudflare build verification
 
 ```bash
-# Build exactly as Cloudflare Pages does
-CF_PAGES=1 BASE_PATH=/ SITE_URL=https://s-n-fragrance-world.pages.dev/ npm run build
+# Build exactly as Workers Builds does
+WORKERS_CI=1 BASE_PATH=/ SITE_URL=https://s-n-fragrance-world.<your-subdomain>.workers.dev/ npm run build
 
 # Expected:
-ls dist/_redirects dist/_headers      # both exist; dist/404.html does NOT exist
-cat dist/_redirects                    # /* /index.html 200
-grep -o 'https://s-n-fragrance-world.pages.dev/' dist/index.html | head -1
-head -8 dist/sitemap.xml               # <loc> uses the Cloudflare URL
-cat dist/robots.txt                    # Sitemap points to the Cloudflare URL
-npm run preview                         # root build; deep links /shop etc. render SPA
+ls dist/_headers                      # exists
+test ! -e dist/404.html                # GitHub fallback NOT generated
+test ! -e dist/_redirects              # Workers uses not_found_handling instead
+cat dist/_headers                      # cache + security headers
+grep -o 'https://s-n-fragrance-world[^"<]*/' dist/index.html | sort -u | head
+head -8 dist/sitemap.xml               # <loc> uses SITE_URL
+cat dist/robots.txt                    # Sitemap points to SITE_URL
+
+# Optional: validate the Wrangler config and bundle without uploading
+npx wrangler deploy --dry-run --outdir /tmp/sn-worker-dry-run
+
+# Optional: Cloudflare Pages variant
+CF_PAGES=1 BASE_PATH=/ SITE_URL=https://s-n-fragrance-world.pages.dev/ npm run build
+ls dist/_redirects dist/_headers       # both exist; no 404.html
 ```
 
-`CF_PAGES=1` also selects the Cloudflare URL if `SITE_URL` is omitted (it falls back to
-`CF_PAGES_URL` when Cloudflare sets it). `HOSTING=cloudflare` is an equivalent switch
-for local testing when `CF_PAGES` is not convenient.
+`HOSTING=cloudflare-workers` or `HOSTING=cloudflare-pages` are equivalent explicit
+switches for local testing when the Cloudflare CI variables are not convenient.
 
-### Post-deploy live checks (Cloudflare Pages)
+### Post-deploy live checks (Cloudflare Workers)
 
-1. `https://s-n-fragrance-world.pages.dev/` loads with styles, hero image and logo.
-2. Deep link `…/fragrance/baccarat-rouge` returns HTTP **200** (no 404 fallback needed)
+1. The Worker URL (or custom domain) loads with styles, hero image and logo.
+2. Deep link `…/fragrance/baccarat-rouge` returns HTTP **200** (served by SPA fallback)
    and renders the product with the right title/h1 and no missing images.
 3. Deep link with query `…/shop?audience=women&sort=popular` shows Women's Fragrances
    with sort set.
 4. `…/contact#faq` scrolls to FAQ.
-5. An unknown path (e.g. `…/does-not-exist`) renders the in-app Not Found page.
-6. `…/sitemap.xml` and `…/robots.txt` resolve and use the full public Cloudflare URL.
-7. View source: canonical, `og:image`, JSON-LD contain the Cloudflare URL (no
+5. An unknown path (e.g. `…/does-not-exist`) renders the in-app Not Found page with
+   HTTP 200 (single-page-application mode).
+6. `…/sitemap.xml` and `…/robots.txt` resolve and use the full public Worker URL.
+7. View source: canonical, `og:image`, JSON-LD contain the Worker URL (no
    `__SITE_URL__`).
 8. `…/og-image.jpg` returns the 1200×630 image.
 9. Response headers on `/assets/*` include `Cache-Control: public, max-age=31536000,
@@ -372,24 +413,30 @@ for local testing when `CF_PAGES` is not convenient.
 
 ## 7. Custom domain or another host
 
-### Custom domain on Cloudflare Pages (recommended for maximum reach)
+### Custom domain on Cloudflare Workers (recommended for maximum reach)
 
-If some mobile networks block `*.pages.dev` as well as `github.io`, a custom domain on
-Cloudflare Pages is the most reliable option: the domain is served from Cloudflare's
-Douala edge, with free automatic HTTPS and no path prefix.
+If some mobile networks block `*.workers.dev` / `*.pages.dev` as well as `github.io`, a
+custom domain on Cloudflare is the most reliable option: the domain is served from
+Cloudflare's Douala edge, with free automatic HTTPS and no path prefix.
 
 1. Register or transfer a domain (e.g. `snfragranceworld.com`) and add it to Cloudflare
    (free plan — Cloudflare becomes the DNS provider).
-2. Cloudflare Pages → project **s-n-fragrance-world** → **Custom domains** → **Set up a
-   custom domain** → add `www.yourdomain.com` (and optionally the apex/redirect).
-3. Set the production `SITE_URL` environment variable to `https://www.yourdomain.com/`
-   (and keep `BASE_PATH=/`), then redeploy/retry the latest deployment.
+2. Cloudflare Workers & Pages → worker **s-n-fragrance-world** → **Settings → Domains &
+   Routes** → **Add** → **Custom domain** → add `www.yourdomain.com` (and optionally the
+   apex/redirect).
+3. Set the production `SITE_URL` build variable to `https://www.yourdomain.com/` (and
+   keep `BASE_PATH=/`), then retry/redeploy the latest deployment.
 4. Choose a canonical host (e.g. redirect apex → `www` or vice versa) in Cloudflare
    rules, and confirm the SSL certificate is active.
 5. Re-run the Cloudflare live checks in §6.1 against the custom domain.
 
-`wrangler.toml` does not need to change for the custom domain; it stays attached to the
-Pages project.
+`wrangler.toml` does not need to change for the custom domain; the Worker stays attached
+to the domain.
+
+### Custom domain on Cloudflare Pages (alternative)
+
+Cloudflare Pages → project → **Custom domains** → **Set up a custom domain**, then set
+`SITE_URL` to the custom domain and redeploy. The rest is identical.
 
 ### Custom domain on GitHub Pages (fallback)
 
@@ -408,9 +455,13 @@ Pages project.
 
 ### Other static hosts
 
-- **Cloudflare Pages:** see §5.1 — connect the repo with build command
-  `npm ci && npm run build`, output `dist`, `BASE_PATH=/`, `SITE_URL=https://<domain>/`;
-  `CF_PAGES=1` makes the post-build emit `_redirects`/`_headers` automatically.
+- **Cloudflare Workers (recommended):** see §5.1 — connect the repo in Workers Builds
+  with build command `npm run build`, deploy command `npx wrangler deploy`, `BASE_PATH=/`
+  and `SITE_URL=https://<worker-or-domain>/`; `WORKERS_CI=1` makes the post-build emit
+  `_headers` and `wrangler.toml` supplies the SPA fallback.
+- **Cloudflare Pages:** see §5.1 — connect the repo with build command `npm run build`,
+  output `dist`, `BASE_PATH=/`, `SITE_URL=https://<domain>/`; `CF_PAGES=1` makes the
+  post-build emit `_redirects`/`_headers` automatically.
 - **Netlify / Vercel:** build command `npm run build`, output `dist`, set `BASE_PATH=/`
   and `SITE_URL=https://<domain>/`. Add a SPA rewrite (`/* → /index.html 200`) so deep
   links return 200 directly; `404.html` is harmless there.
@@ -422,19 +473,24 @@ Pages project.
 
 ## 8. Rollback and recovery
 
-- **Rollback to a previous deployment:** Cloudflare Pages keeps every deployment in the
-  project's **Deployments** list; open an earlier successful deployment and choose
-  **Rollback to this deployment**. GitHub Pages keeps previous deployments in the Actions
-  run history; re-run the `deploy` job from an earlier successful run. Alternatively revert
-  the offending commit on `main` (`git revert <sha>` and push) so the pipeline rebuilds
-  the prior state.
+- **Rollback to a previous deployment:** Cloudflare Workers keeps every version under
+  the Worker's **Deployments** tab; open an earlier successful deployment and roll back
+  to it. Cloudflare Pages keeps every deployment in the project's **Deployments** list;
+  open an earlier successful deployment and choose **Rollback to this deployment**.
+  GitHub Pages keeps previous deployments in the Actions run history; re-run the `deploy`
+  job from an earlier successful run. Alternatively revert the offending commit on `main`
+  (`git revert <sha>` and push) so the pipeline rebuilds the prior state.
 - **Failed build:** the live site keeps the last successful deployment; fix the failing
   check locally (`typecheck`, `lint`, `format`, `test`, `build`) and push again.
+- **Wrong canonical/OG/sitemap host:** check that the `SITE_URL` build variable matches
+  the actual Worker/Pages URL or custom domain (with trailing slash) and that
+  `BASE_PATH=/`. The `[postbuild]` summary line prints the URL that was compiled in.
 - **Broken 404 fallback or base path:** check the `Resolve public base path and site URL`
   log and the `[postbuild]` summary line; verify `BASE_PATH` ends with `/` and matches the
   path of `SITE_URL`.
-- **Urgent “unpublish”:** Settings → Pages → unpublish, or rename the repo/disable Pages;
-  the WhatsApp number and phone links remain available to customers who already have them.
+- **Urgent “unpublish”:** Workers & Pages → delete/disable the Worker or Pages project,
+  or rename the repo/disable Pages; the WhatsApp number and phone links remain available
+  to customers who already have them.
 
 ---
 
@@ -457,11 +513,11 @@ Dependency updates: keep versions pinned as in `package.json`; update via PR wit
 ## 10. Security and privacy notes for operators
 
 - No secrets exist in the repository or Actions; `deploy.yml` relies on GitHub's OIDC
-  token (`id-token: write`) for Pages deployment only. Cloudflare Pages' Git integration
-  keeps its own GitHub authorisation in Cloudflare; no Cloudflare credentials are stored
-  in this repository. If you later add a Wrangler/CI deployment, store the API token and
-  account ID as encrypted GitHub secrets or Cloudflare environment variables, never in
-  committed files.
+  token (`id-token: write`) for Pages deployment only. Cloudflare Workers Builds /
+  Pages' Git integration keeps its own GitHub authorisation in Cloudflare; no Cloudflare
+  credentials are stored in this repository. If you later add a Wrangler deploy from
+  another CI, store the API token and account ID as encrypted GitHub secrets or
+  Cloudflare environment variables, never in committed files.
 - No analytics or third-party scripts are injected. If the business later adds analytics,
   choose a privacy-friendly option, update the documentation, and confirm consent
   requirements.

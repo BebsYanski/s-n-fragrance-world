@@ -6,7 +6,7 @@ bottle sizes, build an order selection, and send it to the business on WhatsApp 
 confirmation, payment (MTN Mobile Money / Orange Money) and Saturday delivery across
 Cameroon — or pickup at the Buea pickup point.
 
-> **Recommended host:** Cloudflare Pages — <https://s-n-fragrance-world.pages.dev/> (connect the repository; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) §5.1)
+> **Recommended host:** Cloudflare Workers with Static Assets via Workers Builds — `https://s-n-fragrance-world.<your-subdomain>.workers.dev/` (connect the repository; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) §5.1)
 >
 > **Live fallback:** GitHub Pages — <https://bebsyanski.github.io/s-n-fragrance-world/>
 
@@ -14,17 +14,17 @@ Cameroon — or pickup at the Buea pickup point.
 
 ## What is in this repository
 
-| Area                      | Location                              | What it is                                                                                               |
-| ------------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Storefront app            | `src/`                                | React 18 + TypeScript single-page application                                                            |
-| Catalogue & business data | `src/data/`                           | Products, prices, sizes, promotions, contact/delivery/payment settings, image manifest                   |
-| Business logic            | `src/lib/`                            | Date-driven pricing, multi-buy optimiser, order store, WhatsApp message builder, SEO helper              |
-| UI components             | `src/components/`, `src/pages/`       | Layout, product cards, cart drawer, nine routes                                                          |
-| Build & post-build        | `scripts/postbuild.mjs`               | Cloudflare `_redirects`/`_headers` or GitHub `404.html`, URL injection, `sitemap.xml`, `robots.txt`      |
-| Deployable assets         | `public/`                             | Web-optimised WebP photographs, logo/icons, OG image, web manifest                                       |
-| Source photographs        | `assets/source-images/`               | All 84 original business photographs (archive, not deployed)                                             |
-| CI/CD                     | `.github/workflows/`, `wrangler.toml` | GitHub Actions for checks and GitHub Pages fallback; Cloudflare Pages Git deployment via `wrangler.toml` |
-| Documentation             | `docs/`                               | SRS, architecture, ADRs, content provenance, QA, deployment, design system                               |
+| Area                      | Location                              | What it is                                                                                          |
+| ------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Storefront app            | `src/`                                | React 18 + TypeScript single-page application                                                       |
+| Catalogue & business data | `src/data/`                           | Products, prices, sizes, promotions, contact/delivery/payment settings, image manifest              |
+| Business logic            | `src/lib/`                            | Date-driven pricing, multi-buy optimiser, order store, WhatsApp message builder, SEO helper         |
+| UI components             | `src/components/`, `src/pages/`       | Layout, product cards, cart drawer, nine routes                                                     |
+| Build & post-build        | `scripts/postbuild.mjs`               | Cloudflare `_headers`/`_redirects` or GitHub `404.html`, URL injection, `sitemap.xml`, `robots.txt` |
+| Deployable assets         | `public/`                             | Web-optimised WebP photographs, logo/icons, OG image, web manifest                                  |
+| Source photographs        | `assets/source-images/`               | All 84 original business photographs (archive, not deployed)                                        |
+| CI/CD                     | `.github/workflows/`, `wrangler.toml` | GitHub Actions for checks and GitHub Pages fallback; Cloudflare Workers Builds via `wrangler.toml`  |
+| Documentation             | `docs/`                               | SRS, architecture, ADRs, content provenance, QA, deployment, design system                          |
 
 ## Tech stack
 
@@ -33,7 +33,7 @@ Cameroon — or pickup at the Buea pickup point.
 - **framer-motion 11** for restrained reveal/drawer transitions (respects `prefers-reduced-motion`)
 - **lucide-react** icons; self-hosted **Cormorant Garamond** and **Jost** fonts via `@fontsource`
 - **Vitest 5** unit tests; **ESLint 9** + **Prettier 3**
-- Static hosting on **Cloudflare Pages** (recommended, with a Douala PoP and native SPA rewrites) or **GitHub Pages** (fallback) — no server, no database, no third-party requests at runtime
+- Static hosting on **Cloudflare Workers** with Static Assets (recommended: Workers Builds, Douala PoP, SPA routing) or **GitHub Pages** (fallback) — no server, no database, no third-party requests at runtime
 
 ## Quick start
 
@@ -57,15 +57,20 @@ npm run dev          # http://localhost:5173
 
 ### Building for a host
 
-The recommended Cloudflare Pages build is served from the domain root:
+The recommended Cloudflare Workers build is served from the domain root:
 
 ```bash
-CF_PAGES=1 BASE_PATH=/ SITE_URL=https://s-n-fragrance-world.pages.dev/ npm run build
+WORKERS_CI=1 BASE_PATH=/ SITE_URL=https://s-n-fragrance-world.<your-subdomain>.workers.dev/ npm run build
 ```
 
-This emits `dist/_redirects` (`/* /index.html 200`) and `dist/_headers` instead of the
-GitHub-specific `404.html`. Cloudflare Pages sets `CF_PAGES=1` automatically, and uses
-`CF_PAGES_URL` if `SITE_URL` is not set.
+This emits `dist/_headers` (no `_redirects` or GitHub `404.html`); `wrangler.toml`
+uploads `dist/` as Worker Static Assets with `not_found_handling =
+"single-page-application"`. Workers Builds sets `WORKERS_CI=1` automatically and runs
+`npx wrangler deploy`. `SITE_URL` must be set as a build variable to the Worker URL or
+custom domain.
+
+A Cloudflare Pages build is also supported: `CF_PAGES=1 BASE_PATH=/ SITE_URL=https://s-n-fragrance-world.pages.dev/ npm run build`
+emits `_redirects` and `_headers`.
 
 The GitHub Pages fallback lives at `https://bebsyanski.github.io/s-n-fragrance-world/`, so
 its build is parameterised by the sub-path:
@@ -141,7 +146,7 @@ and [docs/CONTENT_AND_ASSETS.md](docs/CONTENT_AND_ASSETS.md).
 | [docs/CATALOGUE_AND_PRICING.md](docs/CATALOGUE_AND_PRICING.md)     | Catalogue schema, pricing and promotion engine, order rules, WhatsApp message format                                                                                  |
 | [docs/CONTENT_AND_ASSETS.md](docs/CONTENT_AND_ASSETS.md)           | Source and transcription of every business fact, photograph provenance and mapping, copy pending business confirmation                                                |
 | [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md)                     | Brand direction, colour and type tokens, components, motion, responsive behaviour                                                                                     |
-| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)                           | Cloudflare Pages setup (recommended), GitHub Pages fallback, workflows, base path, SPA fallback, custom domain and rollback                                           |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)                           | Cloudflare Workers Builds setup (recommended), Cloudflare Pages alternative, GitHub Pages fallback, workflows, base path, SPA fallback, custom domain and rollback    |
 | [docs/TESTING_AND_QA.md](docs/TESTING_AND_QA.md)                   | Automated tests, static checks, browser QA coverage and results, manual test checklist                                                                                |
 | [docs/ACCESSIBILITY_AND_SEO.md](docs/ACCESSIBILITY_AND_SEO.md)     | Accessibility measures, keyboard/focus behaviour, SEO and structured data strategy                                                                                    |
 | [docs/AUDIT_AND_MIGRATION.md](docs/AUDIT_AND_MIGRATION.md)         | Audit of the Magic Patterns export, defects fixed, what was discarded and why                                                                                         |
@@ -150,14 +155,23 @@ and [docs/CONTENT_AND_ASSETS.md](docs/CONTENT_AND_ASSETS.md).
 
 ## Deployment
 
-**Recommended: Cloudflare Pages.** Connect `BebsYanski/s-n-fragrance-world` in the
-Cloudflare dashboard (Workers & Pages → Create → Pages → Connect to Git) with build
-command `npm ci && npm run build`, output directory `dist`, and environment variables
-`NODE_VERSION=22`, `BASE_PATH=/`, `SITE_URL=https://s-n-fragrance-world.pages.dev/`
-(or your custom domain). Cloudflare builds every push to `main` and serves the site from
-its Douala PoP with native SPA routing (`_redirects`) — it needs no GitHub Actions
-workflow or secrets. Step-by-step instructions and the CLI alternative are in
-[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) §5.1.
+**Recommended: Cloudflare Workers Builds (Static Assets).** Connect
+`BebsYanski/s-n-fragrance-world` in the Cloudflare dashboard (Workers & Pages → Create →
+Workers → Import a repository). Settings:
+
+- **Build command:** `npm run build` (Cloudflare installs dependencies itself)
+- **Deploy command:** `npx wrangler deploy`
+- **Root directory:** `/`
+- **Build variables:** `NODE_VERSION=22`, `BASE_PATH=/`,
+  `SITE_URL=https://s-n-fragrance-world.<your-subdomain>.workers.dev/` (or your custom
+  domain)
+
+`wrangler.toml` uploads `dist/` as Static Assets with
+`not_found_handling = "single-page-application"` for SPA routing, and the post-build emits
+`_headers` for caching and security. Cloudflare builds every push to `main` and serves
+the site from its Douala PoP; no GitHub Actions workflow or secrets are needed. A classic
+Cloudflare Pages project is also supported (`CF_PAGES=1`, `_redirects`). Step-by-step
+instructions and the CLI alternative are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) §5.1.
 
 **Fallback: GitHub Pages.** Pushes to `main` trigger **Deploy to GitHub Pages**
 (`.github/workflows/deploy.yml`): install → type-check, lint, test → build with the
@@ -165,7 +179,7 @@ derived base path and site URL → upload `dist/` → deploy. **CI** (`.github/w
 runs the same checks plus formatting on pull requests and pushes. Enable Pages under
 _Settings → Pages → Build and deployment → Source: GitHub Actions_.
 
-Both hosts can run side by side while Cloudflare Pages is being verified. Full details
+Both hosts can run side by side while Cloudflare is being verified. Full details
 are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## License and ownership

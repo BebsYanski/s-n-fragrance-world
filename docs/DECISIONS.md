@@ -452,6 +452,36 @@ clear fallback and documented).
 
 ---
 
+## ADR-017 — Cloudflare Workers Static Assets (Workers Builds) as primary host
+
+**Date:** 2026-12-19 · **Status:** Accepted
+
+**Context.** Customers on Cameroonian mobile networks reported that
+`bebsyanski.github.io` does not open on mobile data while it opens on Starlink Wi-Fi.
+GitHub Pages serves from Fastly; Cloudflare has a Douala PoP with local peering. The
+Cloudflare dashboard's current Git-connected flow for new sites is Workers Builds
+(`npx wrangler deploy`), which deploys static files as Workers Static Assets.
+
+**Decision.** Keep the GitHub Pages workflow as a fallback, and add Cloudflare Workers
+Static Assets as the primary host. `wrangler.toml` sets `[assets] directory = "./dist"`
+and `not_found_handling = "single-page-application"`; `scripts/postbuild.mjs` detects
+`WORKERS_CI=1` and emits `_headers` (no `_redirects`/`404.html`). Cloudflare Pages
+(`CF_PAGES=1`, `_redirects`) remains supported by the same build script. `SITE_URL` is
+set as a Cloudflare build variable to the Worker URL or custom domain, with `BASE_PATH=/`.
+`wrangler` is pinned in `devDependencies`.
+
+**Consequences.** Deep links return HTTP 200 from Cloudflare's edge and mobile routing
+should be reliable without customers changing settings; GitHub Pages stays available as
+a fallback. `SITE_URL` must be kept in sync with the actual Worker/custom-domain URL
+because Workers Builds does not inject it. A custom domain on Cloudflare is the next
+step if `workers.dev` itself is blocked by a carrier.
+
+**Alternatives considered.** Cloudflare Pages Git integration (classic; still supported
+via `CF_PAGES=1`); custom domain directly on GitHub Pages (DNS alone does not fix
+carrier routing); changing customer DNS/settings (rejected: requires user action).
+
+---
+
 ## Summary table
 
 | ADR | Decision | Status |
@@ -472,3 +502,4 @@ clear fallback and documented).
 | 014 | Provisional curated collections and editorial metadata | Accepted (pending confirmation) |
 | 015 | No analytics/cookies/third-party embeds | Accepted |
 | 016 | Flyer facts transcribed into `siteConfig`; no placeholder email | Accepted |
+| 017 | Cloudflare Workers Static Assets as primary host; GitHub Pages fallback | Accepted |

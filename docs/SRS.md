@@ -601,7 +601,7 @@ requirements below are implemented unless marked otherwise.
 | Deep links and assets under GitHub Pages base path | Sub-path build + Pages-like server (404 fallback) checks | [TESTING_AND_QA.md](TESTING_AND_QA.md) §5 |
 | Types, lint, formatting | `npm run typecheck`, `npm run lint`, `npm run format` | CI logs |
 | Dependency security | `npm audit` | zero vulnerabilities |
-| Production build, sitemap (39 entries), robots, 404 fallback, placeholder replacement | `npm run build` output and inspection of `dist/` | Build logs / [DEPLOYMENT.md](DEPLOYMENT.md) |
+| Production build, sitemap (39 entries), robots, host fallback (`_headers`/`404.html`), placeholder replacement | `npm run build` output and inspection of `dist/` | Build logs / [DEPLOYMENT.md](DEPLOYMENT.md) |
 | Live deployment | CI deploy workflow + live URL checks | GitHub Actions run |
 
 Detailed test cases and a manual regression checklist for future changes are maintained

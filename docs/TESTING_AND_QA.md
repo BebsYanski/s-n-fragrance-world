@@ -126,22 +126,24 @@ To validate GitHub Pages project hosting before going live:
 The final live deployment was additionally checked at the public URL (see
 [DEPLOYMENT.md](DEPLOYMENT.md) §6).
 
-### 5.1 Cloudflare Pages build verification
+### 5.1 Cloudflare build verification
 
-Cloudflare Pages is the recommended host because some Cameroonian mobile carriers route
-`github.io` poorly. The Cloudflare build was verified locally:
+Cloudflare is the recommended host because some Cameroonian mobile carriers route
+`github.io` poorly. The Cloudflare Workers build was verified locally:
 
-1. Ran `CF_PAGES=1 BASE_PATH=/ SITE_URL=https://s-n-fragrance-world.pages.dev/ npm run build`.
-2. Confirmed `dist/_redirects` contains `/* /index.html 200` and `dist/_headers` contains
-   the cache/security headers; `dist/404.html` is absent.
-3. Confirmed canonical, Open Graph, JSON-LD, sitemap and robots use
-   `https://s-n-fragrance-world.pages.dev/` and no `__SITE_URL__` remains.
-4. Served the build locally (`npm run preview`) and confirmed `/`, `/shop`,
-   `/shop?audience=men`, `/fragrance/baccarat-rouge`, `/contact#faq` and `/_redirects` /
-   `/_headers` respond; root deep links return the SPA HTML.
-5. After the project is connected in Cloudflare (see
-   [DEPLOYMENT.md](DEPLOYMENT.md) §5.1), the live checks in §6.1 of that document,
-   including a real mobile-data test in Cameroon, must be run.
+1. Ran `WORKERS_CI=1 BASE_PATH=/ SITE_URL=https://s-n-fragrance-world.<your-subdomain>.workers.dev/ npm run build`.
+2. Confirmed `dist/_headers` contains the cache/security headers, and `dist/404.html` and
+   `dist/_redirects` are absent. `npx wrangler deploy --dry-run` validates the
+   `wrangler.toml` `[assets]` configuration.
+3. Confirmed canonical, Open Graph, JSON-LD, sitemap and robots use the configured
+   Worker URL and no `__SITE_URL__` remains.
+4. The `CF_PAGES=1` variant was also verified: `dist/_redirects` contains
+   `/* /index.html 200`, `dist/_headers` exists, and `dist/404.html` is absent.
+5. Served the build locally (`npm run preview`) and confirmed `/`, `/shop`,
+   `/shop?audience=men`, `/fragrance/baccarat-rouge`, `/contact#faq` render. Deep-link
+   routing itself is provided by Cloudflare (`not_found_handling`), so after connecting
+   the Worker in Cloudflare (see [DEPLOYMENT.md](DEPLOYMENT.md) §5.1) the live checks in
+   §6.1 of that document — including a real mobile-data test in Cameroon — must be run.
 
 ---
 

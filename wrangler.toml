@@ -1,12 +1,18 @@
-# Cloudflare Pages project configuration.
+# Cloudflare Workers with Static Assets configuration.
 #
-# Used by `wrangler pages deploy` and by Cloudflare Pages' Git integration when
-# the repository is connected in the Cloudflare dashboard. The project name
-# determines the free `*.pages.dev` address:
-#   https://s-n-fragrance-world.pages.dev
+# Used by the Workers Builds deploy command (`npx wrangler deploy`), which is
+# Cloudflare's current Git-connected flow for static sites. The Worker name
+# determines the free `*.workers.dev` address:
+#   https://s-n-fragrance-world.<your-subdomain>.workers.dev
 #
-# If that subdomain is unavailable, choose another project name here and set
-# `SITE_URL` to the matching URL in the Cloudflare build environment.
+# Also set the build variable `SITE_URL` to that URL (or your custom domain)
+# so canonical, Open Graph, JSON-LD and sitemap URLs match the live site.
+#
+# If the name is already taken, choose a unique name here and set `SITE_URL`
+# to the matching Worker URL in the Cloudflare build settings.
 name = "s-n-fragrance-world"
-pages_build_output_dir = "./dist"
 compatibility_date = "2026-12-19"
+
+[assets]
+directory = "./dist"
+not_found_handling = "single-page-application"

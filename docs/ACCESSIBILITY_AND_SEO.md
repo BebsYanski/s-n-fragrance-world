@@ -197,10 +197,11 @@ no fake `AggregateRating` or reviews. Keep the JSON-LD values in sync with `site
   0.8, sizes 0.7, contact 0.6, products 0.6, curated collections 0.5, about 0.5). Audience
   filters are excluded (duplicates of shop subsets and query URLs); curated collections
   are included because they are distinct browse intents.
-- **SPA deep links:** On Cloudflare Pages (recommended), `_redirects` rewrites unknown
-  paths to `index.html` and returns **HTTP 200** at the original URL; the shared HTML
-  shell still carries the home-page static meta, with per-route titles/descriptions
-  applied by React. On the GitHub Pages fallback, `404.html` resolves client-side routing;
+- **SPA deep links:** On Cloudflare Workers (recommended), Static Assets serves
+  `index.html` with **HTTP 200** at the original URL for routes without a matching file;
+  Cloudflare Pages uses `_redirects` for the same result. The shared HTML shell still
+  carries the home-page static meta, with per-route titles/descriptions applied by React.
+  On the GitHub Pages fallback, `404.html` resolves client-side routing;
   see [DEPLOYMENT.md](DEPLOYMENT.md) §4 for the trade-off (first hit returns HTTP 404
   status with the app HTML).
 - **Clean URLs:** history routing (no `#!`), lowercase kebab-case product slugs.

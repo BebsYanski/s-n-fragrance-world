@@ -4,24 +4,32 @@
  *
  * 1. Replaces `__SITE_URL__` placeholders in `dist/index.html` with the public
  *    site URL (needed for canonical, Open Graph, Twitter cards and JSON-LD).
- * 2. Writes the SPA fallback for the target host:
- *      - GitHub Pages: `dist/404.html`, which redirects unknown paths to
- *        `<base>?/<route>`; the inline script in index.html restores the URL
+ * 2. Writes host-specific files:
+ *      - GitHub Pages (default): `dist/404.html`, which redirects unknown paths
+ *        to `<base>?/<route>`; the inline script in index.html restores the URL
  *        before React Router boots.
+ *      - Cloudflare Workers Builds (`WORKERS_CI=1`): `dist/_headers` for caching
+ *        and basic security. SPA routing is handled by the `[assets]`
+ *        `not_found_handling = "single-page-application"` setting in
+ *        `wrangler.toml`, so no `_redirects` or `404.html` is written.
  *      - Cloudflare Pages (`CF_PAGES=1`): `dist/_redirects` with a 200 rewrite
- *        to `index.html`, plus `_headers` for caching and basic security.
+ *        to `index.html`, plus `_headers`.
  * 3. Writes `dist/sitemap.xml` and `dist/robots.txt` from the route list and the
  *    product catalogue (`src/data/catalog.ts` is pure data, so Node 22 can
  *    import it directly).
  *
  * Environment:
  *   SITE_URL   Public site URL, with trailing slash. Defaults to the GitHub
- *              Pages project URL, or to `CF_PAGES_URL` on Cloudflare.
+ *              Pages project URL, or to `CF_PAGES_URL` on Cloudflare Pages.
+ *              Workers Builds does not inject a deployment URL: set SITE_URL
+ *              to the Worker URL or custom domain in the build variables.
  *   BASE_PATH  Path the site is served from. Defaults to `/`.
+ *   WORKERS_CI Set to `1` by Cloudflare Workers Builds. Selects the Workers
+ *              output (`_headers`, no `_redirects` or `404.html`).
  *   CF_PAGES   Set to `1` by Cloudflare Pages during a build. Selects the
- *              Cloudflare fallback/headers instead of the GitHub 404 page.
- *   HOSTING    Alternative explicit switch: set to `cloudflare` for the same
- *              behaviour outside Cloudflare's build environment.
+ *              Pages output (`_redirects` + `_headers`).
+ *   HOSTING    Explicit override for local testing: `cloudflare-workers`,
+ *              `cloudflare-pages` or `cloudflare` (Pages behaviour).
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
@@ -35,12 +43,23 @@ const normaliseBase = (value) => {
   return withLeading.endsWith('/') ? withLeading : `${withLeading}/`
 }
 
-const isCloudflare =
-  process.env.CF_PAGES === '1' || process.env.CF_PAGES === 'true' || process.env.HOSTING === 'cloudflare'
+const isCloudflarePages =
+  process.env.CF_PAGES === '1' ||
+  process.env.CF_PAGES === 'true' ||
+  process.env.HOSTING === 'cloudflare-pages' ||
+  process.env.HOSTING === 'cloudflare'
 
-const defaultSiteUrl = isCloudflare
+const isCloudflareWorkers = process.env.WORKERS_CI === '1' || process.env.HOSTING === 'cloudflare-workers'
+
+const defaultSiteUrl = isCloudflarePages
   ? (process.env.CF_PAGES_URL ?? 'https://s-n-fragrance-world.pages.dev/')
   : 'https://bebsyanski.github.io/s-n-fragrance-world/'
+
+if (isCloudflareWorkers && !process.env.SITE_URL) {
+  console.warn(
+    '[postbuild] Warning: WORKERS_CI build without SITE_URL — canonical, Open Graph and sitemap URLs will use the GitHub Pages URL. Set SITE_URL to the Worker URL or custom domain.',
+  )
+}
 
 const siteUrl = (() => {
   const raw = process.env.SITE_URL ?? defaultSiteUrl
@@ -82,30 +101,33 @@ await writeFile(indexPath, html)
 
 let fallbackLabel
 
-if (isCloudflare) {
+const cloudflareHeaders = [
+  '/*',
+  '  X-Content-Type-Options: nosniff',
+  '  Referrer-Policy: strict-origin-when-cross-origin',
+  '  X-Frame-Options: SAMEORIGIN',
+  '',
+  '/assets/*',
+  '  Cache-Control: public, max-age=31536000, immutable',
+  '',
+  '/images/*',
+  '  Cache-Control: public, max-age=604800',
+  '',
+  '/icons/*',
+  '  Cache-Control: public, max-age=604800',
+  '',
+].join('\n')
+
+if (isCloudflareWorkers) {
+  // Workers Static Assets handles SPA routing via `not_found_handling` in
+  // wrangler.toml. `_headers` is parsed natively and is not served as a file.
+  await writeFile(path.join(dist, '_headers'), cloudflareHeaders)
+  fallbackLabel = 'Cloudflare Workers _headers written (SPA fallback via wrangler.toml)'
+} else if (isCloudflarePages) {
   // Cloudflare Pages applies `_redirects` after checking for a matching static
   // asset, so deep links and client-side routes return index.html with HTTP 200.
   await writeFile(path.join(dist, '_redirects'), '/* /index.html 200\n')
-
-  // Long-lived caching for fingerprinted assets, shorter for content images,
-  // and a small set of security headers for every response.
-  const headers = [
-    '/*',
-    '  X-Content-Type-Options: nosniff',
-    '  Referrer-Policy: strict-origin-when-cross-origin',
-    '  X-Frame-Options: SAMEORIGIN',
-    '',
-    '/assets/*',
-    '  Cache-Control: public, max-age=31536000, immutable',
-    '',
-    '/images/*',
-    '  Cache-Control: public, max-age=604800',
-    '',
-    '/icons/*',
-    '  Cache-Control: public, max-age=604800',
-    '',
-  ].join('\n')
-  await writeFile(path.join(dist, '_headers'), headers)
+  await writeFile(path.join(dist, '_headers'), cloudflareHeaders)
   fallbackLabel = 'Cloudflare Pages _redirects/_headers written'
 } else {
   const redirectScript = `<script>
