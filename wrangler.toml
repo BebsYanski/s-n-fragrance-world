@@ -1,0 +1,12 @@
+# Cloudflare Pages project configuration.
+#
+# Used by `wrangler pages deploy` and by Cloudflare Pages' Git integration when
+# the repository is connected in the Cloudflare dashboard. The project name
+# determines the free `*.pages.dev` address:
+#   https://s-n-fragrance-world.pages.dev
+#
+# If that subdomain is unavailable, choose another project name here and set
+# `SITE_URL` to the matching URL in the Cloudflare build environment.
+name = "s-n-fragrance-world"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-12-19"

@@ -14,7 +14,7 @@ business owner can understand, operate and extend the site.
 | 4 | [CATALOGUE_AND_PRICING.md](CATALOGUE_AND_PRICING.md) | How to edit products, sizes, prices, multi-buy offers and dated promotions, and exactly how prices are calculated |
 | 5 | [CONTENT_AND_ASSETS.md](CONTENT_AND_ASSETS.md) | Where every business fact and photograph came from, the image provenance table, and what copy is still pending confirmation |
 | 6 | [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) | Colours, typography, spacing, components, motion and responsive rules |
-| 7 | [DEPLOYMENT.md](DEPLOYMENT.md) | How the GitHub Actions pipeline publishes the site and how to configure Pages, a custom domain, or a local production build |
+| 7 | [DEPLOYMENT.md](DEPLOYMENT.md) | How Cloudflare Pages (recommended) and the GitHub Pages fallback publish the site, and how to configure a custom domain or a local production build |
 | 8 | [TESTING_AND_QA.md](TESTING_AND_QA.md) | What is tested automatically, what was verified in a real browser, and a manual checklist for future changes |
 | 9 | [ACCESSIBILITY_AND_SEO.md](ACCESSIBILITY_AND_SEO.md) | Accessibility features, keyboard behaviour, metadata, structured data and sitemap strategy |
 | 10 | [AUDIT_AND_MIGRATION.md](AUDIT_AND_MIGRATION.md) | What was wrong with the Magic Patterns export, what was rebuilt, kept, moved or removed |
