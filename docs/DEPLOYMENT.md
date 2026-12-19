@@ -4,7 +4,7 @@ How the site is built, published to Cloudflare Workers (recommended) or GitHub P
 (fallback), verified, and how to adapt it to a custom domain or another static host.
 
 - **Repository:** <https://github.com/BebsYanski/s-n-fragrance-world> (public)
-- **Recommended hosting target:** Cloudflare Workers with Static Assets via **Workers Builds** — URL `https://s-n-fragrance-world.<your-subdomain>.workers.dev/` (connect the repo as described in §5.1)
+- **Recommended hosting target:** Cloudflare Workers with Static Assets via **Workers Builds** — <https://s-n-fragrance-world.bebongnchu-yannick.workers.dev/> (connect the repo as described in §5.1)
 - **Live fallback:** GitHub Pages — <https://bebsyanski.github.io/s-n-fragrance-world/>
 - **GitHub Pages setup:** source **GitHub Actions** (not “Deploy from a branch”)
 - **Build output:** `dist/` (static files only)

@@ -6,7 +6,7 @@ bottle sizes, build an order selection, and send it to the business on WhatsApp 
 confirmation, payment (MTN Mobile Money / Orange Money) and Saturday delivery across
 Cameroon — or pickup at the Buea pickup point.
 
-> **Recommended host:** Cloudflare Workers with Static Assets via Workers Builds — `https://s-n-fragrance-world.<your-subdomain>.workers.dev/` (connect the repository; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) §5.1)
+> **Recommended host:** Cloudflare Workers with Static Assets via Workers Builds — <https://s-n-fragrance-world.bebongnchu-yannick.workers.dev/> (see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) §5.1)
 >
 > **Live fallback:** GitHub Pages — <https://bebsyanski.github.io/s-n-fragrance-world/>
 
