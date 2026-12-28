@@ -23,7 +23,7 @@ perfume-oil price list and Bronze, Silver and Gold reseller starter kits.
 | UI components             | `src/components/`, `src/pages/`       | Layout, product cards, cart drawer, ten routes                                                                |
 | Build & post-build        | `scripts/postbuild.mjs`               | Cloudflare `_headers`/`_redirects` or GitHub `404.html`, URL injection, `sitemap.xml`, `robots.txt`           |
 | Deployable assets         | `public/`                             | 38 Web-optimised WebP images (photographs + wholesale flyers), logo/icons, OG image, web manifest             |
-| Source photographs        | `assets/source-images/`               | All 87 original business files: 84 photos/flyers + wholesale flyers and selling-plan PDF (not deployed)       |
+| Source photographs        | `assets/source-images/`               | 87 business source files: 84 photos/flyers + wholesale flyers and selling-plan PDF (not deployed)             |
 | CI/CD                     | `.github/workflows/`, `wrangler.toml` | GitHub Actions for checks and GitHub Pages fallback; Cloudflare Workers Builds via `wrangler.toml`            |
 | Documentation             | `docs/`                               | SRS, architecture, ADRs, content provenance, QA, deployment, design system                                    |
 

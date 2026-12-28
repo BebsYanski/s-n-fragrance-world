@@ -109,7 +109,7 @@ recreated as a component library with Tailwind v4 tokens
 | Business accuracy | Online-only wording and “Pickup point only — we do not have a walk-in store” across pickup areas and FAQ; MTN merchant code and Orange details transcribed; catalogue disclaimer added; review link used instead of fake testimonials. | `src/data/config.ts`, pages |
 | Missing engineering setup | Strict TS, ESLint, Prettier, Vitest, CI + deploy workflows, Node engines pinned; zero `npm audit` vulnerabilities. | `package.json`, `eslint.config.js`, `tsconfig.json`, `.github/workflows/**` |
 | Missing SEO infrastructure | `index.html` meta + JSON-LD, per-route titles/descriptions, `og-image.jpg`, icons/manifest, sitemap/robots from post-build. | `index.html`, `src/lib/seo.ts`, `scripts/postbuild.mjs` |
-| Huge/unoptimised originals | 87 originals archived in `assets/source-images/` (≈ 29 MB including the 7.4 MB wholesale PDF, not deployed); 38 WebP images in `public/images/` (≈ 3.2 MB) at display-appropriate dimensions; metadata stripped. | `assets/source-images/**`, `public/images/**` |
+| Huge/unoptimised originals | 87 source files archived in `assets/source-images/` (≈ 23 MB; the 7.4 MB wholesale PDF was recompressed to 811 KB for Git transport, not deployed); 38 WebP images in `public/images/` (≈ 3.2 MB) at display-appropriate dimensions; metadata stripped. | `assets/source-images/**`, `public/images/**` |
 
 Additional issues found during QA and fixed in the rebuild:
 
@@ -130,7 +130,7 @@ Additional issues found during QA and fixed in the rebuild:
 
 | Original location | Destination | Notes |
 | --- | --- | --- |
-| `Images/` (84 files, 22 MB) + `whole sale/` (3 files, ≈ 7.4 MB) | `assets/source-images/` | Unmodified archive (87 files), committed, not deployed. |
+| `Images/` (84 files, 22 MB) + `whole sale/` (3 files, originally ≈ 7.6 MB) | `assets/source-images/` | Archive (87 files; handwritten PDF recompressed to 811 KB for GitHub upload limits), committed, not deployed. |
 | — (selected 36 photos + 2 wholesale flyers) | `public/images/**/*.webp` | Converted, resized (wholesale flyers kept at original dimensions), metadata stripped. Mapping in [CONTENT_AND_ASSETS.md](CONTENT_AND_ASSETS.md). |
 | Business flyers | `src/data/config.ts`, `catalog.ts`, `promotions.ts` | Facts transcribed (phones, prices, bundles, delivery, pickup, payment, promo dates, product list). |
 | Logo inside flyers | `src/components/Logo.tsx`, `public/icons/**`, `public/favicon*` | Recreated as SVG/type lockup + generated icons. |

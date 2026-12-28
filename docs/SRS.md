@@ -79,7 +79,7 @@ It is written for:
 
 ### 1.4 References
 
-- Business source material: 87 archived files in `assets/source-images/` — 84 original business photographs/flyers plus 2 wholesale flyer images and the handwritten `Starter Kit.pdf` selling plan (transcribed in [CONTENT_AND_ASSETS.md](CONTENT_AND_ASSETS.md)).
+- Business source material: 87 archived files in `assets/source-images/` — 84 original business photographs/flyers plus 2 wholesale flyer images and the handwritten `Starter Kit.pdf` selling plan, recompressed for Git transport (transcribed in [CONTENT_AND_ASSETS.md](CONTENT_AND_ASSETS.md)).
 - [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md), [CATALOGUE_AND_PRICING.md](CATALOGUE_AND_PRICING.md), [DEPLOYMENT.md](DEPLOYMENT.md), [TESTING_AND_QA.md](TESTING_AND_QA.md), [ACCESSIBILITY_AND_SEO.md](ACCESSIBILITY_AND_SEO.md), [AUDIT_AND_MIGRATION.md](AUDIT_AND_MIGRATION.md), [LIMITATIONS_AND_ROADMAP.md](LIMITATIONS_AND_ROADMAP.md).
 - Google review link supplied by the business: <https://g.page/r/CdPXeaIeL9g_EBM/review>.
 

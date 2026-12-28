@@ -15,9 +15,12 @@ December 2026 — the three wholesale/reseller files in
 - `Starter Kit.pdf` — two handwritten pages (created 3 June 2026) with buying/selling
   prices per bottle and package profit working.
 
-Originals are archived unmodified in [`assets/source-images/`](../assets/source-images/)
-(87 files, ≈ 29 MB: 84 original photos/flyers + 2 wholesale flyer images + the 7.4 MB
-handwritten PDF). They are **not** part of the deployed site.
+The source files are archived in [`assets/source-images/`](../assets/source-images/)
+(87 files, ≈ 23 MB: 84 original photos/flyers + 2 wholesale flyer images + the 811 KB
+handwritten PDF). The supplied 7.4 MB handwritten PDF was recompressed with Ghostscript
+(same page and image pixel dimensions, JPEG-encoded scan images at quality 85, 811 KB) so
+it could be committed within GitHub's upload limits; its content is unchanged. None of the
+source archive is part of the deployed site.
 
 ---
 
@@ -193,7 +196,8 @@ completeness.
   keeps the deploy small and avoids exposing unused or metadata-bearing files.
 - **Wholesale flyers (added 28 Dec 2026):** both December 2026 wholesale images are used
   as page art on `/wholesale` and the starter-kit flyer also appears in the Home wholesale
-  teaser. `Starter Kit.pdf` is archived and transcribed but not displayed on the site.
+  teaser. `Starter Kit.pdf` is archived (recompressed as noted above) and transcribed but
+  not displayed on the site.
 - **Shared sources are intentional:**
   - `IMG-20261217-WA0060.jpg` → `about-wide.webp` and `collections/everyday.webp`
   - `IMG-20261217-WA0121.jpg` → `collections/for-him.webp` and `gallery/05.webp`

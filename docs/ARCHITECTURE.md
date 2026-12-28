@@ -91,7 +91,7 @@ user-initiated navigation to WhatsApp.
 ├── .github/workflows/
 │   ├── ci.yml                    # PR/push quality gate
 │   └── deploy.yml                # Build + deploy to GitHub Pages on main
-├── assets/source-images/         # 87 original business files: photos/flyers + wholesale assets (archive; not deployed)
+├── assets/source-images/         # 87 business source files: photos/flyers + wholesale assets (archive; not deployed)
 ├── docs/                         # This documentation set + reference screenshots
 ├── public/                       # Copied verbatim to dist/ by Vite
 │   ├── images/                   # 38 optimised WebP images (hero, products, collections, gallery, wholesale flyers…)
