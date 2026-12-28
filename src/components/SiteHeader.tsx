@@ -69,7 +69,7 @@ export function SiteHeader() {
             </Link>
           </div>
 
-          <nav className="hidden items-center gap-7 xl:flex" aria-label="Main">
+          <nav className="hidden items-center gap-5 xl:flex" aria-label="Main">
             {NAV_ITEMS.map((n) => {
               const active = isActive(n.to, n.end)
               return (

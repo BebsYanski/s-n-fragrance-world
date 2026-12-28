@@ -5,11 +5,19 @@ came from, how the original material was processed, and which content is still p
 or awaiting confirmation from S & N Fragrance World.
 
 **Source material:** the 84 files supplied in the business's `Images/` folder (WhatsApp
-photos, product label photos, price-list and promotion flyers) plus the Google review link
-provided by the owner: `https://g.page/r/CdPXeaIeL9g_EBM/review`.
+photos, product label photos, price-list and promotion flyers), the Google review link
+provided by the owner (`https://g.page/r/CdPXeaIeL9g_EBM/review`), and — added 27–28
+December 2026 — the three wholesale/reseller files in
+[`assets/source-images/whole sale/`](../assets/source-images/whole%20sale/):
+
+- `WhatsApp Image 2026-12-27 at 13.43.2.jpeg` — “Wholesaler Price list Perfume Oil” flyer.
+- `WhatsApp Image 2026-12-27 at 13.43.29.jpeg` — “Oil Perfume Starter Kit” flyer.
+- `Starter Kit.pdf` — two handwritten pages (created 3 June 2026) with buying/selling
+  prices per bottle and package profit working.
 
 Originals are archived unmodified in [`assets/source-images/`](../assets/source-images/)
-(84 files, ≈ 22 MB). They are **not** part of the deployed site.
+(87 files, ≈ 29 MB: 84 original photos/flyers + 2 wholesale flyer images + the 7.4 MB
+handwritten PDF). They are **not** part of the deployed site.
 
 ---
 
@@ -22,7 +30,7 @@ Originals are archived unmodified in [`assets/source-images/`](../assets/source-
 | Business model | Online-only boutique based in Buea, Cameroon; no walk-in store | Home, About, Contact, footer, JSON-LD | Owner instruction + delivery flyer pickup terms |
 | Product nature | 100% undiluted oil perfume, bottled in Cameroon, long-lasting fragrance, premium quality at great value | Home, About, product detail | Labels and flyers |
 | Product cautions | For external use only; avoid contact with eyes; keep away from heat and flames | Product detail | Product labels |
-| Phone numbers | `652 279 222`, `680 244 748` | Footer, Contact, JSON-LD (`+237…`), noscript | Flyers |
+| Phone numbers | `652 279 222`, `680 244 748`, `694 695 314` | Footer, Contact, Wholesale, JSON-LD (`+237…`), noscript | Flyers; `694 695 314` is printed on the December 2026 wholesale flyer |
 | WhatsApp ordering line | `+237 652 279 222` (`237652279222`) | All order/chat links | First phone number on flyers; owner confirmed the line is used for WhatsApp (to be re-confirmed if numbers change) |
 | Location | Buea, Cameroon | Header, footer, Contact, JSON-LD | Flyers |
 | TikTok | `@sn_fragrance_world` → `https://www.tiktok.com/@sn_fragrance_world` | Footer, Contact, JSON-LD `sameAs` | Flyers print “@s&nfragrance_world” / “sn_fragrance world”; normalised to a valid URL handle (see §5) |
@@ -42,6 +50,49 @@ Originals are archived unmodified in [`assets/source-images/`](../assets/source-
 | Payment timing | Pay after order confirmation; forward a screenshot of payment on WhatsApp | Contact, `/order`, FAQ, messages | Business process stated on flyers / owner |
 | Availability rule | Sending the order does not confirm it; S & N checks and confirms availability on WhatsApp before payment | `/order`, FAQ, message | Business process |
 | Catalogue disclaimer | “Our perfume oils are named after the scent each one is matched to. S & N Fragrance World is not affiliated with the brands those names belong to.” | Footer, product detail | Drafted to reflect how the oils are named (to be confirmed by the business) |
+| Wholesale price list | Minimum order with bottles: 3 ml × 12 = 6,000 FCFA; 6 ml × 12 = 18,000 FCFA; 10 ml × 10 = 20,000 FCFA; 15 ml × 6 = 18,000 FCFA. “Without Bottles: Nozzle Bottles Are Available 100mls and 50mls”; oil-only orders/pricing are not printed and go through WhatsApp. Delivery nationwide from Buea. | Wholesale page, FAQ | “Wholesaler Price list Perfume Oil” flyer (`WhatsApp Image 2026-12-27 at 13.43.2.jpeg`) |
+| Reseller starter kits | **Bronze Package** 50,000 FCFA (Starter Pack): 6 × 3 ml, 10 × 6 ml, 8 × 10 ml, 4 × 15 ml, 2 × 30 ml, a pack of packaging plastic. **Silver Package** 75,000 FCFA (Standard): 6 × 3 ml, 10 × 6 ml, 10 × 10 ml, 6 × 15 ml, 4 × 30 ml, 2 × 50 ml, zero consultation fee, packaging etc. **Gold Package** 100,000 FCFA (Pro): 10 × 3 ml, 12 × 6 ml, 12 × 10 ml, 8 × 15 ml, 4 × 30 ml, 4 × 50 ml, zero consultation fee, packaging etc. | Wholesale page, Home teaser, FAQ | “Oil Perfume Starter Kit” flyer (`WhatsApp Image 2026-12-27 at 13.43.29.jpeg`) |
+| Suggested reseller prices | Buying / suggested selling price per bottle: 3 ml 500 / 1,000; 6 ml 800 / 2,000; 10 ml 1,500 / 3,000; 15 ml 3,000 / 5,000; 30 ml 6,000 / 8,000; 50 ml 8,000 / 10,000 FCFA. | Wholesale resale table and computed resale/margin values | Handwritten “Starter Kit” plan (`Starter Kit.pdf`) |
+| Wholesale Mobile Money accounts | MTN (MOMO) `652 279 222` — Moses Tumbu; Orange (OM) `699 466 539` — Manebo Daniel. Printed only on the starter-kit flyer; different from the retail accounts on `/contact#payment`. | Wholesale payment section | Starter-kit flyer |
+| Wholesale delivery | “Delivery Nationwide” from Buea. No wholesale delivery fee or timing is printed; the site says timing and cost are confirmed on WhatsApp. | Wholesale page | Wholesale price-list and starter-kit flyers |
+
+### 1.1 Wholesale source discrepancy (flyer vs handwritten plan)
+
+The December 2026 starter-kit flyer and the June 2026 handwritten plan do not agree on
+every quantity or total:
+
+| Package | Flyer (27 Dec 2026) | Handwritten plan (3 Jun 2026) |
+| --- | --- | --- |
+| Bronze — 50,000 FCFA | 6 × 3 ml, 10 × 6 ml, 8 × 10 ml, 4 × 15 ml, 2 × 30 ml + packaging plastic | Same bottle counts; “No packaging”; buying 47,000; selling value 86,000; profit 36,000 FCFA |
+| Silver — 75,000 FCFA | 6 × 3 ml, 10 × 6 ml, 10 × 10 ml, 6 × 15 ml, 4 × 30 ml, 2 × 50 ml | 6 × 3 ml, 16 × 6 ml, 8 × 10 ml, 4 × 30 ml, 7 × 15 ml; buying 72,800 (75,000 crossed out); selling value 129,000; profit 54,000 FCFA |
+| Gold — 100,000 FCFA | 10 × 3 ml, 12 × 6 ml, 12 × 10 ml, 8 × 15 ml, 4 × 30 ml, 4 × 50 ml | 10 × 3 ml, 12 × 6 ml, 15 × 10 ml, 10 × 15 ml, 2 × 30 ml, 2 × 50 ml; buying 95,100; selling value 165,000; profit 69,900 FCFA |
+
+The site treats the **newer flyer as authoritative** for current package contents and
+package prices, and uses the **handwritten plan only for the suggested selling price per
+bottle size**. Applying those suggested prices to the flyer contents gives:
+
+| Package | Suggested resale value | Projected margin (before delivery/other costs) |
+| --- | --- | --- |
+| Bronze | 86,000 FCFA | 36,000 FCFA |
+| Silver | 138,000 FCFA | 63,000 FCFA |
+| Gold | 182,000 FCFA | 82,000 FCFA |
+
+The flyer’s Silver and Gold contents differ from the older plan, so the plan’s stated
+Silver/Gold resale and profit figures (which match the older quantities) are **not**
+displayed. The Wholesale page labels these values “Suggested resale value” and “Projected
+margin”, states that they use the plan’s suggested prices and the flyer bottle counts
+before delivery and other costs, and asks visitors to confirm current pack contents,
+prices and availability on WhatsApp. The business should confirm the final quantities and
+figures (see §5).
+
+The retail and wholesale payment details also differ by source: retail orders use the
+accounts on `/contact#payment` (`683 315 497` MTN / `692 358 645` Orange), while the
+starter-kit flyer prints `652 279 222` (MTN, Moses Tumbu) and `699 466 539` (Orange,
+Manebo Daniel). Each set is shown only in its own context, and the Wholesale page links
+retail buyers to the Contact page payment details. The third contact phone number
+`694 695 314`, printed on the wholesale flyer next to `652 279 222`, was added to the
+Contact/footer phone list and JSON-LD; WhatsApp order/chat links still use
+`237652279222`.
 
 ---
 
@@ -54,7 +105,8 @@ introduce facts about the business and should be reviewed by the owner.
 | --- | --- | --- |
 | About page narrative (“Our story”, “Our philosophy”, “Our commitment to you”, “Our approach to fragrance”, “Our vision”) | `src/pages/AboutUs.tsx` | Deliberately avoids inventing founding dates, founder names, awards or customer numbers. Paraphrases the brand's values, product nature, ordering process and delivery terms from the flyers. |
 | Home section copy (hero, welcome, why choose, story, CTA) | `src/pages/home/*.tsx` | Marketing paraphrases of the same facts. |
-| FAQ answers (9 items) | `src/data/config.ts` | Each answer restates facts from flyers/config (sizes, ordering, delivery, pickup, confirmation, payment, custom blends, choosing a fragrance, reviews). |
+| FAQ answers (11 items) | `src/data/config.ts` | Each answer restates facts from flyers/config (sizes, ordering, delivery, pickup, confirmation, payment, custom blends, choosing a fragrance, reviews, plus wholesale/starter kits and oil without bottles). |
+| Wholesale page and Home teaser copy | `src/pages/Wholesale.tsx`, `src/pages/home/WholesaleTeaser.tsx`, `src/data/wholesale.ts` | Paraphrases the wholesale price list, starter-kit flyer and handwritten resale plan; suggested resale values and projected margins are computed from the transcribed data and labelled with a confirmation caveat. |
 | Collection names/lines/descriptions and product collection tags | `src/data/collections.ts`, `src/data/catalog.ts` | Provisional merchandising aids (ADR-014). |
 | Product fallback description | `describe()` in `src/data/catalog.ts` | “100% undiluted perfume oil, bottled in Cameroon.” used until real descriptions are supplied. |
 | Page titles and meta descriptions | `src/lib/seo.ts`, each page | SEO copy grounded in the transcribed facts. |
@@ -77,7 +129,9 @@ icons) are deployed from `public/`.
 | `images/story.webp` | 960×1280 | `WhatsApp Image 2026-12-05 at 2.07.46 PM.jpeg` | Home & About story (Pink Chiffon + Custom Blend bottles) |
 | `images/craft.webp` | 810×1080 | `IMG-20261217-WA0097.jpg` | Fallback artwork for the Home offers band and the Special Offers lead when no promotion is active |
 | `images/about-wide.webp` | 1500×2000 | `IMG-20261217-WA0060.jpg` | About page wide image |
-| `images/promo-anniversary.webp` | 1000×1094 | `WhatsApp Image 2026-12-11 at 9.02.20 AM.jpeg` (identical copy: `IMG-20261211-WA0016.jpg`) | Anniversary promotion flyer (Home band, Offers) |
+| `images/promo-anniversary.webp` | 1000×1094 | `WhatsApp Image 2026-12-11 at 9.02.20 AM.jpeg` (identical copy: `IMG-20261211-WA0016.jpg`) | Anniversary promotion flyer (Home band, Offers; expired and hidden since 21 Dec 2026) |
+| `images/wholesale/price-list.webp` | 864×1080 | `whole sale/WhatsApp Image 2026-12-27 at 13.43.2.jpeg` | Wholesale page price-list section |
+| `images/wholesale/starter-kit.webp` | 906×1280 | `whole sale/WhatsApp Image 2026-12-27 at 13.43.29.jpeg` | Wholesale page hero; Home wholesale teaser |
 | `images/products/eden-juicy-apple.webp` | 700×933 | `IMG-20261217-WA0056.jpg` | Product |
 | `images/products/pink-chiffon.webp` | 608×1080 | `IMG-20261217-WA0073.jpg` | Product |
 | `images/products/now-women.webp` | 700×933 | `IMG-20261217-WA0115.jpg` | Product |
@@ -109,9 +163,11 @@ icons) are deployed from `public/`.
 | `images/gallery/05.webp` | 800×1067 | `IMG-20261217-WA0121.jpg` | Gallery (two 9PM Rebel 50 ml bottles) |
 | `images/gallery/06.webp` | 800×1067 | `IMG-20261217-WA0061.jpg` | Gallery (two roll-ons above mirror tray and roses) |
 
-**Totals:** 36 WebP files, ≈ 2.9 MB on disk (hero is the largest at ≈ 373 KB). All 36
-were matched back to their source original with a perceptual cosine-similarity check
-(all matches scored 1.000; script used during migration, kept outside the repository).
+**Totals:** 38 WebP files, ≈ 3.2 MB on disk (hero is the largest at ≈ 373 KB; the two
+wholesale flyers are 163 KB and 53 KB). The 36 original curated WebPs were matched back to
+their source original with a perceptual cosine-similarity check (all matches scored 1.000;
+script used during migration, kept outside the repository). The two wholesale flyers are
+direct WebP conversions of the supplied images at their original dimensions.
 
 The `IMAGES.gallery` array holds six curated shots: `gallery/05.webp` currently backs the
 Home final call-to-action background image and `gallery/03.webp` is the Unisex collection
@@ -130,10 +186,14 @@ completeness.
 
 ## 4. Image selection decisions
 
-- **36 of 84 originals are deployed.** The rest are product/duplicate shots, flyer text
-  images (used as information sources, not page art), or lower-quality variants that did
-  not add value. Keeping every original out of `public/` keeps the deploy small and avoids
-  exposing unused or metadata-bearing files.
+- **38 of 87 original files are deployed** (36 curated photos + 2 wholesale flyer
+  images). The rest are product/duplicate shots, flyer text images (used as information
+  sources, not page art), the handwritten `Starter Kit.pdf` (information source only), or
+  lower-quality variants that did not add value. Keeping every original out of `public/`
+  keeps the deploy small and avoids exposing unused or metadata-bearing files.
+- **Wholesale flyers (added 28 Dec 2026):** both December 2026 wholesale images are used
+  as page art on `/wholesale` and the starter-kit flyer also appears in the Home wholesale
+  teaser. `Starter Kit.pdf` is archived and transcribed but not displayed on the site.
 - **Shared sources are intentional:**
   - `IMG-20261217-WA0060.jpg` → `about-wide.webp` and `collections/everyday.webp`
   - `IMG-20261217-WA0121.jpg` → `collections/for-him.webp` and `gallery/05.webp`
@@ -158,7 +218,8 @@ completeness.
   anniversary flyer `WhatsApp Image 2026-12-11 at 9.02.20 AM.jpeg`; other flyers
   (`WhatsApp Image 2026-12-03 …`, `… 7.30.30 AM …`, `… 7.38.25 AM …`) and the remaining
   `IMG-*` / `WhatsApp Image *` files are information sources, alternates, duplicates or
-  photos not selected for the site. All 84 remain in `assets/source-images/`.
+  photos not selected for the site. All 87 files remain in `assets/source-images/`
+  (84 from the original `Images/` folder plus the 3 files in `whole sale/`).
 - **Processing:** originals were resized to the widths shown above (preserving aspect
   ratio), converted to WebP at quality settings giving small files, with EXIF/WhatsApp
   metadata removed. No generative editing, retouching or AI-created imagery was used.
@@ -182,17 +243,23 @@ when the business provides the real information.
 | Product descriptions, fragrance families, notes | Empty. Neutral fallback description used; family/notes blocks hidden until populated. | Business to supply per-fragrance copy and top/middle/base notes. |
 | Collections and mood/occasion tags | Nine curated collections, all non-empty, editorial (ADR-014). | Business to confirm names, membership and which appear on Home. |
 | Popularity ranking, featured flags, product tints | Provisional editorial values (`popularity`, `featured`, `tint` in `catalog.ts`). | Update from real sales data and preferred oil colours. |
-| Anniversary 4 × 3 ml deal | Shown as an anniversary-only deal on `/offers` (5,000 FCFA) but 3 ml is not a catalogue size, so it has no cart rule and cannot be added to the cart online. | Confirm whether 3 ml should be orderable via WhatsApp only (current wording) or added to the catalogue permanently. |
+| Anniversary 4 × 3 ml deal | Archived in the expired anniversary promotion (12–20 Dec 2026, hidden since 21 Dec 2026); 5,000 FCFA was an anniversary-only deal and 3 ml is not a catalogue size, so it has no cart rule. | Confirm whether 3 ml should be orderable via WhatsApp only or added to the catalogue permanently. |
 | Testimonials | Empty array; Home shows a Google review invitation instead. | Supply real quotes with customer permission; add `{ quote, name, location? }` to `siteConfig.testimonials`. |
 | About/founding story | Values-based narrative only; no founder names or dates. | Business to supply real founding story, founder names or milestones if desired. |
 | Custom blends | Mentioned in copy and FAQ as available on request in 30 ml/50 ml via WhatsApp. | Confirm sizes/pricing wording; not a separate catalogue product. |
-| FAQ answers | Nine answers restating flyer facts. | Business to review tone and specifics. |
+| FAQ answers | Eleven answers restating flyer facts (including wholesale/starter kits and oil without bottles). | Business to review tone and specifics. |
 | Pickup wording | “Pickup point only — we do not have a walk-in store” at Moki's Garage, Tue–Fri 9:00–4:00 PM. | Confirm hours and that no walk-in shopping is possible. |
 | Delivery details | Saturdays only, 1,000 / 1,500 FCFA, transport agencies, disclaimer. | Confirm current fees and day; edit `siteConfig.delivery`. |
 | Payment details | MTN & Orange numbers, names and merchant code as printed on flyers. | Confirm they are current; edit `siteConfig.payment`. |
 | 50 ml price | 13,000 FCFA from 2026-12-01; earlier 10,000 retained as history. | Confirm the change took effect as announced. |
-| Promotions | Anniversary bundles 12–20 Dec 2026 active; gift promo 1–12 Dec 2026 expired and hidden. | Add future promotions with dates in `promotions.ts`. |
-| `index.html` static facts | Phone numbers, `sameAs`, price range “2,000–13,000 FCFA”, payment methods, locality/region are duplicated in JSON-LD. | Keep in sync with `siteConfig` when those change (or automate generation later). |
+| Promotions | Both supplied promotions expired and hidden automatically: anniversary bundles 12–20 Dec 2026, gift promo 1–12 Dec 2026. As of 28 Dec 2026 no limited-time promotion is active; standing multi-buy offers remain. | Add future promotions with dates in `promotions.ts`. |
+| `index.html` static facts | Phone numbers (`652 279 222`, `680 244 748`, `694 695 314`), `sameAs`, price range “2,000–13,000 FCFA”, payment methods, locality/region are duplicated in JSON-LD. | Keep in sync with `siteConfig` when those change (or automate generation later). |
+| Wholesale starter-kit contents and prices | Wholesale page uses the December 2026 flyer contents/prices (Bronze 50,000; Silver 75,000; Gold 100,000) and computes suggested resale values from the plan’s suggested selling prices. The June 2026 handwritten plan has different Silver/Gold quantities and older stated profit totals (see §1.1). | Confirm final Silver/Gold package contents, prices, buying costs and profit figures; update `src/data/wholesale.ts` and `wholesale.test.ts`. |
+| Wholesale resale prices | Buying and suggested selling prices per bottle from the handwritten plan are shown as a guide; projected margins are before delivery and other costs. | Confirm current suggested resale prices and whether margins should be displayed. |
+| Wholesale payment accounts | Starter-kit flyer prints MTN `652 279 222` (Moses Tumbu) and Orange `699 466 539` (Manebo Daniel), separate from retail accounts on Contact. | Confirm these are the correct accounts for wholesale/starter-kit payments and that publishing them is intended. |
+| Wholesale contact number | `694 695 314` from the wholesale flyer added to Contact/footer phone links and JSON-LD; WhatsApp links still use `237652279222`. | Confirm the number is active and whether it should be a WhatsApp ordering line. |
+| Wholesale delivery | Flyers state “Delivery Nationwide” from Buea but no fee or timing; page says wholesale delivery timing and cost are confirmed on WhatsApp. | Confirm wholesale delivery fees/timing if fixed rates should be published. |
+| Wholesale no-bottle orders | Flyer says “Without Bottles: Nozzle Bottles Are Available 100mls and 50mls”; page invites visitors to ask on WhatsApp, without prices. | Confirm oil-only minimum quantities/prices and whether 100 ml/50 ml nozzle bottles are sold separately. |
 
 ---
 
@@ -204,6 +271,7 @@ when the business provides the real information.
 | Collections | `src/data/collections.ts` | — |
 | Promotions | `src/data/promotions.ts` | — |
 | Contacts, socials, delivery, pickup, payment, facts, cautions, notice, testimonials, FAQ | `src/data/config.ts` | Static meta/JSON-LD in `index.html` (manual sync) |
+| Wholesale price list, starter kits, suggested resale prices, wholesale payments | `src/data/wholesale.ts` | — |
 | Images | `src/data/images.ts` + `public/images/**` | — |
 | Page-specific editorial copy | `src/pages/**` | — |
 | Structured data | `index.html` | Build replaces `__SITE_URL__` |

@@ -436,8 +436,9 @@ cookies and weight; textual location + WhatsApp is clearer for an online-only bu
 
 **Decision.** Transcribe flyer and label facts into `siteConfig`: phones, WhatsApp, review
 URL, socials, delivery zones/terms, pickup, payment methods (including MTN merchant code),
-product facts/cautions, catalogue notice, testimonials (empty) and a nine-item FAQ that
-answers real ordering questions including “Do you have a physical store?”. Remove the
+product facts/cautions, catalogue notice, testimonials (empty) and a flyer-based FAQ that
+answers real ordering questions including “Do you have a physical store?” (later expanded
+to 11 items by ADR-018). Remove the
 placeholder email entirely. The transcription sources are recorded in
 [CONTENT_AND_ASSETS.md](CONTENT_AND_ASSETS.md).
 
@@ -482,6 +483,49 @@ carrier routing); changing customer DNS/settings (rejected: requires user action
 
 ---
 
+## ADR-018 — Add a wholesale and reseller starter-kit page using the flyer as authority
+
+**Date:** 2026-12-28 · **Status:** Accepted
+
+**Context.** The business supplied three new wholesale assets: a “Wholesaler Price list
+Perfume Oil” flyer, an “Oil Perfume Starter Kit” flyer (Bronze 50,000, Silver 75,000 and
+Gold 100,000 FCFA packages, with Mobile Money details), and a handwritten Starter Kit plan
+with buying/suggested selling prices per bottle and older package profit working. The
+December 2026 flyer's Silver/Gold bottle counts and package prices differ from the June
+2026 handwritten plan, and the flyer's wholesale payment accounts and extra phone number
+differ from the retail contact/payment details already on the site.
+
+**Decision.** Add a dedicated `/wholesale` page (plus a Home teaser, header/footer/FAQ
+links and sitemap entry) backed by a new pure data module `src/data/wholesale.ts`.
+Treat the newer flyer as authoritative for current pack contents and package prices;
+use the handwritten plan only for suggested resale prices per bottle size; compute
+suggested resale values and projected margins from flyer contents × suggested unit prices
+(Bronze 86,000/36,000; Silver 138,000/63,000; Gold 182,000/82,000 FCFA) and label them as
+estimates before delivery/other costs with a “confirm on WhatsApp” caveat. Show the flyer
+payment accounts only in the wholesale section and link retail buyers to `/contact#payment`;
+add `694 695 314` to the phone list without changing the `237652279222` WhatsApp line.
+Convert the two flyer images to WebP and keep the PDF archived only. All wholesale CTAs
+open WhatsApp with pre-filled messages; wholesale packages are not added to the cart.
+Document the discrepancy and confirmation items in
+[CONTENT_AND_ASSETS.md](CONTENT_AND_ASSETS.md) §1.1 and §5.
+
+**Consequences.** Wholesale and reseller visitors get accurate, scannable pricing and
+package details without mixing wholesale payment accounts with retail ones. The resale
+margins stay internally consistent with the current flyer even though older handwritten
+totals differ; the business can correct either the data or the copy after confirming final
+quantities. `/sizes-prices` and `/offers` link to the new page for bulk/reseller visitors.
+Adding the third phone number updates Contact, footer, order-review copy and JSON-LD. The
+sitemap grows from 39 to 40 URLs and Vitest to 33 tests.
+
+**Alternatives considered.** Showing the handwritten plan's Silver/Gold totals (rejected:
+they do not match the flyer contents and would misstate margins); keeping the resale plan
+off the site (rejected: it is the supplied selling plan the reseller needs); blending
+wholesale payment numbers into the retail payment section (rejected: confuses two sets of
+accounts); adding wholesale packages to the cart (rejected: no backend/price rules and
+wholesale orders need confirmation on WhatsApp).
+
+---
+
 ## Summary table
 
 | ADR | Decision | Status |
@@ -503,3 +547,4 @@ carrier routing); changing customer DNS/settings (rejected: requires user action
 | 015 | No analytics/cookies/third-party embeds | Accepted |
 | 016 | Flyer facts transcribed into `siteConfig`; no placeholder email | Accepted |
 | 017 | Cloudflare Workers Static Assets as primary host; GitHub Pages fallback | Accepted |
+| 018 | Wholesale/starter-kit page; flyer authoritative, computed resale margins, separate wholesale payments | Accepted (final pack figures pending business confirmation) |

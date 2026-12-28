@@ -181,7 +181,8 @@ site generator) — see [LIMITATIONS_AND_ROADMAP.md](LIMITATIONS_AND_ROADMAP.md)
   `paymentAccepted` `"MTN Mobile Money, Orange Money"`;
 - `areaServed` Cameroon; `address` PostalAddress locality Buea, region South-West,
   country CM (no street address — online-only);
-- `sameAs` TikTok profile and Google review link.
+- `sameAs` TikTok profile and Google review link; `telephone` lists all three business
+  numbers (`652 279 222`, `680 244 748`, `694 695 314`).
 
 There are no `Product`/`Offer` snippets (prices are dated and traffic goes to WhatsApp),
 no fake `AggregateRating` or reviews. Keep the JSON-LD values in sync with `siteConfig`
@@ -191,10 +192,11 @@ no fake `AggregateRating` or reviews. Keep the JSON-LD values in sync with `site
 
 - **`robots.txt`** (generated): allows all user agents and points to
   `<siteUrl>sitemap.xml`.
-- **`sitemap.xml`** (generated at build): 39 `<url>` entries — 7 static routes, 26
-  `/fragrance/<id>` products, 6 curated collection shop URLs; each with `<lastmod>` =
-  build date (UTC), `<changefreq>` and `<priority>` (home 1.0, shop 0.9, collections/offers
-  0.8, sizes 0.7, contact 0.6, products 0.6, curated collections 0.5, about 0.5). Audience
+- **`sitemap.xml`** (generated at build): 40 `<url>` entries — 8 static routes (including
+  `/wholesale`), 26 `/fragrance/<id>` products, 6 curated collection shop URLs; each with
+  `<lastmod>` = build date (UTC), `<changefreq>` and `<priority>` (home 1.0, shop 0.9,
+  collections/offers 0.8, sizes/wholesale 0.7, contact 0.6, products 0.6, curated
+  collections 0.5, about 0.5). Audience
   filters are excluded (duplicates of shop subsets and query URLs); curated collections
   are included because they are distinct browse intents.
 - **SPA deep links:** On Cloudflare Workers (recommended), Static Assets serves

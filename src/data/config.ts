@@ -34,14 +34,14 @@ export const siteConfig = {
   secondaryTagline: 'A brand you can trust',
   statement: 'Where Every Scent Tells a Story.',
   description:
-    'S & N Fragrance World is an online fragrance boutique based in Buea, Cameroon, selling 100% undiluted perfume oils in sizes from 6ml to 50ml, with delivery across Cameroon.',
+    'S & N Fragrance World is an online fragrance boutique based in Buea, Cameroon, selling 100% undiluted perfume oils in sizes from 6ml to 50ml, plus wholesale perfume oil and reseller starter kits, with delivery across Cameroon.',
   location: 'Buea, Cameroon',
   /** The business is online-only: there is no walk-in shop, only a pickup point. */
   businessModel: 'online' as const,
 
   contact: {
     /** Phone numbers printed on S & N flyers. */
-    phones: ['652 279 222', '680 244 748'],
+    phones: ['652 279 222', '680 244 748', '694 695 314'],
     /**
      * WhatsApp ordering line, international format without "+".
      * Matches the first phone number on the flyers.
@@ -187,6 +187,14 @@ export const siteConfig = {
     {
       q: 'How can I leave a review?',
       a: 'Thank you for thinking of us! You can leave a review on our Google Business profile — the link is in the footer of every page.',
+    },
+    {
+      q: 'Do you sell wholesale or offer reseller starter kits?',
+      a: 'Yes. Wholesale perfume-oil orders start at 12 × 3ml bottles for 6,000 FCFA, and Oil Perfume Starter Kits start at 50,000 FCFA (Bronze), 75,000 FCFA (Silver) and 100,000 FCFA (Gold). Visit the Wholesale page for pack contents and suggested resale prices, or message us on WhatsApp.',
+    },
+    {
+      q: 'Can I buy perfume oil without bottles?',
+      a: 'Yes — message us on WhatsApp to ask about oil-only orders. Nozzle bottles are available in 100ml and 50ml.',
     },
   ] satisfies FaqItem[],
 }

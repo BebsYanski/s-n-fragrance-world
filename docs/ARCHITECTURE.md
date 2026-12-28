@@ -80,7 +80,7 @@ user-initiated navigation to WhatsApp.
 | Motion | framer-motion 11 | Entrance reveals, drawer/menu/sheet transitions, badge pop. |
 | Icons | lucide-react | Tree-shaken SVG icons. |
 | Fonts | `@fontsource/cormorant-garamond`, `@fontsource/jost` (latin subsets) | Bundled WOFF2, no Google Fonts requests. |
-| Unit tests | Vitest 5 (node environment) | Pricing and WhatsApp tests. |
+| Unit tests | Vitest 5 (node environment) | Pricing, WhatsApp and wholesale/starter-kit tests (33 tests). |
 | Quality | ESLint 9 (flat config), typescript-eslint, react-hooks, react-refresh; Prettier 3 | Zero warnings policy. |
 | Hosting | Cloudflare Workers Static Assets (recommended); GitHub Pages (fallback) | Static files from `dist/`. Workers Builds deploys via `wrangler deploy` with `_headers` + `wrangler.toml` SPA fallback and serves from a Douala PoP; GitHub Pages uses Actions + `404.html`. |
 
@@ -91,10 +91,10 @@ user-initiated navigation to WhatsApp.
 ├── .github/workflows/
 │   ├── ci.yml                    # PR/push quality gate
 │   └── deploy.yml                # Build + deploy to GitHub Pages on main
-├── assets/source-images/         # 84 original business photos/flyers (archive; not deployed)
+├── assets/source-images/         # 87 original business files: photos/flyers + wholesale assets (archive; not deployed)
 ├── docs/                         # This documentation set + reference screenshots
 ├── public/                       # Copied verbatim to dist/ by Vite
-│   ├── images/                   # 36 optimised WebP photographs (hero, products, collections, gallery…)
+│   ├── images/                   # 38 optimised WebP images (hero, products, collections, gallery, wholesale flyers…)
 │   ├── icons/                    # PWA icons 192/512
 │   ├── favicon.*, apple-touch-icon.png
 │   ├── og-image.jpg              # 1200×630 social preview
@@ -109,6 +109,7 @@ user-initiated navigation to WhatsApp.
 │   │   ├── collections.ts        # COLLECTIONS + collectionHref()
 │   │   ├── promotions.ts         # PROMOTIONS (dated, optional cart rules)
 │   │   ├── config.ts             # siteConfig: business facts, delivery, pickup, payment, FAQ
+│   │   ├── wholesale.ts          # wholesale price list, starter kits, suggested resale plan (pure data)
 │   │   └── images.ts             # IMAGES manifest, asset() base-path resolver, productImage()
 │   ├── lib/
 │   │   ├── pricing.ts            # today(), priceFor(), promoStatus(), cartTotals(), fcfa(), dates
@@ -118,12 +119,13 @@ user-initiated navigation to WhatsApp.
 │   │   ├── navigation.ts         # NAV_ITEMS and shop link builders
 │   │   ├── buttonStyles.ts       # buttonClass() variants/sizes
 │   │   ├── pricing.test.ts       # 21 unit tests
-│   │   └── whatsapp.test.ts      # 7 unit tests
+│   │   ├── whatsapp.test.ts      # 7 unit tests
+│   │   └── wholesale.test.ts     # 5 unit tests
 │   ├── components/               # Shared UI (layout, cards, buttons, dialog-like overlays)
 │   └── pages/
-│       ├── Home.tsx + home/*.tsx # Home sections
+│       ├── Home.tsx + home/*.tsx # Home sections (incl. WholesaleTeaser.tsx)
 │       ├── Shop.tsx, ProductDetail.tsx, Collections.tsx, SizesPrices.tsx,
-│       ├── SpecialOffers.tsx, AboutUs.tsx, ContactDelivery.tsx, OrderReview.tsx, NotFound.tsx
+│       ├── SpecialOffers.tsx, Wholesale.tsx, AboutUs.tsx, ContactDelivery.tsx, OrderReview.tsx, NotFound.tsx
 ├── index.html                    # HTML shell, SEO meta, JSON-LD, SPA restore script, noscript
 ├── vite.config.ts                # base from BASE_PATH, react + tailwind plugins, vitest config
 ├── eslint.config.js, .prettierrc.json, tsconfig.json, package.json
@@ -140,6 +142,7 @@ user-initiated navigation to WhatsApp.
 | `collections.ts` | Merchandising collections and their mapping to shop URLs. | `COLLECTIONS`, `getCollection`, `collectionHref` |
 | `promotions.ts` | Dated promotional campaigns, deals, optional cart rule, terms. | `PROMOTIONS` |
 | `config.ts` | Business identity, contacts, social links, review URL, delivery zones/terms, pickup point, payment methods, product facts/cautions, catalogue notice, testimonials, FAQ. | `siteConfig` |
+| `wholesale.ts` | Wholesale price list, oil-without-bottles note, reseller unit buying/suggested selling prices, starter-kit packages and resale/margin helpers, wholesale Mobile Money details (pure, no imports). | `WHOLESALE_PRICE_LIST`, `RESELLER_UNIT_PRICES`, `STARTER_KITS`, `WHOLESALE_PAYMENT`, `starterKitResaleValue`, `starterKitProjectedMargin` |
 | `images.ts` | Resolves public asset paths against `BASE_URL`; keeps product photo mapping separate from catalogue. | `IMAGES`, `asset`, `productImage` |
 
 Why `catalog.ts` has no imports: the sitemap generator needs product ids and collection
@@ -180,12 +183,13 @@ via type stripping without a separate build step. Image paths would pull in
 
 | Page | File(s) | Notes |
 | --- | --- | --- |
-| Home | `Home.tsx`, `home/{Hero,Welcome,CollectionsRow,Featured,WhyUs,OffersBand,Story,Testimonials,FinalCta}.tsx` | Each section is its own component; Home composes them and sets SEO. |
+| Home | `Home.tsx`, `home/{Hero,Welcome,CollectionsRow,Featured,WhyUs,OffersBand,Story,WholesaleTeaser,Testimonials,FinalCta}.tsx` | Each section is its own component; Home composes them and sets SEO. `WholesaleTeaser` links to `/wholesale`. |
 | Shop | `Shop.tsx` | URL-driven audience/collection/search/sort; local size/budget filters; desktop sidebar and mobile filter sheet share one `FilterPanel`. |
 | Product detail | `ProductDetail.tsx` | Resolves `:productId`, shows Not Found fallback, manages selected size/qty, STICKY mobile add bar, related products. |
 | Collections | `Collections.tsx` | Grouped by kind from `COLLECTIONS`. |
 | Sizes & prices | `SizesPrices.tsx` | Size cards, interactive table, multi-buy section. |
-| Special offers | `SpecialOffers.tsx` | Lead active promo (inline flyer on mobile, right-half artwork on desktop), upcoming promos, standing offers. |
+| Special offers | `SpecialOffers.tsx` | Lead active promo (inline flyer on mobile, right-half artwork on desktop), upcoming promos, standing offers, link to wholesale. |
+| Wholesale | `Wholesale.tsx` | Wholesale price list, flyer images, Bronze/Silver/Gold starter kits, suggested resale table, wholesale Mobile Money and delivery notes; all actions open WhatsApp with pre-filled messages. |
 | About | `AboutUs.tsx` | Editorial sections array, photos, CTA band. |
 | Contact | `ContactDelivery.tsx` | Contact cards, `#delivery`, `#payment`, `#faq` accordion, WhatsApp inquiry form. |
 | Order review | `OrderReview.tsx` | Empty state, editable lines, delivery/pickup details, validation, preview, send, sent state. |
@@ -247,6 +251,13 @@ and WhatsApp message:
 Details, worked examples and editing rules are in
 [CATALOGUE_AND_PRICING.md](CATALOGUE_AND_PRICING.md).
 
+Wholesale price-list tiers and starter-kit packages are **not** added to the cart: they
+are informational content with WhatsApp enquiry links. `src/data/wholesale.ts` holds the
+transcribed tiers, package contents, suggested resale prices and pure calculation helpers
+(`starterKitResaleValue`, `starterKitProjectedMargin`) tested by
+`src/lib/wholesale.test.ts`; see [CONTENT_AND_ASSETS.md](CONTENT_AND_ASSETS.md) for the
+source flyers and the flyer-vs-handwritten-plan discrepancy note.
+
 ## 9. Build and post-build pipeline
 
 ```
@@ -263,8 +274,8 @@ npm run build
         └─ import src/data/catalog.ts → write dist/sitemap.xml
 ```
 
-- **Sitemap contents (39 URLs):** 7 static routes (`/`, `/shop`, `/collections`,
-  `/sizes-prices`, `/offers`, `/about`, `/contact`), 26 product pages
+- **Sitemap contents (40 URLs):** 8 static routes (`/`, `/shop`, `/collections`,
+  `/sizes-prices`, `/offers`, `/wholesale`, `/about`, `/contact`), 26 product pages
   (`/fragrance/<id>`), and 6 curated collection shop URLs
   (`/shop?collection=everyday|special-occasions|gifts|fresh-clean|sweet-sensual|bold-intense`).
   `lastmod` is the build date. `changelog`/priority are sensible defaults.
@@ -313,7 +324,7 @@ npm run build
   catalogue data is small (26 products).
 - The single HTML file carries SEO metadata and JSON-LD so crawlers and link previews see
   content without executing JavaScript.
-- Images: 36 WebP files totalling ≈ 2.9 MB, with responsive display sizes; hero and
+- Images: 38 WebP files totalling ≈ 3.2 MB, with responsive display sizes; hero and
   above-the-fold imagery load eagerly, the rest use `loading="lazy" decoding="async"`.
   Product/collection photos are pre-resized (≈ 700–900 px wide; hero 1600 px).
 - Fonts: latin-only WOFF2 weights (6 Cormorant Garamond, 4 Jost) imported in `main.tsx`;
@@ -333,6 +344,9 @@ npm run build
 - **New page:** create a component under `src/pages/`, add a `<Route>` in `App.tsx`, add
   a nav item in `navigation.ts` if needed, add it to `staticRoutes` in
   `scripts/postbuild.mjs` for the sitemap.
+- **Wholesale/offer updates:** edit the tiers, packages and suggested resale prices in
+  `src/data/wholesale.ts`; the `/wholesale` page, Home teaser and WhatsApp links update
+  automatically. Update `wholesale.test.ts` expectations when quantities or prices change.
 - **Headless CMS or backend later:** data modules already mimic API responses (typed
   objects). Replacing imports with fetched data would be localised to `src/data/` and
   loading states. An API would also allow real order persistence — see

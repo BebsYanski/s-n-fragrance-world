@@ -112,8 +112,9 @@ of a heading (“A lot more value.”, “It's your signature.”).
   - `lg`: multi-column grids, hero split, desktop shop sidebar and offers right-half art;
     below `lg` layouts stack and the offers flyer sits inline under the heading.
   - `md`: mobile order bar hides (`md:hidden`), some grids expand to 2–3 columns.
-  - Tested reference widths: **390×844** (mobile) and **1440×900** (desktop); designed to
-    work from 360 px up.
+  - Tested reference widths: **390×844** (mobile) and **1440×900** (desktop); no
+    horizontal overflow from 320 px up (checked at 320/360/390/768/1024/1280/1440 px on
+    the wholesale page).
 
 ---
 

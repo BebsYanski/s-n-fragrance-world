@@ -4,7 +4,8 @@ Official marketing and ordering website for **S & N Fragrance World**, an online
 perfume-oil boutique based in Buea, Cameroon. Customers browse 26 fragrances in six
 bottle sizes, build an order selection, and send it to the business on WhatsApp for
 confirmation, payment (MTN Mobile Money / Orange Money) and Saturday delivery across
-Cameroon — or pickup at the Buea pickup point.
+Cameroon — or pickup at the Buea pickup point. The site also presents the wholesale
+perfume-oil price list and Bronze, Silver and Gold reseller starter kits.
 
 > **Recommended host:** Cloudflare Workers with Static Assets via Workers Builds — <https://s-n-fragrance-world.bebongnchu-yannick.workers.dev/> (see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) §5.1)
 >
@@ -14,17 +15,17 @@ Cameroon — or pickup at the Buea pickup point.
 
 ## What is in this repository
 
-| Area                      | Location                              | What it is                                                                                          |
-| ------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Storefront app            | `src/`                                | React 18 + TypeScript single-page application                                                       |
-| Catalogue & business data | `src/data/`                           | Products, prices, sizes, promotions, contact/delivery/payment settings, image manifest              |
-| Business logic            | `src/lib/`                            | Date-driven pricing, multi-buy optimiser, order store, WhatsApp message builder, SEO helper         |
-| UI components             | `src/components/`, `src/pages/`       | Layout, product cards, cart drawer, nine routes                                                     |
-| Build & post-build        | `scripts/postbuild.mjs`               | Cloudflare `_headers`/`_redirects` or GitHub `404.html`, URL injection, `sitemap.xml`, `robots.txt` |
-| Deployable assets         | `public/`                             | Web-optimised WebP photographs, logo/icons, OG image, web manifest                                  |
-| Source photographs        | `assets/source-images/`               | All 84 original business photographs (archive, not deployed)                                        |
-| CI/CD                     | `.github/workflows/`, `wrangler.toml` | GitHub Actions for checks and GitHub Pages fallback; Cloudflare Workers Builds via `wrangler.toml`  |
-| Documentation             | `docs/`                               | SRS, architecture, ADRs, content provenance, QA, deployment, design system                          |
+| Area                      | Location                              | What it is                                                                                                    |
+| ------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Storefront app            | `src/`                                | React 18 + TypeScript single-page application                                                                 |
+| Catalogue & business data | `src/data/`                           | Products, prices, sizes, promotions, wholesale/starter-kit data, contact and payment settings, image manifest |
+| Business logic            | `src/lib/`                            | Date-driven pricing, multi-buy optimiser, order store, WhatsApp message builder, SEO helper                   |
+| UI components             | `src/components/`, `src/pages/`       | Layout, product cards, cart drawer, ten routes                                                                |
+| Build & post-build        | `scripts/postbuild.mjs`               | Cloudflare `_headers`/`_redirects` or GitHub `404.html`, URL injection, `sitemap.xml`, `robots.txt`           |
+| Deployable assets         | `public/`                             | 38 Web-optimised WebP images (photographs + wholesale flyers), logo/icons, OG image, web manifest             |
+| Source photographs        | `assets/source-images/`               | All 87 original business files: 84 photos/flyers + wholesale flyers and selling-plan PDF (not deployed)       |
+| CI/CD                     | `.github/workflows/`, `wrangler.toml` | GitHub Actions for checks and GitHub Pages fallback; Cloudflare Workers Builds via `wrangler.toml`            |
+| Documentation             | `docs/`                               | SRS, architecture, ADRs, content provenance, QA, deployment, design system                                    |
 
 ## Tech stack
 
@@ -52,7 +53,7 @@ npm run dev          # http://localhost:5173
 | `npm run preview`                         | Serve the production build locally on port 4173                                                 |
 | `npm run typecheck`                       | `tsc --noEmit`                                                                                  |
 | `npm run lint`                            | ESLint                                                                                          |
-| `npm test` / `npm run test:watch`         | Vitest unit tests (pricing, promotions, cart, WhatsApp messages)                                |
+| `npm test` / `npm run test:watch`         | Vitest unit tests (pricing, promotions, cart, WhatsApp messages, wholesale/starter-kit data)    |
 | `npm run format` / `npm run format:write` | Prettier check / write                                                                          |
 
 ### Building for a host
@@ -90,12 +91,13 @@ are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 | Path                    | Page                                                                                                                                            |
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`                     | Home: hero, welcome, collections, featured fragrances, why S & N, active offer, story, reviews, CTA                                             |
+| `/`                     | Home: hero, welcome, collections, featured fragrances, why S & N, active offer, story, wholesale teaser, reviews, CTA                           |
 | `/shop`                 | All fragrances, filterable by audience, collection, size and budget, with search and sort (state kept in the URL)                               |
 | `/fragrance/:productId` | Product detail: photo or illustrated bottle, size selector, live price, multi-buy hint, add to order, direct WhatsApp order, related fragrances |
 | `/collections`          | Curated audience, mood and occasion collections                                                                                                 |
 | `/sizes-prices`         | Size guide, price table, multi-buy bundles, 50ml price notice                                                                                   |
 | `/offers`               | Live promotions (date-driven) and standing multi-buy offers                                                                                     |
+| `/wholesale`            | Wholesale price list, Bronze/Silver/Gold reseller starter kits, suggested resale prices, payment and delivery notes                             |
 | `/about`                | Brand story and approach                                                                                                                        |
 | `/contact`              | Contact channels, delivery, pickup point, payment details, FAQ (`#delivery`, `#payment`, `#faq`), inquiry form                                  |
 | `/order`                | Order review: edit quantities, delivery or pickup, validation, WhatsApp message preview, send, sent state                                       |
@@ -114,6 +116,9 @@ are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
    message. The page states clearly that the order is confirmed only when S & N replies.
 5. Payment is made after confirmation by MTN Mobile Money or Orange Money, with a
    screenshot forwarded on WhatsApp.
+6. Wholesale perfume-oil orders and starter kits are not added to the cart: the
+   `/wholesale` page shows the price list and package contents and opens WhatsApp with a
+   pre-filled enquiry; the business confirms contents, total and delivery on WhatsApp.
 
 There is no online payment gateway and no order is stored on a server; see
 [docs/SRS.md](docs/SRS.md) for the full requirements and
@@ -129,6 +134,7 @@ Almost everything the business changes day to day is plain data — no component
 | Products, audiences, collections membership, featured flags                  | `src/data/catalog.ts` → `PRODUCTS`           |
 | Promotions (with start/end dates, optional cart rule)                        | `src/data/promotions.ts`                     |
 | Phone numbers, WhatsApp number, delivery fees, pickup, payment, socials, FAQ | `src/data/config.ts`                         |
+| Wholesale price list, starter-kit packages, suggested resale prices          | `src/data/wholesale.ts`                      |
 | Collection names/descriptions/visibility                                     | `src/data/collections.ts`                    |
 | Which product photo to use (or none, for the illustrated bottle)             | `src/data/images.ts`                         |
 | Colours, fonts, tokens                                                       | `src/styles/index.css`                       |

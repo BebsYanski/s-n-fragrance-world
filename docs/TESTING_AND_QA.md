@@ -16,9 +16,9 @@ Pages` run on every push to `main`; CI also runs on pull requests.
 | Types | `npm run typecheck` (`tsc --noEmit`) | Strict TypeScript with `noUnusedLocals`, `noUnusedParameters`; covers `src` and `vite.config.ts`. |
 | Lint | `npm run lint` (`eslint .`) | JS/TS recommended rules, React Hooks rules, React Refresh export rule (passes with zero warnings). |
 | Format | `npm run format` (`prettier --check .`, CI only) | Formatting of code, JSON, YAML, Markdown, `index.html`; `.prettierignore` excludes build output, lockfile and generated public assets, `docs` folder. |
-| Unit tests | `npm test` (`vitest run`) | 28 tests in `src/lib/pricing.test.ts` (21) and `src/lib/whatsapp.test.ts` (7). |
-| Build | `npm run build` | Type-check, Vite production build, post-build (URL replacement, 404 fallback, sitemap 39 entries, robots). |
-| Dependency audit | `npm audit` (manual/periodic, not wired as a failing CI step) | Zero known vulnerabilities at release (17 Dec 2026). |
+| Unit tests | `npm test` (`vitest run`) | 33 tests in `src/lib/pricing.test.ts` (21), `src/lib/whatsapp.test.ts` (7) and `src/lib/wholesale.test.ts` (5). |
+| Build | `npm run build` | Type-check, Vite production build, post-build (URL replacement, host fallback, sitemap 40 entries, robots). |
+| Dependency audit | `npm audit` (manual/periodic, not wired as a failing CI step) | Zero known vulnerabilities (checked 28 Dec 2026). |
 
 Result at release: all gates pass, `npm audit` reports zero vulnerabilities.
 
@@ -48,6 +48,14 @@ dates around boundaries) so results do not depend on the real clock.
 | `buildOrderMessage` | Lists products, sizes, quantities and prices; adds multi-buy savings and delivery to the total; uses the 1,500 FCFA out-of-town fee; explains pickup clearly as a pickup point with no fee; labels optional instructions safely. |
 | Links | Builds an encoded `wa.me` link; prefixes quick messages with the business name. |
 
+### 2.3 `src/lib/wholesale.test.ts` — 5 tests
+
+| Group | Tests |
+| --- | --- |
+| Wholesale price list | Four minimum-order rows (3/6/10/15 ml) with pack prices 6,000 / 18,000 / 20,000 / 18,000 FCFA and per-bottle equivalents. |
+| Starter kits | Bronze 50,000, Silver 75,000 and Gold 100,000 FCFA with the flyer bottle counts; derived resale values 86,000 / 138,000 / 182,000 and projected margins 36,000 / 63,000 / 82,000 FCFA. |
+| Reseller unit prices | Suggested buying/selling prices for 3–50 ml from the handwritten plan and `suggestedSellingPrice()` lookups. |
+
 Run with `npm test` (one-off) or `npm run test:watch` while developing.
 
 ---
@@ -64,19 +72,37 @@ lazy images and reveal animations, then asserts:
 - no horizontal overflow (`scrollWidth <= clientWidth`),
 - expected page title and `h1`.
 
-**Routes tested (12):** `/`, `/shop`, `/shop?audience=women`, `/fragrance/baccarat-rouge`,
+**Routes tested (13):** `/`, `/shop`, `/shop?audience=women`, `/fragrance/baccarat-rouge`,
 `/fragrance/vs-sugar-baby` (photo-less product → illustrated fallback), `/collections`,
-`/sizes-prices`, `/offers`, `/about`, `/contact`, `/order` (empty state), `/nope`
-(unknown path → Not Found page).
+`/sizes-prices`, `/offers`, `/wholesale`, `/about`, `/contact`, `/order` (empty state),
+`/nope` (unknown path → Not Found page).
 
 **Viewports:** desktop 1440×900 and mobile 390×844 (device metrics emulation).
 
-**Result (17 Dec 2026):** all 12 routes × 2 viewports passed — 0 console errors, 0 broken
-images, 0 horizontal overflow, correct titles and `h1` headings. Full-page screenshots
-were reviewed for layout and copy issues, which led to fixes including: hiding the
-“Shop now” button on mobile where it crowded the header; full-bleed hero image alignment;
-mobile Special Offers flyer shown inline below the heading instead of under text;
-removing the duplicated hero image from the Unisex collection tile.
+**Result (28 Dec 2026):** all 13 routes × 2 viewports passed — 0 console errors, 0 broken
+images, 0 horizontal overflow, correct titles and `h1` headings. The sweep scrolls the
+page and the horizontal collections row so lazy-loaded below-the-fold images are loaded
+before checking. Full-page screenshots were reviewed for layout and copy issues over the
+two QA passes, which led to fixes including: hiding the “Shop now” button on mobile where
+it crowded the header; full-bleed hero image alignment; mobile Special Offers flyer shown
+inline below the heading instead of under text; removing the duplicated hero image from
+the Unisex collection tile; and, for the wholesale page, `min-w-0` on grid/reveal
+wrappers, shorter kit CTA labels and a flexible resale table so there is no horizontal
+overflow down to 320 px.
+
+**Additional targeted checks (28 Dec 2026):**
+
+- **Viewport overflow sweep:** `/wholesale` checked at 320, 360, 390, 768, 1024, 1280
+  and 1440 px; `/` at 390/1280/1440 and `/shop`, `/contact`, `/offers`, `/sizes-prices`
+  at 390 px — no horizontal page overflow, no clipped CTAs.
+- **Content and links:** `/wholesale` contains the price-list tiers, Starter Kit card
+  contents, suggested resale values (86,000 / 138,000 / 182,000 FCFA), flyer Mobile Money
+  accounts (Moses Tumbu / Manebo Daniel) and the online-only notice; every order CTA
+  opens `wa.me/237652279222` with the expected pre-filled message. `/contact` shows the
+  third phone (`694 695 314`) and the two new FAQ entries; `/offers` hides the expired
+  anniversary promotion and links to `/wholesale`.
+- **Screenshot review:** `/wholesale` and the Home wholesale teaser reviewed at desktop
+  and mobile widths.
 
 ---
 
@@ -94,7 +120,8 @@ fields, and DOM/localStorage assertions. Result: **all 61 checks passed**.
 | **D. Mobile (390×844)** | Desktop “Shop now” hidden; hamburger opens the “Menu” dialog and locks body scroll; Escape closes it and restores scrolling; mobile order bar shows “View order · 2 bottles · 14,000 FCFA”; “Filter” opens the “Filters” dialog; selecting “Gift Selections” updates URL to `?collection=gifts` and the button to “Show 26”; closing the sheet keeps the 26 filtered results. |
 | **E. Contact, FAQ, anchors** | No placeholder/email text on Contact; “Moki's Garage, Buea” alongside “Pickup point only”; Google review link present; MTN and Orange numbers and merchant code present; second FAQ item starts collapsed and expands on click with its answer; FAQ includes the physical-store question and online-only answer naming Moki's Garage; direct `/contact#faq` scrolls to FAQ (section near top of viewport); footer “Payment methods” navigates to `/contact#payment` and scrolls to the payment section; submitting the empty inquiry form shows the validation error. |
 | **F. Persistence and sanitisation** | Selection persists across reload on `/order`; corrupted JSON in `sn-order-v1` does not crash and renders the empty order state; injected lines with an unknown product, invalid size, valid line and negative quantity keep only the single valid line. |
-| **G. Offers and sizes** | `/offers` shows the active “One-Year Anniversary Bundles” and hides the expired “An Extra Gift With Every Purchase”; live expiry shows “3 days left” on 17 Dec 2026; `/sizes-prices` shows 50 ml at 13,000 FCFA and the 2-for-14,000 bundle; selecting 50 ml in the price table updates the selected-size summary. |
+| **G. Offers and sizes** | On 17 Dec 2026 `/offers` showed the active “One-Year Anniversary Bundles” and hid the expired “An Extra Gift With Every Purchase” (live expiry “3 days left”); on 28 Dec 2026 both expired promotions are hidden and the page states no limited-time offer is running. `/sizes-prices` shows 50 ml at 13,000 FCFA and the 2-for-14,000 bundle; selecting 50 ml in the price table updates the selected-size summary. |
+| **H. Wholesale** | `/wholesale` price-list tiers, kit cards (Bronze/Silver/Gold), resale table, flyer images, wholesale payment details and WhatsApp links verified at desktop and mobile widths; Home teaser, header/footer link and `/offers`–`/sizes-prices` links present; no cart items created from wholesale CTAs. |
 | **Errors** | No console errors during the final flow. |
 
 The harnesses were ad-hoc scripts created for the rebuild and were not committed to the
@@ -131,7 +158,7 @@ The final live deployment was additionally checked at the public URL (see
 Cloudflare is the recommended host because some Cameroonian mobile carriers route
 `github.io` poorly. The Cloudflare Workers build was verified locally:
 
-1. Ran `WORKERS_CI=1 BASE_PATH=/ SITE_URL=https://s-n-fragrance-world.<your-subdomain>.workers.dev/ npm run build`.
+1. Ran `WORKERS_CI=1 BASE_PATH=/ SITE_URL=https://s-n-fragrance-world.bebongnchu-yannick.workers.dev/ npm run build`.
 2. Confirmed `dist/_headers` contains the cache/security headers, and `dist/404.html` and
    `dist/_redirects` are absent. `npx wrangler deploy --dry-run` validates the
    `wrangler.toml` `[assets]` configuration.
@@ -159,7 +186,7 @@ widths:
 - [ ] Header, announcement bar (when a promotion is active), footer, logo, fonts loaded without network errors to third-party domains.
 - [ ] Navigation links, active states, mobile menu open/close (link, Escape, X), scroll lock.
 - [ ] Skip link appears on first Tab; focus rings visible on dark and light surfaces.
-- [ ] No horizontal scrollbar at 360, 390, 768, 1024, 1440 px.
+- [ ] No horizontal scrollbar at 320, 360, 390, 768, 1024, 1280, 1440 px.
 
 **Shop and product**
 
@@ -185,6 +212,8 @@ widths:
 - [ ] Sizes & prices table selection, bundle savings, 50 ml price.
 - [ ] Contact: phones (`tel:`), WhatsApp, TikTok, Facebook, Google review link; delivery, pickup-only wording, payment details; FAQ accordion and `#faq`/`#payment`/`#delivery` deep links; inquiry form validation and WhatsApp message.
 - [ ] About copy and images.
+- [ ] Wholesale: price list rows, flyer images, Bronze/Silver/Gold contents and computed resale/margin values (86,000/36,000, 138,000/63,000, 182,000/82,000), wholesale Mobile Money accounts, retail-payment link, WhatsApp pre-filled messages, Home teaser and footer/nav links.
+- [ ] Contact phones include `694 695 314`; FAQ includes wholesale/starter kits and oil-without-bottles entries.
 
 **SEO / build**
 

@@ -32,6 +32,7 @@ export function SiteFooter() {
               <FooterLink to="/shop?audience=unisex">Unisex</FooterLink>
               <FooterLink to="/collections">Collections</FooterLink>
               <FooterLink to="/offers">Special offers</FooterLink>
+              <FooterLink to="/wholesale">Wholesale &amp; starter kits</FooterLink>
             </ul>
           </div>
 

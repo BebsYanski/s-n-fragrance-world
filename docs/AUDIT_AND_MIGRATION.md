@@ -73,10 +73,10 @@ recreated as a component library with Tailwind v4 tokens
 | Data layer | Typed, documented data files with a single pricing engine (`priceFor`, `cartTotals` via per-size DP), pure and unit-tested. |
 | Order flow | Sanitised localStorage store (`sn-order-v1`), drawer, `/order` review with validation, preview, sent state and `wa.me` hand-off. No seeded data. |
 | Product page | Real Not Found fallback, size/qty selection, multi-buy hint, upcoming price notice, direct WhatsApp order, related products, illustrated fallback for photo-less products. |
-| Content pages | Collections, Sizes & Prices, Special Offers (live expiry), About, Contact (delivery/payment/FAQ anchors), Home sections, Google review invitation, honest online-only messaging. |
-| SEO / metadata | `index.html` meta, Open Graph/Twitter, JSON-LD `OnlineStore`, `usePageMeta` per route, `og-image.jpg`, icons, manifest, generated `sitemap.xml` (39 URLs) and `robots.txt`. |
-| Hosting | `scripts/postbuild.mjs` (URL injection, 404 fallback, sitemap, robots), GitHub Actions CI and Pages deploy workflows, base-path-safe assets. |
-| Quality | ESLint 9 flat config, Prettier, strict TypeScript, Vitest with 28 tests, headless-Chrome QA sweeps. |
+| Content pages | Collections, Sizes & Prices, Special Offers (live expiry), Wholesale & Starter Kits, About, Contact (delivery/payment/FAQ anchors), Home sections (incl. wholesale teaser), Google review invitation, honest online-only messaging. |
+| SEO / metadata | `index.html` meta, Open Graph/Twitter, JSON-LD `OnlineStore`, `usePageMeta` per route, `og-image.jpg`, icons, manifest, generated `sitemap.xml` (40 URLs) and `robots.txt`. |
+| Hosting | `scripts/postbuild.mjs` (URL injection, Workers/Pages/GitHub Pages fallback, sitemap, robots), Cloudflare Workers Builds (primary), GitHub Actions CI and Pages deploy workflows, base-path-safe assets. |
+| Quality | ESLint 9 flat config, Prettier, strict TypeScript, Vitest with 33 tests, headless-Chrome QA sweeps. |
 | Documentation | This `docs/` set and a new root README. |
 
 ### Discarded
@@ -89,7 +89,7 @@ recreated as a component library with Tailwind v4 tokens
   seeding, `getProduct(...)!` non-null assertion, prop-drilled pseudo-router.
 - Unoptimised image folder at repository root (`Images/` was moved to
   `assets/source-images/`).
-- Unused images: only 36 optimised WebP assets are deployed (see
+- Unused images: only 38 optimised WebP assets are deployed (see
   [CONTENT_AND_ASSETS.md](CONTENT_AND_ASSETS.md)).
 
 ---
@@ -105,11 +105,11 @@ recreated as a component library with Tailwind v4 tokens
 | Frozen `previewDate` | Removed; `today()` reads the live local date; prices/promotions date-driven and injected for tests. | `src/lib/pricing.ts`, `src/data/catalog.ts`, `src/data/promotions.ts` |
 | Stale shop filters | `audience`, `collection`, `q`, `sort` read from and written to the URL; legacy aliases (`for-her`, `for-him`, `women`, `men`, `unisex`) normalised. | `src/pages/Shop.tsx` |
 | Crash on unknown product | `getProduct(id)` result checked; unknown id renders “Fragrance not found” with links back; invalid cart ids dropped by sanitisation and `cartTotals`. | `src/pages/ProductDetail.tsx`, `src/lib/cart.ts`, `src/lib/pricing.ts` |
-| Broken/duplicated image references | Image manifest rebuilt for 36 verified WebP files; every deployed file was perceptually matched to its original; `productImage()` + `BottleArt` fallback for the 10 photo-less products; Unisex collection uses a distinct photo. | `src/data/images.ts`, `public/images/**`, `docs/CONTENT_AND_ASSETS.md` |
+| Broken/duplicated image references | Image manifest rebuilt for 36 verified WebP photo files (plus 2 wholesale flyer WebPs added later); the 36 original photos were perceptually matched to their originals; `productImage()` + `BottleArt` fallback for the 10 photo-less products; Unisex collection uses a distinct photo. | `src/data/images.ts`, `public/images/**`, `docs/CONTENT_AND_ASSETS.md` |
 | Business accuracy | Online-only wording and “Pickup point only — we do not have a walk-in store” across pickup areas and FAQ; MTN merchant code and Orange details transcribed; catalogue disclaimer added; review link used instead of fake testimonials. | `src/data/config.ts`, pages |
 | Missing engineering setup | Strict TS, ESLint, Prettier, Vitest, CI + deploy workflows, Node engines pinned; zero `npm audit` vulnerabilities. | `package.json`, `eslint.config.js`, `tsconfig.json`, `.github/workflows/**` |
 | Missing SEO infrastructure | `index.html` meta + JSON-LD, per-route titles/descriptions, `og-image.jpg`, icons/manifest, sitemap/robots from post-build. | `index.html`, `src/lib/seo.ts`, `scripts/postbuild.mjs` |
-| Huge/unoptimised originals | 84 originals archived in `assets/source-images/` (22 MB, not deployed); 36 WebP assets in `public/images/` (≈ 2.9 MB) at display-appropriate dimensions; metadata stripped. | `assets/source-images/**`, `public/images/**` |
+| Huge/unoptimised originals | 87 originals archived in `assets/source-images/` (≈ 29 MB including the 7.4 MB wholesale PDF, not deployed); 38 WebP images in `public/images/` (≈ 3.2 MB) at display-appropriate dimensions; metadata stripped. | `assets/source-images/**`, `public/images/**` |
 
 Additional issues found during QA and fixed in the rebuild:
 
@@ -130,8 +130,8 @@ Additional issues found during QA and fixed in the rebuild:
 
 | Original location | Destination | Notes |
 | --- | --- | --- |
-| `Images/` (84 files, 22 MB) | `assets/source-images/` | Unmodified archive, committed, not deployed. |
-| — (selected 36) | `public/images/**/*.webp` | Converted, resized, metadata stripped. Mapping in [CONTENT_AND_ASSETS.md](CONTENT_AND_ASSETS.md). |
+| `Images/` (84 files, 22 MB) + `whole sale/` (3 files, ≈ 7.4 MB) | `assets/source-images/` | Unmodified archive (87 files), committed, not deployed. |
+| — (selected 36 photos + 2 wholesale flyers) | `public/images/**/*.webp` | Converted, resized (wholesale flyers kept at original dimensions), metadata stripped. Mapping in [CONTENT_AND_ASSETS.md](CONTENT_AND_ASSETS.md). |
 | Business flyers | `src/data/config.ts`, `catalog.ts`, `promotions.ts` | Facts transcribed (phones, prices, bundles, delivery, pickup, payment, promo dates, product list). |
 | Logo inside flyers | `src/components/Logo.tsx`, `public/icons/**`, `public/favicon*` | Recreated as SVG/type lockup + generated icons. |
 | `*.screen/`, `*.design/`, `canvas/` | Removed (backup outside repo) | Rebuilt as components/pages. |
@@ -148,12 +148,12 @@ Additional issues found during QA and fixed in the rebuild:
 | `npm run typecheck` | Pass |
 | `npm run lint` | Pass, zero warnings |
 | `npm run format` | Pass |
-| `npm test` | 28/28 pass |
+| `npm test` | 33/33 pass (including 5 wholesale tests added 28 Dec 2026) |
 | `npm audit` | 0 vulnerabilities |
-| `npm run build` | Pass; `dist/` ≈ 4.2 MB, 45 files, sitemap 39 URLs |
-| Route sweep (12 routes × desktop 1440×900 + mobile 390×844) | No console errors, broken images or horizontal overflow; correct titles/headings |
+| `npm run build` | Pass; Workers-mode build with sitemap 40 URLs and `_headers` (default/Pages/GitHub Pages modes also verified) |
+| Route sweep (13 routes × desktop 1440×900 + mobile 390×844, re-run 28 Dec 2026) | No console errors, broken images or horizontal overflow; correct titles/headings |
 | Interaction flows (61 checks A–G) | All passed (cart/pricing, order flow, filters/URL, product detail, mobile overlays, contact/FAQ/anchors, persistence, offers/sizes) |
 | Sub-path build `/s-n-fragrance-world/` + Pages-like 404 fallback | Direct deep links, query URLs, anchors, unknown path and client-side navigation all pass |
-| Visual review of full-page screenshots | Reviewed and refined; nine reference captures in `docs/screenshots/` |
+| Visual review of full-page screenshots | Reviewed and refined; nine reference captures in `docs/screenshots/` (plus wholesale page/teaser reviewed during 28 Dec 2026 QA) |
 
 Details and the manual regression checklist are in [TESTING_AND_QA.md](TESTING_AND_QA.md).

@@ -283,6 +283,7 @@ function InquiryForm() {
               <option>An order I placed</option>
               <option>Delivery or pickup</option>
               <option>Gifts or bulk orders</option>
+              <option>Wholesale or starter kits</option>
               <option>Custom blends</option>
               <option>Something else</option>
             </select>

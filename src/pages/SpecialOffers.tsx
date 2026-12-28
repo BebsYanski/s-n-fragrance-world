@@ -131,9 +131,17 @@ export default function SpecialOffers() {
               )
             })}
           </div>
-          <Link to="/shop" className={`${buttonClass('ink', 'lg')} mt-10`}>
-            Start your order
-          </Link>
+          <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center">
+            <Link to="/shop" className={buttonClass('ink', 'lg')}>
+              Start your order
+            </Link>
+            <p className="text-sm text-body">
+              Buying to resell?{' '}
+              <Link to="/wholesale" className="font-medium text-ink underline underline-offset-4 hover:text-gold-deep">
+                See wholesale &amp; starter kits
+              </Link>
+            </p>
+          </div>
         </div>
       </section>
     </PageShell>

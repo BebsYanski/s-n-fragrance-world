@@ -33,6 +33,7 @@ const SECTIONS = [
     title: 'Our approach to fragrance',
     body: [
       'We work with 100% undiluted perfume oils, bottled in Cameroon and worn close to the skin. Smaller bottles make it easy to discover; larger ones are there for the scent you reach for every day. We also prepare custom blends on request in 30ml and 50ml.',
+      'For shop owners, salons and online sellers, we supply perfume oils wholesale and offer Bronze, Silver and Gold reseller starter kits.',
       'If you are unsure, tell us what you like on WhatsApp and we will help you choose.',
     ],
   },

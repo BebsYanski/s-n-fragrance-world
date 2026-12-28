@@ -185,7 +185,11 @@ export default function SizesPrices() {
           </p>
           <p>
             <span className="font-medium text-ink">Multi-buy prices apply automatically.</span> Mix any fragrances in
-            the same size — your order total shows the saving.
+            the same size — your order total shows the saving. Buying in larger quantities or to resell?{' '}
+            <Link to="/wholesale" className="font-medium text-ink underline underline-offset-4 hover:text-gold-deep">
+              See wholesale &amp; starter kits
+            </Link>
+            .
           </p>
           {changes.map((c) => (
             <p key={c.ml}>

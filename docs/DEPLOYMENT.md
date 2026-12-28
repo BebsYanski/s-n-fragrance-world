@@ -145,20 +145,20 @@ dist/
 │   ├── index-<hash>.js   # App bundle (React, Router, framer-motion, data, logic)
 │   ├── index-<hash>.css  # Tailwind output
 │   └── *-<hash>.woff2    # Self-hosted Cormorant Garamond & Jost subsets
-├── images/               # 36 WebP photos (hero, welcome, story, craft, about-wide, promo, products, collections, gallery)
+├── images/               # 38 WebP images (hero, welcome, story, craft, about-wide, promo, products, collections, gallery, wholesale flyers)
 ├── icons/icon-192.png, icon-512.png
 ├── favicon.ico, favicon.svg, favicon-16x16.png, favicon-32x32.png, apple-touch-icon.png
 ├── og-image.jpg
 ├── site.webmanifest
 ├── robots.txt
-└── sitemap.xml           # 39 URLs: 7 static + 26 products + 6 curated collection shop queries
+└── sitemap.xml           # 40 URLs: 8 static (incl. /wholesale) + 26 products + 6 curated collection shop queries
 ```
 
 `npm run build` runs `tsc --noEmit`, `vite build` and `node scripts/postbuild.mjs`. The
 post-build prints a summary line:
 
 ```
-[postbuild] site URL: https://bebsyanski.github.io/s-n-fragrance-world/ · base: /s-n-fragrance-world/ · sitemap entries: 39 · 404 fallback written
+[postbuild] site URL: https://bebsyanski.github.io/s-n-fragrance-world/ · base: /s-n-fragrance-world/ · sitemap entries: 40 · 404 fallback written
 ```
 
 **Cloudflare Workers build (`WORKERS_CI=1`).** `dist/` contains `_headers` (and no
@@ -166,14 +166,14 @@ post-build prints a summary line:
 with SPA fallback from `wrangler.toml`:
 
 ```
-[postbuild] site URL: https://s-n-fragrance-world.<your-subdomain>.workers.dev/ · base: / · sitemap entries: 39 · Cloudflare Workers _headers written (SPA fallback via wrangler.toml)
+[postbuild] site URL: https://s-n-fragrance-world.bebongnchu-yannick.workers.dev/ · base: / · sitemap entries: 40 · Cloudflare Workers _headers written (SPA fallback via wrangler.toml)
 ```
 
 **Cloudflare Pages build (`CF_PAGES=1`).** `dist/` contains `_redirects` and `_headers`
 instead of `404.html`, and the injected URLs use the Cloudflare site URL:
 
 ```
-[postbuild] site URL: https://s-n-fragrance-world.pages.dev/ · base: / · sitemap entries: 39 · Cloudflare Pages _redirects/_headers written
+[postbuild] site URL: https://s-n-fragrance-world.pages.dev/ · base: / · sitemap entries: 40 · Cloudflare Pages _redirects/_headers written
 ```
 
 ---

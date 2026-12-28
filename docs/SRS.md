@@ -4,10 +4,10 @@
 
 | Field | Value |
 | --- | --- |
-| Document version | 1.0 |
+| Document version | 1.1 |
 | Status | Baseline (as-built) |
-| Date | 17 December 2026 |
-| System | S & N Fragrance World website (`https://bebsyanski.github.io/s-n-fragrance-world/`) |
+| Date | 28 December 2026 |
+| System | S & N Fragrance World website (`https://s-n-fragrance-world.bebongnchu-yannick.workers.dev/`; fallback `https://bebsyanski.github.io/s-n-fragrance-world/`) |
 | Repository | `BebsYanski/s-n-fragrance-world` |
 | Owner | S & N Fragrance World, Buea, Cameroon |
 | Prepared by | Engineering (rebuild of the Magic Patterns export) |
@@ -17,6 +17,7 @@
 | Version | Date | Change |
 | --- | --- | --- |
 | 1.0 | 2026-12-17 | Initial baseline covering the rebuilt static storefront, catalogue, pricing engine, WhatsApp ordering flow and automated deployment. |
+| 1.1 | 2026-12-28 | Cloudflare Workers Static Assets recorded as primary host; added wholesale price list, reseller starter kits, suggested resale plan, wholesale payment/contact details, new flyer images and updated verification/appendices. |
 
 ---
 
@@ -40,13 +41,13 @@ It is written for:
 **In scope**
 
 - Marketing and catalogue website for an online-only perfume-oil business:
-  - Home, Shop, Product detail, Collections, Sizes & Prices, Special Offers, About, Contact and Order Review pages.
+  - Home, Shop, Product detail, Collections, Sizes & Prices, Special Offers, Wholesale & Starter Kits, About, Contact and Order Review pages.
   - 26 fragrance products across three audiences (women, men, unisex), six bottle sizes (6 ml, 10 ml, 15 ml, 20 ml, 30 ml, 50 ml).
   - Date-driven pricing and promotions, standing multi-buy bundles, automatic cheapest-combination pricing in the order selection.
   - A client-side “order selection” persisted in the browser, an order review form (delivery or pickup) with validation, a message preview, and a pre-filled WhatsApp order message.
-  - Business information: contact channels, Google review link, Saturday delivery zones and fees, Buea pickup point, MTN Mobile Money and Orange Money payment details, FAQ.
-  - SEO metadata, structured data, sitemap and robots file; GitHub Pages SPA fallback.
-  - Automated quality checks and deployment to GitHub Pages.
+  - Business information: contact channels, Google review link, Saturday delivery zones and fees, Buea pickup point, MTN Mobile Money and Orange Money payment details, FAQ, plus wholesale perfume-oil price list, Bronze/Silver/Gold reseller starter kits, suggested resale prices and wholesale payment/delivery notes.
+  - SEO metadata, structured data, sitemap and robots file; Cloudflare Workers SPA routing and GitHub Pages fallback.
+  - Automated quality checks and deployment to Cloudflare Workers (primary) and GitHub Pages (fallback).
 
 **Out of scope (v1.0)**
 
@@ -66,6 +67,8 @@ It is written for:
 | **Audience** | The customer group a fragrance is presented for: `women` (“For Her”), `men` (“For Him”) or `unisex`. |
 | **Collection** | A merchandising browsing category. Audience collections (`for-her`, `for-him`, `unisex`), occasion collections (`everyday`, `special-occasions`, `gifts`) and mood collections (`fresh-clean`, `sweet-sensual`, `bold-intense`). |
 | **Multi-buy** | A standing price for a quantity of bottles of the same size, mixable across fragrances (e.g. any 3 × 6 ml for 5,000 FCFA). |
+| **Wholesale price list** | Minimum perfume-oil order quantities with bottles (12 × 3 ml for 6,000 FCFA, 12 × 6 ml for 18,000, 10 × 10 ml for 20,000, 6 × 15 ml for 18,000) and the note that 100 ml/50 ml nozzle bottles are available without bottles via WhatsApp. |
+| **Starter kit** | A reseller package (Bronze 50,000; Silver 75,000; Gold 100,000 FCFA) containing a mix of bottle sizes, supplied by S & N; ordered via WhatsApp, not through the retail cart. |
 | **Promotion** | A time-limited offer with an inclusive `startDate`–`endDate` range. It may carry a `cartRule` that is applied automatically while active. |
 | **Pickup point** | Moki's Garage, Buea — a collection point available Tuesday–Friday, 9:00 AM–4:00 PM. **Not a store**; the business is online-only. |
 | **FCFA / XAF** | Central African CFA franc, the currency of Cameroon. All prices are whole FCFA amounts. |
@@ -76,7 +79,7 @@ It is written for:
 
 ### 1.4 References
 
-- Business source material: 84 business photographs and flyers in `assets/source-images/` (transcribed in [CONTENT_AND_ASSETS.md](CONTENT_AND_ASSETS.md)).
+- Business source material: 87 archived files in `assets/source-images/` — 84 original business photographs/flyers plus 2 wholesale flyer images and the handwritten `Starter Kit.pdf` selling plan (transcribed in [CONTENT_AND_ASSETS.md](CONTENT_AND_ASSETS.md)).
 - [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md), [CATALOGUE_AND_PRICING.md](CATALOGUE_AND_PRICING.md), [DEPLOYMENT.md](DEPLOYMENT.md), [TESTING_AND_QA.md](TESTING_AND_QA.md), [ACCESSIBILITY_AND_SEO.md](ACCESSIBILITY_AND_SEO.md), [AUDIT_AND_MIGRATION.md](AUDIT_AND_MIGRATION.md), [LIMITATIONS_AND_ROADMAP.md](LIMITATIONS_AND_ROADMAP.md).
 - Google review link supplied by the business: <https://g.page/r/CdPXeaIeL9g_EBM/review>.
 
@@ -96,9 +99,12 @@ risks and future work.
 
 S & N Fragrance World is an **online-only** fragrance business in Buea, South-West
 Region, Cameroon. It sells 100% undiluted perfume oil, bottled in Cameroon, in 6–50 ml
-bottles, and also prepares custom blends on request (30 ml and 50 ml). The business has
-no walk-in shop. Orders are agreed conversationally on WhatsApp; payment is by Mobile
-Money after confirmation; deliveries go out on Saturdays only.
+bottles, and also prepares custom blends on request (30 ml and 50 ml). It also sells
+perfume oil wholesale (minimum order with bottles from 12 pieces) and offers Bronze,
+Silver and Gold reseller starter kits with suggested resale prices. The business has no
+walk-in shop. Orders are agreed conversationally on WhatsApp; payment is by Mobile Money
+after confirmation; retail deliveries go out on Saturdays only, while wholesale orders
+are delivered nationwide from Buea with timing/cost confirmed on WhatsApp.
 
 The website replaces a Magic Patterns design export that was not a working multi-page
 application. It is the business's public storefront and the entry point to the WhatsApp
@@ -107,8 +113,8 @@ data is compiled into the static bundle, the order selection lives in the visito
 browser, and the final order is handed to WhatsApp.
 
 ```
-Visitor ──► Static SPA (GitHub Pages)
-              │  catalogue, prices, promotions, business info
+Visitor ──► Static SPA (Cloudflare Workers; GitHub Pages fallback)
+              │  catalogue, prices, promotions, wholesale kits, business info
               │  order selection in localStorage
               ▼
         WhatsApp deep link (wa.me/237652279222)
@@ -123,11 +129,12 @@ Visitor ──► Static SPA (GitHub Pages)
 2. Let visitors browse, search, filter and sort 26 fragrances, with shareable URL state.
 3. Show each fragrance with photograph (or illustrated bottle fallback), size options, live prices, multi-buy hints, and ordering actions.
 4. Present curated collections, a complete price list, active offers, the brand story, and delivery/payment/FAQ information.
-5. Maintain an order selection across pages and browser reloads, price it correctly using multi-buy and active promotional rules, and show savings.
-6. Collect delivery/pickup details, validate them, preview the order message, open WhatsApp with the message, and show a post-send state.
-7. Surface the business's Google review link, WhatsApp contact, phone numbers and social profiles.
-8. Expose accurate page titles/descriptions, structured data, sitemap and robots file for search engines.
-9. Be automatically verified, built and deployed on every push to `main`.
+5. Present wholesale perfume-oil prices, reseller starter kits, suggested resale prices and wholesale payment/delivery notes, with WhatsApp enquiry links.
+6. Maintain an order selection across pages and browser reloads, price it correctly using multi-buy and active promotional rules, and show savings.
+7. Collect delivery/pickup details, validate them, preview the order message, open WhatsApp with the message, and show a post-send state.
+8. Surface the business's Google review link, WhatsApp contact, phone numbers and social profiles.
+9. Expose accurate page titles/descriptions, structured data, sitemap and robots file for search engines.
+10. Be automatically verified, built and deployed on every push to `main`.
 
 ### 2.3 User classes and characteristics
 
@@ -136,22 +143,23 @@ Visitor ──► Static SPA (GitHub Pages)
 | **Shopper (mobile-first)** | Customer in Cameroon browsing on a smartphone, often arriving from WhatsApp status, TikTok or Google. | Fast pages, clear prices in FCFA, easy size choice, obvious way to order on WhatsApp. |
 | **Returning visitor** | Someone who added items earlier and returns to finish. | Order selection still present; quick path to review and send. |
 | **Gift buyer** | Shopper choosing for someone else. | Gift collection, occasions, price ranges, delivery outside Buea. |
+| **Reseller / wholesaler** | Shop owner, salon or online seller buying oils in bulk or starting with a starter kit. | Clear wholesale minimums and prices, starter-kit contents, suggested resale prices and a quick WhatsApp enquiry path. |
 | **Business owner / operator** | S & N staff maintaining content and answering WhatsApp orders. | Easy content edits, correct prices/promotions, clear order messages, no broken site. |
 | **Maintainer / developer** | Person changing code or deploying. | Documented architecture, reproducible build, automated checks. |
 
 ### 2.4 Operating environment
 
 - **Client:** modern evergreen browsers on mobile and desktop (Chrome, Safari, Firefox, Edge; iOS Safari and Android Chrome). JavaScript is required for the catalogue; a `<noscript>` fallback gives WhatsApp and phone contacts.
-- **Hosting:** GitHub Pages static hosting (HTTPS, project sub-path or custom domain).
-- **Build:** Node.js ≥ 22.18, npm; Vite 8; Linux runners in GitHub Actions.
+- **Hosting:** Cloudflare Workers with Static Assets via Workers Builds (primary, HTTPS at the domain root); GitHub Pages as fallback (HTTPS, project sub-path).
+- **Build:** Node.js ≥ 22.18, npm; Vite 8; Cloudflare Workers Builds or Linux runners in GitHub Actions.
 - **Devices:** designed from 360 px mobile up to wide desktop (container max-width 1320 px + full-bleed hero/gallery elements).
 - **Connectivity:** the site itself needs only static asset requests (one HTML, one JS bundle, one CSS file, WebP images, self-hosted font files). WhatsApp is opened only when the visitor taps an order/chat button.
 
 ### 2.5 Constraints
 
-- **CON-1:** Must remain deployable as a purely static site on GitHub Pages (no server runtime).
+- **CON-1:** Must remain deployable as a purely static site on Cloudflare Workers Static Assets and GitHub Pages (no server runtime, database or runtime secrets).
 - **CON-2:** Must work under a sub-path (`/s-n-fragrance-world/`) as well as at `/`.
-- **CON-3:** All business facts, prices, photographs and brand assets must come from the business's own supplied material; no invented claims, testimonials, founding history or contact details.
+- **CON-3:** All business facts, prices, wholesale offers, photographs and brand assets must come from the business's own supplied material; no invented claims, testimonials, founding history or contact details.
 - **CON-4:** Dates and promotions must evaluate against the visitor's live date; expired promotions must disappear automatically.
 - **CON-5:** The business is online-only: no page may present the pickup point as a shop or walk-in store.
 - **CON-6:** No third-party runtime requests (fonts self-hosted, no analytics, no embedded trackers).
@@ -161,10 +169,11 @@ Visitor ──► Static SPA (GitHub Pages)
 ### 2.6 Assumptions and dependencies
 
 - **A-1:** WhatsApp number `+237 652 279 222` (`237652279222`) is the ordering line printed on flyers.
-- **A-2:** Prices, sizes, multi-buy offers and promotion dates currently in `src/data/catalog.ts` and `src/data/promotions.ts` reflect the business's latest price list and flyers as of 17 December 2026.
+- **A-2:** Prices, sizes, multi-buy offers, promotion dates, wholesale tiers and starter-kit details in `src/data/` reflect the business's supplied flyers and selling plan as of 28 December 2026.
+- **A-2a:** The December 2026 starter-kit flyer is authoritative for current package contents and prices; the handwritten `Starter Kit.pdf` is used for suggested unit resale prices. The business will confirm final Silver/Gold contents and figures (see [CONTENT_AND_ASSETS.md](CONTENT_AND_ASSETS.md) §1.1 and §5).
 - **A-3:** The 50 ml price change to 13,000 FCFA dated `2026-12-01` is effective from that date.
 - **A-4:** The visitor's device clock is reasonably accurate; it drives promotion and price-date evaluation.
-- **A-5:** GitHub Actions and GitHub Pages are available for the `BebsYanski/s-n-fragrance-world` repository.
+- **A-5:** Cloudflare Workers Builds (connected to `BebsYanski/s-n-fragrance-world`) and GitHub Actions/Pages are available for deployment; `SITE_URL` is kept equal to the live Worker/custom-domain URL.
 - **A-6:** The business will confirm items listed in [LIMITATIONS_AND_ROADMAP.md](LIMITATIONS_AND_ROADMAP.md) (e.g. product notes, social URLs, collection names) and supply edits as needed.
 
 ---
@@ -189,6 +198,10 @@ Visitor ──► Static SPA (GitHub Pages)
 | **BR-14** | Delivery requires a non-empty delivery location. Pickup requires no location. |
 | **BR-15** | Google reviews are directed to the business's review link (<https://g.page/r/CdPXeaIeL9g_EBM/review>). No customer email address is published on the site. |
 | **BR-16** | Collection tags, popularity order, featured flags, product tints and the anniversary 4 × 3 ml deal are editorial aids; they are not stock or sales claims and are pending business confirmation. |
+| **BR-17** | Wholesale perfume-oil orders and reseller starter kits are handled as WhatsApp enquiries, not through the retail order selection. The site displays the transcribed wholesale minimums, package contents and prices, and opens WhatsApp with a pre-filled message; final contents, total and delivery are confirmed by S & N on WhatsApp. |
+| **BR-18** | The December 2026 starter-kit flyer is authoritative for package contents and prices. Suggested resale prices per bottle come from the handwritten Starter Kit plan; kit resale values and projected margins are computed as `Σ(quantity × suggested selling price)` and `resale value − package price`, labelled as estimates before delivery/other costs, with a confirmation caveat. |
+| **BR-19** | Wholesale starter-kit payment details printed on the flyer (MTN `652 279 222` Moses Tumbu; Orange `699 466 539` Manebo Daniel) are shown only on the Wholesale page; retail payment details on Contact/Order are unchanged. Buyers must confirm pack and total on WhatsApp before paying. |
+| **BR-20** | Phone number `694 695 314` printed on the wholesale flyer is listed as a business contact alongside `652 279 222` and `680 244 748`; all WhatsApp order/chat links continue to use `237652279222` unless the business confirms another WhatsApp line. |
 
 ---
 
@@ -202,12 +215,12 @@ requirements below are implemented unless marked otherwise.
 | ID | Priority | Requirement |
 | --- | --- | --- |
 | FR-NAV-01 | M | Every page uses a shared shell with a “Skip to content” link, sticky header and footer. `<title>` and meta description update on every route. |
-| FR-NAV-02 | M | The header shows the logo, links to Home, Shop, Collections, Sizes & Prices, Special Offers, About Us and Contact, a search-free “Shop now” button on large screens, and an order button with a live bottle-count badge. |
+| FR-NAV-02 | M | The header shows the logo, links to Home, Shop, Collections, Sizes & Prices, Special Offers, Wholesale, About Us and Contact, a search-free “Shop now” button on large screens, and an order button with a live bottle-count badge. |
 | FR-NAV-03 | M | When a promotion is active or upcoming, a slim gold announcement bar above the header links to `/offers` with the promotion kicker and title. It is absent when no promotion is live/upcoming. |
 | FR-NAV-04 | M | The active navigation item is visually and programmatically marked (`aria-current="page"`), including product detail pages under Shop. |
 | FR-NAV-05 | M | On screens narrower than the `xl` breakpoint the primary navigation is replaced by a full-screen menu dialog (role `dialog`, `aria-modal`, labelled “Menu”) with the same links, a WhatsApp button and the online-boutique note. |
 | FR-NAV-06 | M | The mobile menu closes on selecting a link, pressing Escape or tapping the close button. While open, page scrolling behind it is locked and restored on close. |
-| FR-NAV-07 | M | The footer repeats shop links, help links (sizes, delivery & pickup anchor, payment anchor, FAQ anchor, order review, about), location with “Online boutique · no walk-in store”, phone numbers as `tel:` links, social profiles, Google review link, catalogue notice and copyright. |
+| FR-NAV-07 | M | The footer repeats shop links (including “Wholesale & starter kits”), help links (sizes, delivery & pickup anchor, payment anchor, FAQ anchor, order review, about), location with “Online boutique · no walk-in store”, phone numbers as `tel:` links, social profiles, Google review link, catalogue notice and copyright. |
 | FR-NAV-08 | M | Navigating to a new path scrolls to the top; navigating to a URL with a hash (e.g. `/contact#faq`) scrolls smoothly to that section after render. |
 | FR-NAV-09 | M | Any unknown URL renders the Not Found page with links back to Home and Shop, with no console errors. |
 | FR-NAV-10 | S | If no photo exists for a product, an illustrated, unbranded bottle graphic (`BottleArt`) is shown instead of a broken image. |
@@ -225,6 +238,7 @@ requirements below are implemented unless marked otherwise.
 | FR-HOME-07 | M | A story section presents the brand imagery and the online/perfume-oil positioning with a link to About. |
 | FR-HOME-08 | M | A testimonials section never displays invented quotes. Because no testimonials have been supplied, it invites customers to leave a Google review via the review link. When real quotes are added to `siteConfig.testimonials`, they are displayed instead. |
 | FR-HOME-09 | M | A final call-to-action invites the visitor to shop or ask for help on WhatsApp. |
+| FR-HOME-10 | M | A wholesale teaser section shows the starter-kit flyer, wholesale minimums and starter-kit starting price with links to `/wholesale` and a pre-filled WhatsApp starter-kit enquiry. |
 
 ### 4.3 Shop, search, filter and sort (`FR-SHOP`)
 
@@ -272,7 +286,7 @@ requirements below are implemented unless marked otherwise.
 | --- | --- | --- |
 | FR-SIZE-01 | M | `/sizes-prices` lists all six sizes with price, relative bottle illustration and a short use hint, with the 50 ml current price (13,000 FCFA from 1 Dec 2026) and any future price notice handled by live pricing. |
 | FR-SIZE-02 | M | A comparison table lets the visitor select a size and see the active price, and shows the standing multi-buy offers (3 × 6 ml 5,000; 4 × 10 ml 10,000; 3 × 20 ml 13,000; 2 × 30 ml 14,000) with per-bottle value and saving. |
-| FR-SIZE-03 | M | The page explains that multi-buy bottles can mix fragrances of the same size and notes custom blends in 30 ml and 50 ml on request. |
+| FR-SIZE-03 | M | The page explains that multi-buy bottles can mix fragrances of the same size, notes custom blends in 30 ml and 50 ml on request, and links bulk/reseller buyers to `/wholesale`. |
 
 ### 4.7 Special offers (`FR-OFFER`)
 
@@ -282,28 +296,29 @@ requirements below are implemented unless marked otherwise.
 | FR-OFFER-02 | M | Upcoming promotions are shown as “Coming soon” with their dates; expired promotions are hidden entirely. |
 | FR-OFFER-03 | M | Standing multi-buy offers are always listed with their quantities, bundle price, normal price and saving. |
 | FR-OFFER-04 | M | Active promotional cart rules (e.g. 5 × 10 ml for 10,000 FCFA during 12–20 December 2026) are applied automatically in the order selection and labelled in the drawer/order summary. |
-| FR-OFFER-05 | M | With the live date of 17 December 2026 the lead offer is “One-Year Anniversary Bundles” (12–20 December 2026); the expired 1–12 December gift promotion is not shown. |
-| FR-OFFER-06 | S | The page explains how to claim an offer (add qualifying bottles to the order; price applied automatically; availability confirmed on WhatsApp). |
+| FR-OFFER-05 | M | Expired promotions are hidden automatically: with the live date of 28 December 2026 both the anniversary bundles (12–20 December 2026) and the 1–12 December gift promotion are expired and not shown; the page states that no limited-time offer is running and shows the standing multi-buy offers. Unit tests with injected dates verify the 17 December active state. |
+| FR-OFFER-06 | S | The page explains how to claim an offer (add qualifying bottles to the order; price applied automatically; availability confirmed on WhatsApp) and links reseller buyers to `/wholesale`. |
 
 ### 4.8 About (`FR-ABOUT`)
 
 | ID | Priority | Requirement |
 | --- | --- | --- |
-| FR-ABOUT-01 | M | `/about` presents the brand story, philosophy, commitment, approach to fragrance and vision using only non-fabricated copy consistent with supplied material, with business photographs. |
+| FR-ABOUT-01 | M | `/about` presents the brand story, philosophy, commitment, approach to fragrance and vision using only non-fabricated copy consistent with supplied material, with business photographs, and mentions wholesale supply and reseller starter kits. |
 | FR-ABOUT-02 | M | Calls to action link to Shop, Contact and WhatsApp. |
 
 ### 4.9 Contact, delivery, payment and FAQ (`FR-CONTACT`)
 
 | ID | Priority | Requirement |
 | --- | --- | --- |
-| FR-CONT-01 | M | `/contact` lists the phone numbers (`652 279 222`, `680 244 748`), a WhatsApp chat button, social profiles (TikTok, Facebook), location (Buea, Cameroon — online boutique, no walk-in store) and the Google review link. No email address is shown. |
+| FR-CONT-01 | M | `/contact` lists the phone numbers (`652 279 222`, `680 244 748`, `694 695 314`), a WhatsApp chat button, social profiles (TikTok, Facebook), location (Buea, Cameroon — online boutique, no walk-in store) and the Google review link. No email address is shown. |
 | FR-CONT-02 | M | The `#delivery` section states Saturday-only delivery, the Buea fee (1,000 FCFA), out-of-town fee (1,500 FCFA), recognised transport agencies, confirmation of delivery period on WhatsApp, and the alternative-delivery disclaimer. |
 | FR-CONT-03 | M | The `#delivery` section explains pickup at Moki's Garage, Buea, Tuesday–Friday 9:00 AM–4:00 PM, explicitly labelled “Pickup point only — we do not have a walk-in store.” |
 | FR-CONT-04 | M | The `#payment` section lists MTN Mobile Money (683 315 497, Sakwe Melvis, merchant code `*126*4*802390*amount#`) and Orange Money (692 358 645, Yannick Bebongnchu), with the instruction to pay after confirmation and forward a screenshot on WhatsApp. |
 | FR-CONT-05 | M | The `#faq` section renders an accessible accordion of all FAQ items (`aria-expanded`, `aria-controls`, numbered button/panel ids). The first item is open by default; items toggle on click. |
 | FR-CONT-06 | M | The FAQ includes the question “Do you have a physical store?” and answers that S & N is an online boutique with Saturday delivery or pickup at Moki's Garage. |
-| FR-CONT-07 | M | An inquiry form collects an optional name and phone number, a topic (choosing a fragrance, an order placed, delivery or pickup, gifts or bulk orders, custom blends, something else) and a required message. Submitting an empty message shows an inline error (“Please write a short message.” with `role="alert"`, linked via `aria-describedby`); a valid submit opens WhatsApp with a pre-filled inquiry message. |
+| FR-CONT-07 | M | An inquiry form collects an optional name and phone number, a topic (choosing a fragrance, an order placed, delivery or pickup, gifts or bulk orders, wholesale or starter kits, custom blends, something else) and a required message. Submitting an empty message shows an inline error (“Please write a short message.” with `role="alert"`, linked via `aria-describedby`); a valid submit opens WhatsApp with a pre-filled inquiry message. |
 | FR-CONT-08 | M | Deep links `/contact#delivery`, `/contact#payment` and `/contact#faq` scroll to the relevant section; footer links use these anchors. |
+| FR-CONT-09 | M | The FAQ includes questions and answers about wholesale/reseller starter kits and buying perfume oil without bottles (referring to 100 ml/50 ml nozzle bottles and WhatsApp). |
 
 ### 4.10 Order selection / cart (`FR-CART`)
 
@@ -345,8 +360,10 @@ requirements below are implemented unless marked otherwise.
 | FR-DATA-03 | M | Promotions are defined in `src/data/promotions.ts` with start/end dates and optional cart rule; expired promotions are filtered by the pricing module. |
 | FR-DATA-04 | M | Image paths are resolved through `asset()` with the build base path, and product photo mapping is kept separately in `src/data/images.ts`. |
 | FR-DATA-05 | M | No component hard-codes a price, phone number, delivery fee or promotion date. |
+| FR-DATA-06 | M | Wholesale price-list rows, starter-kit packages, suggested resale prices, wholesale payment details and delivery note are defined in `src/data/wholesale.ts`, with resale/margin calculations covered by unit tests. |
 
 ### 4.13 SEO and discoverability (`FR-SEO`)
+
 
 | ID | Priority | Requirement |
 | --- | --- | --- |
@@ -354,9 +371,20 @@ requirements below are implemented unless marked otherwise.
 | FR-SEO-02 | M | The post-build replaces `__SITE_URL__` placeholders in `index.html` with the configured public site URL. |
 | FR-SEO-03 | M | JSON-LD `OnlineStore` structured data includes name, slogan, description, URL, image, logo, telephone numbers, price range, currency, accepted payment methods, area served, locality/region/country and `sameAs` profile/review links. |
 | FR-SEO-04 | M | Every route sets its own `document.title` (with “| S & N Fragrance World” suffix except Home) and meta description via `usePageMeta`. |
-| FR-SEO-05 | M | The post-build writes `sitemap.xml` with static routes, all product routes and curated collection shop URLs (39 entries), and `robots.txt` referencing the sitemap. |
+| FR-SEO-05 | M | The post-build writes `sitemap.xml` with static routes (including `/wholesale`), all product routes and curated collection shop URLs (40 entries), and `robots.txt` referencing the sitemap. |
 | FR-SEO-06 | M | Unknown URLs served by static hosting are redirected to the SPA's nested route and render the correct page or the in-app Not Found page, without a server redirect loop. |
 | FR-SEO-07 | M | A `<noscript>` block offers business name, WhatsApp link and phone numbers when JavaScript is unavailable. |
+
+### 4.14 Wholesale and starter kits (`FR-WHOLE`)
+
+| ID | Priority | Requirement |
+| --- | --- | --- |
+| FR-WHOLE-01 | M | `/wholesale` shows the wholesale price list with each size, minimum bottle quantity, pack price and per-bottle equivalent (3 ml × 12 = 6,000; 6 ml × 12 = 18,000; 10 ml × 10 = 20,000; 15 ml × 6 = 18,000 FCFA), plus the “Without bottles” note about 100 ml/50 ml nozzle bottles and a WhatsApp enquiry link. |
+| FR-WHOLE-02 | M | The page shows Bronze (50,000), Silver (75,000) and Gold (100,000 FCFA) starter-kit cards with their tier, flyer contents, extras and a WhatsApp link pre-filled with the kit name and price. |
+| FR-WHOLE-03 | M | The page lists buying and suggested selling prices per bottle size, and for each kit a suggested resale value and projected margin computed from flyer contents × suggested unit prices, labelled as estimates before delivery/other costs with a caveat to confirm current contents, prices and availability on WhatsApp. |
+| FR-WHOLE-04 | M | The page shows wholesale Mobile Money details from the starter-kit flyer (MTN `652 279 222` Moses Tumbu; Orange `699 466 539` Manebo Daniel) with a confirm-before-paying note and a link to retail payment details on `/contact#payment`; it also shows nationwide delivery from Buea with timing/cost confirmed on WhatsApp, business phone numbers and the online-only notice. |
+| FR-WHOLE-05 | M | Both wholesale flyer images are displayed with descriptive `alt` text (hero starter-kit flyer, price-list section flyer), `/wholesale` has its own title/meta description and sitemap entry, and the page has no horizontal overflow from 320 px mobile up. |
+| FR-WHOLE-06 | S | A Home teaser, footer/nav links and links from `/offers` and `/sizes-prices` direct wholesale/reseller visitors to `/wholesale`; the contact inquiry form offers a wholesale/starter-kit topic. |
 
 ---
 
@@ -371,10 +399,14 @@ requirements below are implemented unless marked otherwise.
 | **MultiBuy** | `ml`, `quantity`, `price` | `src/data/catalog.ts` | 4 standing rules. |
 | **Audience** | `id`, `label`, `short`, `description` | `src/data/catalog.ts` | 3 audiences. |
 | **Collection** | `id`, `name`, `kind` (`audience｜mood｜occasion`), `line`, `description`, `image`, `visible`, `onHome` | `src/data/collections.ts` | 9 collections, all visible and non-empty; 6 on home. |
-| **Promotion** | `id`, `type`, `title`, `kicker`, `description`, `startDate`, `endDate`, `image`, `deals[]`, `terms[]`, `featuredRank` | `src/data/promotions.ts` | 2 promotions: one active, one expired (as of 17 Dec 2026). |
+| **Promotion** | `id`, `type`, `title`, `kicker`, `description`, `startDate`, `endDate`, `image`, `deals[]`, `terms[]`, `featuredRank` | `src/data/promotions.ts` | 2 promotions; both expired and hidden as of 28 Dec 2026 (anniversary 12–20 Dec, gift 1–12 Dec). |
 | **Deal** | `title`, `price`, `originalPrice`, `valueNote`, `cartRule` (nullable `{ml, quantity, price}`) | within Promotion | Anniversary 5 × 10 ml rule is applied in carts; 4 × 3 ml is informational. |
-| **Business config** | contact, social, delivery zones/terms, pickup, payment methods, product facts/cautions, catalogue notice, testimonials, FAQ | `src/data/config.ts` | Single object `siteConfig`. |
-| **Image manifest** | hero/welcome/story/craft/aboutWide/promoAnniversary/ogImage, `collections{}`, `products{}`, `gallery[]` | `src/data/images.ts` | Resolved with `asset()` for base path. |
+| **Business config** | contact (3 phone numbers), social, delivery zones/terms, pickup, payment methods, product facts/cautions, catalogue notice, testimonials, FAQ (11 items) | `src/data/config.ts` | Single object `siteConfig`. |
+| **Wholesale price row** | `ml`, `bottles`, `price` | `src/data/wholesale.ts` | 4 minimum-order rows: 3/6/10/15 ml. |
+| **Reseller unit price** | `ml`, `buying`, `selling` | `src/data/wholesale.ts` | Suggested buying/selling price per bottle for 3–50 ml. |
+| **Starter kit** | `id` (`bronze｜silver｜gold`), `name`, `tier`, `price`, `includes[{ml, quantity}]`, `extras[]` | `src/data/wholesale.ts` | 3 packages from the Dec 2026 flyer; resale value/margin derived by helpers. |
+| **Wholesale payment** | `note`, `methods[{id, label, number, name}]` | `src/data/wholesale.ts` | MTN/MOMO and Orange/OM accounts printed on the starter-kit flyer. |
+| **Image manifest** | hero/welcome/story/craft/aboutWide/promoAnniversary/ogImage, `wholesale{priceList, starterKit}`, `collections{}`, `products{}`, `gallery[]` | `src/data/images.ts` | Resolved with `asset()` for base path. |
 | **CartLine** | `productId`, `ml`, `qty` | `localStorage` `sn-order-v1` | Not an order record; never leaves the client except in the WhatsApp message. |
 | **OrderDetails** | `name`, `location`, `method` (zone id or `pickup`), `instructions` | Form state on `/order` | Not persisted. |
 | **Route/query state** | `audience`, `collection`, `sort`, `q`, local `size`, `budget` | URL search params | Shareable; local filters reset when audience/collection changes. |
@@ -396,7 +428,7 @@ requirements below are implemented unless marked otherwise.
 | `/shop?q=<text>` | Search query |
 | `/shop?sort=featured｜popular｜price-asc｜price-desc` | Sort order (default `featured` omitted) |
 | `/fragrance/<productId>` | Product detail |
-| `/collections`, `/sizes-prices`, `/offers`, `/about`, `/contact`, `/order` | Static routes |
+| `/collections`, `/sizes-prices`, `/offers`, `/wholesale`, `/about`, `/contact`, `/order` | Static routes (`/wholesale#price-list`, `/wholesale#kits` section anchors) |
 | `/contact#delivery`, `#payment`, `#faq` | Section anchors |
 | any unknown path | Not Found page |
 
@@ -408,6 +440,7 @@ requirements below are implemented unless marked otherwise.
 - Price arrays must be sorted conceptually by date; the engine sorts by `from` descending at read time.
 - Promotion dates are inclusive and must be valid ISO dates; `featuredRank` determines which active promotion is featured.
 - The catalogue notice must accompany product names (footer and product pages).
+- Every starter-kit bottle size must be one of the reseller unit-price sizes; package contents/prices, suggested resale values and margins are transcribed and asserted in `src/lib/wholesale.test.ts`. Changes to source flyers must update both data and tests, and retain the source-confirmation caveat.
 
 ---
 
@@ -415,7 +448,7 @@ requirements below are implemented unless marked otherwise.
 
 ### 6.1 User interfaces
 
-- Responsive layout for 360 px+ screens, tested at 390×844 (mobile) and 1440×900 (desktop).
+- Responsive layout from 320 px up, tested at 390×844 (mobile) and 1440×900 (desktop), with overflow checks at 320/360/390/768/1024/1280/1440 px.
 - Dark ink header/footer with champagne-gold accents, warm ivory body background, serif display type and sans-serif body type.
 - All interactive elements reachable by keyboard with visible focus indicators (`:focus-visible`), except where noted in the accessibility document.
 - No horizontal overflow at tested widths.
@@ -423,14 +456,17 @@ requirements below are implemented unless marked otherwise.
 ### 6.2 WhatsApp interface
 
 - Outbound links use `https://wa.me/<E.164 number without +>?text=<encodeURIComponent(message)>`, opened with `target="_blank"` and `rel="noopener noreferrer"` where rendered as anchors.
-- Ordering number: `237652279222`.
-- Quick chat links prefix “Hello S & N Fragrance World! ”.
+- Ordering number for retail and wholesale/starter-kit enquiries: `237652279222`.
+- Quick chat links prefix “Hello S & N Fragrance World! ”; starter-kit links name the package and price.
 - The site never sends messages itself and has no WhatsApp Business API integration.
 
 ### 6.3 Hosting / build interface
 
-- Build inputs: `BASE_PATH` (default `/`) and `SITE_URL` (default `https://bebsyanski.github.io/s-n-fragrance-world/`).
-- Build outputs in `dist/`: `index.html` (with resolved site URL), hashed JS/CSS under `assets/`, `404.html` (SPA fallback), `sitemap.xml`, `robots.txt`, `site.webmanifest`, favicons, `og-image.jpg`, and `images/**`.
+- Primary host: Cloudflare Workers Static Assets via Workers Builds (`wrangler.toml` `[assets]` with `not_found_handling = "single-page-application"`; build command `npm run build`, deploy command `npx wrangler deploy`; build variables `NODE_VERSION=22`, `BASE_PATH=/`, `SITE_URL=https://s-n-fragrance-world.bebongnchu-yannick.workers.dev/` or custom domain).
+- Fallback host: GitHub Pages project site at `https://bebsyanski.github.io/s-n-fragrance-world/` (build derives `BASE_PATH`/`SITE_URL` from the repository name).
+- Build inputs: `BASE_PATH` (default `/`) and `SITE_URL` (default `https://bebsyanski.github.io/s-n-fragrance-world/`); `WORKERS_CI=1` selects Workers `_headers` output, `CF_PAGES=1` selects Cloudflare Pages `_redirects`/`_headers`.
+- Build outputs in `dist/`: `index.html` (with resolved site URL), hashed JS/CSS under `assets/`, host-specific fallback (`_headers` for Workers; `_redirects`/`_headers` for Pages; `404.html` for GitHub Pages), `sitemap.xml` (40 URLs), `robots.txt`, `site.webmanifest`, favicons, `og-image.jpg`, and `images/**`.
+- Cloudflare Workers contract: unknown paths return `index.html` with HTTP 200 at the original URL via Static Assets SPA fallback.
 - GitHub Pages fallback contract: for an unknown path the host serves `404.html`; its inline script rewrites the location to `<base>?/<route>[&<query>][#hash]`; the inline script in `index.html` restores the path before the router starts.
 
 ### 6.4 Storage interface
@@ -449,7 +485,7 @@ requirements below are implemented unless marked otherwise.
 
 | ID | Requirement |
 | --- | --- |
-| NFR-PERF-01 | The production build is a static bundle with a single JS entry and CSS file; images are WebP (36 files, ≈ 2.9 MB total on disk, loaded lazily below the fold) and fonts are self-hosted WOFF2 subsets with `font-display: swap`. |
+| NFR-PERF-01 | The production build is a static bundle with a single JS entry and CSS file; images are WebP (38 files, ≈ 3.2 MB total on disk, loaded lazily below the fold) and fonts are self-hosted WOFF2 subsets with `font-display: swap`. |
 | NFR-PERF-02 | Below-the-fold images use `loading="lazy"` and `decoding="async"`. |
 | NFR-PERF-03 | No runtime requests to third-party origins. |
 | NFR-PERF-04 | Pricing and cart totals are computed in memory; the largest quantity (99) and 26 products make the dynamic-programming cost negligible. |
@@ -555,7 +591,7 @@ requirements below are implemented unless marked otherwise.
 **Actor:** Shopper.
 
 - `/sizes-prices` shows prices for all six sizes including 50 ml at 13,000 FCFA and standing multi-buy savings.
-- `/offers` on 17 December 2026 shows “One-Year Anniversary Bundles” (12–20 December 2026), 5 × 10 ml for 10,000 FCFA, days remaining, and hides the expired gift promotion.
+- On 28 December 2026 `/offers` shows no limited-time promotion (both supplied promotions expired and hidden), explains that standing multi-buy prices apply every day and links to `/wholesale`. With an injected 17 December 2026 date, unit and browser checks confirm the anniversary promotion (12–20 December 2026) was active with 5 × 10 ml for 10,000 FCFA.
 
 ### 8.6 UC-06 Contact the business or leave a review
 
@@ -572,7 +608,21 @@ requirements below are implemented unless marked otherwise.
 2. Unit tests and build run; on merge to `main` the pipeline deploys.
 3. Prices, badges, hints, carts, messages and offers reflect the new data immediately; expired promotions vanish automatically.
 
-### 8.8 User stories summary
+### 8.8 UC-08 Reseller checks wholesale prices and starter kits
+
+**Actor:** Reseller / shop owner. **Preconditions:** Site loaded.
+
+1. Reseller opens `/wholesale` from the header, footer, Home teaser or an Offers/Sizes link.
+2. Reseller reads the wholesale minimum-order price list (12 × 3 ml from 6,000 FCFA, up to 15 ml) and the note about 100 ml/50 ml nozzle bottles without bottles.
+3. Reseller compares Bronze (50,000), Silver (75,000) and Gold (100,000 FCFA) starter kits, including bottle contents, extras, suggested resale values and projected margins.
+4. Reseller taps “Order Bronze kit” (or Silver/Gold) or “Order wholesale”; WhatsApp opens with a pre-filled message naming the package/price or wholesale enquiry.
+5. Reseller confirms pack contents, total, delivery timing/cost and payment on WhatsApp; if paying by Mobile Money, uses the wholesale flyer accounts shown on the page after confirmation.
+
+**Postconditions:** No cart item or local storage is changed; the conversation continues on WhatsApp.
+
+**Acceptance:** Covered by `src/lib/wholesale.test.ts`, browser route/content checks and [TESTING_AND_QA.md](TESTING_AND_QA.md) §3.
+
+### 8.9 User stories summary
 
 | ID | As a… | I want to… | So that… | Requirements |
 | --- | --- | --- | --- | --- |
@@ -585,8 +635,9 @@ requirements below are implemented unless marked otherwise.
 | US-07 | Shopper near Buea | collect my order without thinking it is a shop | I can choose pickup confidently | FR-CONT-03, BR-01 |
 | US-08 | Shopper | know how to pay safely after confirmation | I can pay by Mobile Money | FR-CONT-04, BR-11 |
 | US-09 | Happy customer | leave a Google review | I can support the business | FR-HOME-08, FR-CONT-01, FR-ORD-08, BR-15 |
-| US-10 | Business owner | change prices, products, offers and contacts in data files | I can keep the site current without redesign | FR-DATA-01..05, UC-07 |
+| US-10 | Business owner | change prices, products, offers and contacts in data files | I can keep the site current without redesign | FR-DATA-01..06, UC-07 |
 | US-11 | Maintainer | have automated checks and deployment | changes go live safely and quickly | NFR-REL-*, [DEPLOYMENT.md](DEPLOYMENT.md) |
+| US-12 | Reseller / wholesaler | see wholesale minimums, starter-kit contents, suggested resale prices and order on WhatsApp | I can start selling S & N oils with clear numbers | FR-WHOLE-01..06, BR-17..20, UC-08 |
 
 ---
 
@@ -596,13 +647,14 @@ requirements below are implemented unless marked otherwise.
 | --- | --- | --- |
 | Pricing, promotion dates, multi-buy DP, totals, formatting | Unit tests (`src/lib/pricing.test.ts`, 21 tests) | `npm test` |
 | WhatsApp message content and links | Unit tests (`src/lib/whatsapp.test.ts`, 7 tests) | `npm test` |
-| Routes, titles, broken images, horizontal overflow, console errors | Headless Chrome route sweep (12 routes × 2 viewports) | [TESTING_AND_QA.md](TESTING_AND_QA.md) §3 |
+| Wholesale price list, starter-kit prices/contents, suggested resale values and projected margins | Unit tests (`src/lib/wholesale.test.ts`, 5 tests) | `npm test` |
+| Routes, titles, broken images, horizontal overflow (320–1440 px), console errors, wholesale/FAQ content and WhatsApp links | Headless Chrome route sweep (13 routes × 2 viewports) + overflow/content checks | [TESTING_AND_QA.md](TESTING_AND_QA.md) §3 |
 | Cart, multi-buy, drawer, order form, preview, validation, sent state, URL filters, pagination-free shop state, mobile menu/sheet, FAQ accordion, anchors, persistence/sanitisation, offers expiry, sizes selection | Headless Chrome interaction flows (61 checks) | [TESTING_AND_QA.md](TESTING_AND_QA.md) §4 |
 | Deep links and assets under GitHub Pages base path | Sub-path build + Pages-like server (404 fallback) checks | [TESTING_AND_QA.md](TESTING_AND_QA.md) §5 |
 | Types, lint, formatting | `npm run typecheck`, `npm run lint`, `npm run format` | CI logs |
 | Dependency security | `npm audit` | zero vulnerabilities |
-| Production build, sitemap (39 entries), robots, host fallback (`_headers`/`404.html`), placeholder replacement | `npm run build` output and inspection of `dist/` | Build logs / [DEPLOYMENT.md](DEPLOYMENT.md) |
-| Live deployment | CI deploy workflow + live URL checks | GitHub Actions run |
+| Production build, sitemap (40 entries), robots, host fallback (`_headers`/`404.html`/`_redirects`), placeholder replacement | `npm run build` output and inspection of `dist/` | Build logs / [DEPLOYMENT.md](DEPLOYMENT.md) |
+| Live deployment | Cloudflare Workers Builds + GitHub Pages fallback workflow + live URL checks | Cloudflare dashboard / GitHub Actions / [DEPLOYMENT.md](DEPLOYMENT.md) |
 
 Detailed test cases and a manual regression checklist for future changes are maintained
 in [TESTING_AND_QA.md](TESTING_AND_QA.md).
@@ -622,6 +674,7 @@ in [TESTING_AND_QA.md](TESTING_AND_QA.md).
 | RISK-07 | Dependency vulnerability appears over time. | Medium | Medium | Pinned lockfile, minimal dependency set, `npm audit` gate/periodic review, Dependabot can be enabled. |
 | RISK-08 | `/order` details are only in the browser; clearing storage loses the selection. | Medium | Low | `localStorage` persistence; order is always re-confirmable on WhatsApp; no payment taken on site. |
 | RISK-09 | Image originals contain customer/phone metadata. | Low | Medium | Original images are not deployed; deployed WebP files were processed; source archive kept out of `public/`. |
+| RISK-10 | Wholesale package contents, resale margins or wholesale payment accounts are misstated or change. | Medium | Medium | Flyer-authoritative contents, computed margins with clear estimate caveat, tests in `wholesale.test.ts`, documented discrepancy and confirmation items in [CONTENT_AND_ASSETS.md](CONTENT_AND_ASSETS.md) §1.1 and §5; data isolated in `src/data/wholesale.ts`. |
 
 ---
 
@@ -640,7 +693,7 @@ in [TESTING_AND_QA.md](TESTING_AND_QA.md).
 
 ---
 
-## Appendix A — Price and offer reference (effective 17 December 2026)
+## Appendix A — Price and offer reference (effective 28 December 2026)
 
 | Size | Single bottle | Standing multi-buy | Multi-buy per bottle |
 | --- | --- | --- | --- |
@@ -651,14 +704,35 @@ in [TESTING_AND_QA.md](TESTING_AND_QA.md).
 | 30 ml | 8,000 FCFA | 2 for 14,000 FCFA | 7,000 FCFA |
 | 50 ml | 13,000 FCFA (10,000 before 1 Dec 2026) | — | — |
 
-**Promotions (as of 17 Dec 2026)**
+**Promotions (as of 28 Dec 2026)**
 
 | Promotion | Dates | Status | Cart behaviour |
 | --- | --- | --- | --- |
-| One-Year Anniversary Bundles | 12–20 Dec 2026 | Active (3 days left) | 5 × 10 ml for 10,000 FCFA applied in cart; 4 × 3 ml for 5,000 FCFA shown as a deal (anniversary-only size, not in the size catalogue) |
+| One-Year Anniversary Bundles | 12–20 Dec 2026 | Expired — hidden (since 21 Dec 2026) | None (5 × 10 ml rule applied only during the active window; 4 × 3 ml anniversary-only deal informational) |
 | Anniversary Sales — An Extra Gift With Every Purchase | 1–12 Dec 2026 | Expired — hidden | None |
 
 **Delivery:** Within Buea 1,000 FCFA; Out of town (Cameroon) 1,500 FCFA; Pickup at Moki's Garage, Buea (Tue–Fri, 9:00–16:00) 0 FCFA. Saturdays only for delivery.
+
+**Wholesale perfume oil (minimum order with bottles, from Dec 2026 flyer)**
+
+| Size | Minimum bottles | Pack price | Per bottle |
+| --- | --- | --- | --- |
+| 3 ml | 12 | 6,000 FCFA | 500 FCFA |
+| 6 ml | 12 | 18,000 FCFA | 1,500 FCFA |
+| 10 ml | 10 | 20,000 FCFA | 2,000 FCFA |
+| 15 ml | 6 | 18,000 FCFA | 3,000 FCFA |
+
+Without bottles: nozzle bottles available in 100 ml and 50 ml; oil-only orders/pricing via WhatsApp. Delivery nationwide from Buea; timing/cost confirmed on WhatsApp.
+
+**Reseller starter kits (Dec 2026 flyer contents; resale/margin calculated from handwritten Starter Kit plan unit prices)**
+
+| Package | Price | Contents | Suggested resale value | Projected margin |
+| --- | --- | --- | --- | --- |
+| Bronze (Starter Pack) | 50,000 FCFA | 6 × 3 ml, 10 × 6 ml, 8 × 10 ml, 4 × 15 ml, 2 × 30 ml + pack of packaging plastic | 86,000 FCFA | 36,000 FCFA |
+| Silver (Standard) | 75,000 FCFA | 6 × 3 ml, 10 × 6 ml, 10 × 10 ml, 6 × 15 ml, 4 × 30 ml, 2 × 50 ml + zero consultation fee/packaging etc. | 138,000 FCFA | 63,000 FCFA |
+| Gold (Pro) | 100,000 FCFA | 10 × 3 ml, 12 × 6 ml, 12 × 10 ml, 8 × 15 ml, 4 × 30 ml, 4 × 50 ml + zero consultation fee/packaging etc. | 182,000 FCFA | 82,000 FCFA |
+
+Suggested buying/selling prices per bottle (handwritten plan): 3 ml 500/1,000; 6 ml 800/2,000; 10 ml 1,500/3,000; 15 ml 3,000/5,000; 30 ml 6,000/8,000; 50 ml 8,000/10,000 FCFA. Projected margins are before delivery/other costs; current pack contents, prices and availability are confirmed on WhatsApp. See [CONTENT_AND_ASSETS.md](CONTENT_AND_ASSETS.md) §1.1 for the older handwritten plan’s differing Silver/Gold quantities and totals.
 
 ## Appendix B — Catalogue summary
 
@@ -680,6 +754,8 @@ in [TESTING_AND_QA.md](TESTING_AND_QA.md).
 7. Do you offer custom blends?
 8. How can I get help choosing a fragrance?
 9. How can I leave a review?
+10. Do you sell wholesale or offer reseller starter kits?
+11. Can I buy perfume oil without bottles?
 
 Full answers are in `src/data/config.ts` and rendered on `/contact#faq`.
 
@@ -692,5 +768,7 @@ Full answers are in `src/data/config.ts` and rendered on `/contact#faq`.
 | `fresh-clean`, `sweet-sensual`, `bold-intense` | Mood collection ids | Editorial grouping. |
 | `anniversary-bundles`, `anniversary-gift` | Promotion ids | Date-driven. |
 | `buea`, `out-of-town`, `pickup` | Delivery method ids | `pickup` is not in `delivery.zones`; handled explicitly in the message builder. |
-| `mtn`, `orange` | Payment method ids | Display-only details in config. |
+| `mtn`, `orange` | Payment method ids | Display-only retail payment details in config. |
+| `bronze`, `silver`, `gold` | Starter-kit ids | Wholesale package identifiers in `src/data/wholesale.ts`. |
+| `momo`, `om` | Wholesale payment method ids | MTN/Orange details printed on the starter-kit flyer (Wholesale page only). |
 | `sn-order-v1` | localStorage key | Versioned; changing schema requires a new key or migration. |

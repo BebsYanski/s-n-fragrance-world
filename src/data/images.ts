@@ -27,6 +27,11 @@ export const IMAGES = {
   promoAnniversary: asset('images/promo-anniversary.webp'),
   ogImage: asset('og-image.jpg'),
 
+  wholesale: {
+    priceList: asset('images/wholesale/price-list.webp'),
+    starterKit: asset('images/wholesale/starter-kit.webp'),
+  },
+
   collections: {
     forHer: asset('images/collections/for-her.webp'),
     forHim: asset('images/collections/for-him.webp'),

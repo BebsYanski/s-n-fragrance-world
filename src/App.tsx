@@ -7,6 +7,7 @@ import ProductDetail from './pages/ProductDetail'
 import Collections from './pages/Collections'
 import SizesPrices from './pages/SizesPrices'
 import SpecialOffers from './pages/SpecialOffers'
+import Wholesale from './pages/Wholesale'
 import AboutUs from './pages/AboutUs'
 import ContactDelivery from './pages/ContactDelivery'
 import OrderReview from './pages/OrderReview'
@@ -43,6 +44,7 @@ export default function App() {
         <Route path="/collections" element={<Collections />} />
         <Route path="/sizes-prices" element={<SizesPrices />} />
         <Route path="/offers" element={<SpecialOffers />} />
+        <Route path="/wholesale" element={<Wholesale />} />
         <Route path="/about" element={<AboutUs />} />
         <Route path="/contact" element={<ContactDelivery />} />
         <Route path="/order" element={<OrderReview />} />

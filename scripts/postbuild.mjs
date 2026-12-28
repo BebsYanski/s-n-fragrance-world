@@ -166,6 +166,7 @@ const staticRoutes = [
   { path: 'collections', priority: '0.8', changefreq: 'monthly' },
   { path: 'sizes-prices', priority: '0.7', changefreq: 'monthly' },
   { path: 'offers', priority: '0.8', changefreq: 'weekly' },
+  { path: 'wholesale', priority: '0.8', changefreq: 'monthly' },
   { path: 'about', priority: '0.5', changefreq: 'yearly' },
   { path: 'contact', priority: '0.6', changefreq: 'monthly' },
 ]
