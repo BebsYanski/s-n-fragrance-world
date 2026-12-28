@@ -16,10 +16,10 @@ December 2026 — the three wholesale/reseller files in
   prices per bottle and package profit working.
 
 The source files are archived in [`assets/source-images/`](../assets/source-images/)
-(87 files, ≈ 23 MB: 84 original photos/flyers + 2 wholesale flyer images + the 811 KB
-handwritten PDF). The supplied 7.4 MB handwritten PDF was recompressed with Ghostscript
-(same page and image pixel dimensions, JPEG-encoded scan images at quality 85, 811 KB) so
-it could be committed within GitHub's upload limits; its content is unchanged. None of the
+(87 files, ≈ 23 MB: 84 original photos/flyers + 2 wholesale flyer images + the 233 KB
+handwritten PDF). The supplied 7.4 MB handwritten PDF was recompressed with Ghostscript to
+233 KB (scan images resampled to 30 ppi and JPEG-encoded; legibility preserved) so it could
+be committed within GitHub's upload limits; its content is unchanged. None of the
 source archive is part of the deployed site.
 
 ---
