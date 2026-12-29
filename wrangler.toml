@@ -5,8 +5,9 @@
 # determines the free `*.workers.dev` address:
 #   https://s-n-fragrance-world.<your-subdomain>.workers.dev
 #
-# Also set the build variable `SITE_URL` to that URL (or your custom domain)
-# so canonical, Open Graph, JSON-LD and sitemap URLs match the live site.
+# Set the Workers Builds variable `SITE_URL` to https://snfragranceworld.com/
+# so canonical, Open Graph, JSON-LD and sitemap URLs use the custom domain.
+# The post-build also defaults to this domain if SITE_URL is not set.
 #
 # If the name is already taken, choose a unique name here and set `SITE_URL`
 # to the matching Worker URL in the Cloudflare build settings.
