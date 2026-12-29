@@ -51,15 +51,11 @@ const isCloudflarePages =
 
 const isCloudflareWorkers = process.env.WORKERS_CI === '1' || process.env.HOSTING === 'cloudflare-workers'
 
-const defaultSiteUrl = isCloudflarePages
-  ? (process.env.CF_PAGES_URL ?? 'https://s-n-fragrance-world.pages.dev/')
-  : 'https://bebsyanski.github.io/s-n-fragrance-world/'
-
-if (isCloudflareWorkers && !process.env.SITE_URL) {
-  console.warn(
-    '[postbuild] Warning: WORKERS_CI build without SITE_URL — canonical, Open Graph and sitemap URLs will use the GitHub Pages URL. Set SITE_URL to the Worker URL or custom domain.',
-  )
-}
+const defaultSiteUrl = isCloudflareWorkers
+  ? 'https://snfragranceworld.com/'
+  : isCloudflarePages
+    ? (process.env.CF_PAGES_URL ?? 'https://s-n-fragrance-world.pages.dev/')
+    : 'https://bebsyanski.github.io/s-n-fragrance-world/'
 
 const siteUrl = (() => {
   const raw = process.env.SITE_URL ?? defaultSiteUrl
