@@ -4,7 +4,9 @@ How the site is built, published to Cloudflare Workers (recommended) or GitHub P
 (fallback), verified, and how to adapt it to a custom domain or another static host.
 
 - **Repository:** <https://github.com/BebsYanski/s-n-fragrance-world> (public)
-- **Recommended hosting target:** Cloudflare Workers with Static Assets via **Workers Builds** — <https://s-n-fragrance-world.bebongnchu-yannick.workers.dev/> (connect the repo as described in §5.1)
+- **Production URL:** <https://snfragranceworld.com/> (canonical)
+- **Additional hostname:** <https://www.snfragranceworld.com/> (should redirect to the root domain)
+- **Hosting:** Cloudflare Workers with Static Assets via **Workers Builds** — no additional hosting service required.
 - **Live fallback:** GitHub Pages — <https://bebsyanski.github.io/s-n-fragrance-world/>
 - **GitHub Pages setup:** source **GitHub Actions** (not “Deploy from a branch”)
 - **Build output:** `dist/` (static files only)
@@ -44,9 +46,9 @@ also supported by the build script.
   - writes `dist/_headers` — long-lived caching for hashed `/assets/*`, one week for
     `/images/*` and `/icons/*`, plus `X-Content-Type-Options`, `Referrer-Policy` and
     `X-Frame-Options` (Workers Static Assets parses `_headers` natively).
-  - URLs in `index.html`, `sitemap.xml` and `robots.txt` use `SITE_URL`. Workers Builds
-    does not inject a deployment URL, so `SITE_URL` **must** be set in the build
-    variables to the Worker URL or custom domain.
+  - URLs in `index.html`, `sitemap.xml` and `robots.txt` use `SITE_URL`. For production,
+    set the Workers Builds variable `SITE_URL` to `https://snfragranceworld.com/`.
+    If it is omitted, the post-build defaults to that custom domain.
 - **Cloudflare Pages (`CF_PAGES=1`):** writes `dist/_redirects` (`/* /index.html 200`) and
   `dist/_headers`; `SITE_URL` defaults to `CF_PAGES_URL`.
 - **GitHub Pages (default):** writes `dist/404.html` with the redirect script.
@@ -280,12 +282,12 @@ custom domain.
    | --- | --- |
    | `NODE_VERSION` | `22` |
    | `BASE_PATH` | `/` |
-   | `SITE_URL` | `https://s-n-fragrance-world.<your-subdomain>.workers.dev/` (or the custom domain, with trailing slash) |
+   | `SITE_URL` | `https://snfragranceworld.com/` |
 
-   `SITE_URL` must be the Worker's real public URL (copy it from the dashboard after the
-   first deploy and update it if needed). Workers Builds does not inject a deployment URL,
-   so if `SITE_URL` is left at a different host the canonical/OG/sitemap URLs will point
-   at the wrong place.
+   `SITE_URL` must be `https://snfragranceworld.com/` for production. If a stale
+   `workers.dev` value is still configured, it overrides the code default and causes
+   canonical/OG/sitemap URLs to point at the wrong host. Keep the www hostname as a
+   redirect to the root domain so search engines see one canonical origin.
 
 7. **Save and deploy**. Cloudflare detects `WORKERS_CI=1`, the post-build writes
    `_headers` (no `_redirects`/`404.html`), and `wrangler deploy` uploads `dist/` with
@@ -300,7 +302,7 @@ custom domain.
 npx wrangler login
 
 # Build for Cloudflare Workers and deploy
-WORKERS_CI=1 BASE_PATH=/ SITE_URL=https://s-n-fragrance-world.<your-subdomain>.workers.dev/ npm run build
+WORKERS_CI=1 BASE_PATH=/ SITE_URL=https://snfragranceworld.com/ npm run build
 npx wrangler deploy
 ```
 
