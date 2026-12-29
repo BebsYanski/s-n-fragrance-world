@@ -179,10 +179,12 @@ const urlEntry = (loc, lastmod, changefreq, priority) =>
     '  </url>',
   ].join('\n')
 
+// Filtered shop URLs (for example, /shop?collection=for-her) intentionally stay out
+// of the sitemap: usePageMeta canonicalizes them to /shop, so listing them here
+// would submit duplicate URLs whose declared canonical is a different URL.
 const urls = [
   ...staticRoutes.map((r) => urlEntry(`${siteUrl}${r.path}`, today, r.changefreq, r.priority)),
   ...PRODUCTS.map((p) => urlEntry(`${siteUrl}fragrance/${p.id}`, today, 'monthly', '0.6')),
-  ...collectionIds.map((id) => urlEntry(`${siteUrl}shop?collection=${id}`, today, 'monthly', '0.5')),
 ]
 
 const sitemap = [
