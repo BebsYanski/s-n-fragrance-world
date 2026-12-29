@@ -7,8 +7,9 @@ export const DEFAULT_DESCRIPTION =
 
 /** Build a clean canonical URL for a route, excluding filters, search terms and hashes. */
 export function canonicalPageUrl(origin: string, pathname: string): string {
-  const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname
-  return new URL(path || '/', origin).toString()
+  const routePath = pathname.split(/[?#]/, 1)[0] || '/'
+  const path = routePath.length > 1 ? routePath.replace(/\/+$/, '') : routePath
+  return new URL(path, origin).toString()
 }
 
 function setMeta(selector: string, attribute: 'content' | 'href', value: string) {
