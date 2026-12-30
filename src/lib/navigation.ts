@@ -16,7 +16,7 @@ export const NAV_ITEMS: NavItem[] = [
 
 // Keep the desktop bar spacious: secondary destinations live in a “More”
 // disclosure, while the mobile menu and footer still show every link.
-const MORE_NAV_PATHS = new Set(['/sizes-prices', '/wholesale', '/contact'])
+const MORE_NAV_PATHS = new Set(['/custom-blends', '/sizes-prices', '/wholesale', '/about', '/contact'])
 
 export const PRIMARY_NAV_ITEMS = NAV_ITEMS.filter((item) => !MORE_NAV_PATHS.has(item.to))
 export const MORE_NAV_ITEMS = NAV_ITEMS.filter((item) => MORE_NAV_PATHS.has(item.to))

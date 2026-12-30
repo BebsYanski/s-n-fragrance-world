@@ -64,7 +64,6 @@ export function Hero() {
             src={IMAGES.hero}
             alt="Three 50ml S & N Fragrance World textured glass perfume oil bottles with gold caps on a wooden table"
             className="absolute inset-0 size-full object-cover"
-            fetchPriority="high"
             decoding="async"
           />
           <div

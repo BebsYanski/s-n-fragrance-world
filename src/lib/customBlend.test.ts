@@ -9,7 +9,6 @@ const base = {
   intensity: 'Balanced',
   size: 50 as const,
   notes: 'Avoid very smoky scents',
-  offerCode: 'SNWEB5',
 }
 
 describe('buildCustomBlendMessage', () => {
@@ -23,7 +22,7 @@ describe('buildCustomBlendMessage', () => {
     expect(msg).toContain('Name: Ngozi')
     expect(msg).toContain('Scents or notes I already love:\nVanilla and soft white florals')
     expect(msg).toContain('Other notes, dislikes or sensitivities:\nAvoid very smoky scents')
-    expect(msg).toContain('Website offer code: SNWEB5')
+    expect(msg).not.toContain('Website offer code:')
   })
 
   it('asks for confirmation of price and availability without promising anything', () => {

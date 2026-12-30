@@ -265,8 +265,8 @@ export const siteConfig = {
       a: 'Yes. Alongside our catalogue we prepare custom blends on request, bottled in 30ml and 50ml. Use our Custom Blends page to send us your preferences, or message us on WhatsApp to tell us what you have in mind.',
     },
     {
-      q: 'Are there any offers for website visitors?',
-      a: 'Website visitor offers, when running, are shown on the Special Offers page and in a banner on the site. Apply the code there and it is included in your order summary and WhatsApp message.',
+      q: 'Where can I find current offers?',
+      a: 'Current promotions are listed on the Special Offers page. Everyday multi-buy savings are applied automatically to eligible orders.',
     },
     {
       q: 'How can I get help choosing a fragrance?',

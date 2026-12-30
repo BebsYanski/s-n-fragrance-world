@@ -115,7 +115,7 @@ user-initiated navigation to WhatsApp.
 │   │   ├── config.ts             # siteConfig: business facts, delivery, pickup, payment, FAQ, googleReviews, testimonials
 │   │   ├── wholesale.ts          # wholesale price list, starter kits, suggested resale plan (pure data)
 │   │   ├── founders.ts           # founder/partner profiles, portraits, roles, stats (from supplied writeups)
-│   │   ├── discounts.ts          # VISITOR_DISCOUNTS campaigns (proposed SNWEB5) and terms
+│   │   ├── discounts.ts          # Optional, business-confirmed visitor discount campaigns
 │   │   ├── founders.test.ts      # 3 profile/copy/portrait existence tests
 │   │   ├── testimonials.test.ts  # 3 real review/summary consistency tests
 │   │   └── images.ts             # IMAGES manifest, asset() base-path resolver, productImage()
@@ -157,7 +157,7 @@ user-initiated navigation to WhatsApp.
 | `catalog.ts` | Single source of truth for products, sizes, prices, standing multi-buy rules, audiences. **No imports** so Node can import it in `scripts/postbuild.mjs`. | `PRODUCTS`, `SIZES`, `MULTI_BUY`, `AUDIENCES`, `getProduct`, `audienceLabel`, `audienceTitle`, `describe`, `relatedTo`, `productsInCollection` |
 | `collections.ts` | Merchandising collections and their mapping to shop URLs. | `COLLECTIONS`, `getCollection`, `collectionHref` |
 | `promotions.ts` | Dated promotional campaigns, deals, optional cart rule, terms. | `PROMOTIONS` |
-| `discounts.ts` | Configurable website visitor discount campaign(s): code, percent, inclusive dates, optional minimum/cap, terms, featured flag. `SNWEB5` is a proposed campaign pending confirmation. | `VISITOR_DISCOUNTS`, `VisitorDiscount` |
+| `discounts.ts` | Configurable website visitor discount campaign(s): code, percent, inclusive dates, optional minimum/cap, terms, featured flag. No campaign is currently configured. | `VISITOR_DISCOUNTS`, `VisitorDiscount` |
 | `config.ts` | Business identity, contacts, social links, review URL, Google review summary (`rating`, `count`, `capturedOn`, `listingUrl`), delivery zones/terms, pickup point, payment methods, product facts/cautions, catalogue notice, nine verbatim permissioned Google reviews, FAQ. | `siteConfig` |
 | `wholesale.ts` | Wholesale price list, oil-without-bottles note, reseller unit buying/suggested selling prices, starter-kit packages and resale/margin helpers, wholesale Mobile Money details (pure, no imports). | `WHOLESALE_PRICE_LIST`, `RESELLER_UNIT_PRICES`, `STARTER_KITS`, `WHOLESALE_PAYMENT`, `starterKitResaleValue`, `starterKitProjectedMargin` |
 | `founders.ts` | Founder/partner profiles, roles, supplied bios, leader milestones, portrait paths/dimensions/alt text. | `FOUNDERS`, `Founder` |
@@ -212,7 +212,7 @@ via type stripping without a separate build step. Image paths would pull in
 | Product detail | `ProductDetail.tsx` | Resolves `:productId`, shows Not Found fallback, manages selected size/qty, STICKY mobile add bar, related products. |
 | Collections | `Collections.tsx` | Grouped by kind from `COLLECTIONS`. |
 | Sizes & prices | `SizesPrices.tsx` | Size cards, interactive table, multi-buy section. |
-| Special offers | `SpecialOffers.tsx` | Lead active promo (inline flyer on mobile, right-half artwork on desktop), website visitor offer section (`#website-offer`) with copy/apply/terms, upcoming promos, standing offers, link to wholesale. |
+| Special offers | `SpecialOffers.tsx` | Lead active promo (inline flyer on mobile, right-half artwork on desktop), optional visitor-offer section, upcoming promos, standing offers, link to wholesale. |
 | Custom blends | `CustomBlends.tsx` | Hero, three-step how-it-works, guided request form with inline validation, live WhatsApp message preview and copy, WhatsApp hand-off and cross-links. |
 | Wholesale | `Wholesale.tsx` | Wholesale price list, flyer images, Bronze/Silver/Gold starter kits, suggested resale table, wholesale Mobile Money and delivery notes; all actions open WhatsApp with pre-filled messages. |
 | About | `AboutUs.tsx` | Editorial sections array, wide photo, `#team` founder/partner profiles with bios and stats, CTA band. |

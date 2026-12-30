@@ -30,26 +30,4 @@ export type VisitorDiscount = {
   featured: boolean
 }
 
-export const VISITOR_DISCOUNTS: VisitorDiscount[] = [
-  {
-    id: 'website-welcome-2026',
-    code: 'SNWEB5',
-    title: '5% off for website visitors',
-    kicker: 'A little thank-you',
-    description:
-      'Planning your order from our website? Use code SNWEB5 for 5% off the perfume oils in your retail order.',
-    percent: 5,
-    startDate: '2026-12-01',
-    endDate: '2027-02-28',
-    minSubtotal: null,
-    maxDiscount: null,
-    terms: [
-      'Valid 1 December 2026 – 28 February 2027.',
-      'Applies to the perfume-oil subtotal of retail orders placed through the website, after multi-buy savings.',
-      'Delivery fees, wholesale orders, starter kits and custom blends are not discounted.',
-      'One code per order. S & N confirms every order and availability on WhatsApp.',
-      'S & N may end or change this offer at any time.',
-    ],
-    featured: true,
-  },
-]
+export const VISITOR_DISCOUNTS: VisitorDiscount[] = []

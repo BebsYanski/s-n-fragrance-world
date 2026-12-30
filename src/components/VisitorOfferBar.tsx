@@ -54,7 +54,7 @@ export function VisitorOfferBar() {
           </button>
         )}
         <Link
-          to="/offers#website-offer"
+          to="/offers"
           className="hidden shrink-0 text-[10px] uppercase tracking-[0.14em] text-muted underline underline-offset-4 hover:text-ink md:inline"
         >
           Details

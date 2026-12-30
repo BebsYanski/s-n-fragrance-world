@@ -109,11 +109,12 @@ earlier sweep also covered `/shop?audience=women` and `/fragrance/vs-sugar-baby`
 
 **Viewports:** desktop 1440×900 and mobile 390×844 (device metrics emulation).
 
-**Result (30 Dec 2026, latest sweep):** 13 routes × 2 viewports (26 checks) passed — 0
+**Result (30 Dec 2026, previous sweep):** 13 routes × 2 viewports (26 checks) passed — 0
 console errors, 0 failed requests, 0 broken images, 0 horizontal overflow, exactly one
 `h1` per page, route-aware canonical matched the current route, and each route rendered
-the fixed `WhatsAppFab` and the active visitor-offer bar. The targeted new-feature pass
-also verified:
+the fixed `WhatsAppFab`. The visitor campaign has since been paused; no offer bar or
+offer-code entry should appear until a campaign is configured. The targeted new-feature
+pass at the time also verified:
 
 - **Offer flow:** `/?offer=SNWEB5` persists the code; the bar shows “Offer applied”; a
   10 ml Pink Chiffon order at 3,000 FCFA gets a −150 FCFA offer line, 2,850 FCFA subtotal

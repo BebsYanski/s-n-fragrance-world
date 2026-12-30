@@ -48,8 +48,9 @@ export function visitorDiscountForCode(code: string | null | undefined): Visitor
 export function validateOfferCode(
   code: string | null | undefined,
   on = today(),
+  discounts: VisitorDiscount[] = VISITOR_DISCOUNTS,
 ): { ok: true; discount: VisitorDiscount } | { ok: false; reason: ClaimReason } {
-  const discount = findVisitorDiscount(code)
+  const discount = findVisitorDiscount(code, discounts)
   if (!discount) return { ok: false, reason: 'invalid' }
   const status = discountStatus(discount, on)
   if (status === 'upcoming') return { ok: false, reason: 'upcoming' }
@@ -80,8 +81,9 @@ export function applyVisitorDiscount(
   subtotal: number,
   code: string | null | undefined,
   on = today(),
+  discounts: VisitorDiscount[] = VISITOR_DISCOUNTS,
 ): AppliedDiscount | null {
-  const valid = validateOfferCode(code, on)
+  const valid = validateOfferCode(code, on, discounts)
   if (!valid.ok) return null
   const amount = discountAmountFor(subtotal, valid.discount)
   if (amount == null) return null

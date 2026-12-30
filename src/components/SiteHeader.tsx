@@ -4,7 +4,6 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ChevronDown, Menu, ShoppingBag, X } from 'lucide-react'
 import { Logo } from './Logo'
 import { WhatsAppLink } from './Buttons'
-import { buttonClass } from '../lib/buttonStyles'
 import { MORE_NAV_ITEMS, NAV_ITEMS, PRIMARY_NAV_ITEMS } from '../lib/navigation'
 import { cart, useCart } from '../lib/cart'
 import { quickMessage } from '../lib/whatsapp'
@@ -84,7 +83,7 @@ export function SiteHeader() {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              className="-ml-2 grid size-10 place-items-center text-ivory xl:hidden"
+              className="-ml-2 grid size-10 place-items-center text-ivory lg:hidden"
               aria-label="Open menu"
               aria-expanded={menu}
               onClick={() => setMenu(true)}
@@ -97,7 +96,7 @@ export function SiteHeader() {
             </Link>
           </div>
 
-          <nav className="hidden items-center gap-6 xl:flex 2xl:gap-8" aria-label="Main">
+          <nav className="hidden items-center gap-4 lg:flex 2xl:gap-6" aria-label="Main">
             {PRIMARY_NAV_ITEMS.map((n) => {
               const active = isActive(n.to, n.end)
               return (
@@ -179,11 +178,6 @@ export function SiteHeader() {
           </nav>
 
           <div className="flex items-center gap-3">
-            <span className="hidden lg:block">
-              <Link to="/shop" className={buttonClass('gold', 'sm')}>
-                Shop now
-              </Link>
-            </span>
             <button
               type="button"
               onClick={() => cart.open()}
@@ -213,7 +207,7 @@ export function SiteHeader() {
       <AnimatePresence>
         {menu && (
           <motion.div
-            className="fixed inset-0 z-50 flex flex-col bg-ink text-ivory xl:hidden"
+            className="fixed inset-0 z-50 flex flex-col bg-ink text-ivory lg:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

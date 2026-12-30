@@ -10,6 +10,7 @@ import { QtyStepper } from '../components/QtyStepper'
 import { buttonClass } from '../lib/buttonStyles'
 import { getProduct } from '../data/catalog'
 import { siteConfig } from '../data/config'
+import { VISITOR_DISCOUNTS } from '../data/discounts'
 import { cart, useCart } from '../lib/cart'
 import { cartTotals, fcfa } from '../lib/pricing'
 import { applyVisitorDiscount } from '../lib/discounts'
@@ -189,74 +190,76 @@ export default function OrderReview() {
                 </ul>
               </section>
 
-              <section aria-labelledby="offer-code" className="border border-ink/10 bg-cream p-5 sm:p-6">
-                <h2 id="offer-code" className="text-[11px] font-medium uppercase tracking-[0.2em] text-gold-deep">
-                  Website offer
-                </h2>
-                {discount ? (
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                    <p className="flex items-center gap-2 text-sm text-ink">
-                      <Check className="size-4 shrink-0 text-whatsapp" aria-hidden />
-                      <span>
-                        <span className="font-medium tracking-[0.06em]">{discount.code}</span> — {discount.title} (
-                        {discount.percent}% off your perfume oils)
-                      </span>
-                    </p>
-                    <button
-                      type="button"
-                      onClick={removeOffer}
-                      className="text-xs uppercase tracking-[0.14em] text-muted underline underline-offset-4 hover:text-ink"
-                    >
-                      Remove
-                    </button>
-                  </div>
-                ) : (
-                  <>
-                    <p className="mt-2 text-sm leading-relaxed text-body">
-                      Have a code from our website or WhatsApp? Apply it to your retail order.
-                    </p>
-                    <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-                      <label htmlFor="offer-code-input" className="sr-only">
-                        Website offer code
-                      </label>
-                      <input
-                        id="offer-code-input"
-                        value={offerInput}
-                        onChange={(e) => {
-                          setOfferInput(e.target.value)
-                          setOfferError('')
-                        }}
-                        className={`${inputCls} sm:max-w-xs`}
-                        placeholder="e.g. SNWEB5"
-                        autoCapitalize="characters"
-                        autoComplete="off"
-                        spellCheck={false}
-                        aria-invalid={Boolean(offerError)}
-                        aria-describedby={offerError ? 'offer-error' : undefined}
-                      />
-                      <button type="button" onClick={applyOffer} className={buttonClass('ink', 'md')}>
-                        Apply code
+              {VISITOR_DISCOUNTS.length > 0 && (
+                <section aria-labelledby="offer-code" className="border border-ink/10 bg-cream p-5 sm:p-6">
+                  <h2 id="offer-code" className="text-[11px] font-medium uppercase tracking-[0.2em] text-gold-deep">
+                    Website offer
+                  </h2>
+                  {discount ? (
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                      <p className="flex items-center gap-2 text-sm text-ink">
+                        <Check className="size-4 shrink-0 text-whatsapp" aria-hidden />
+                        <span>
+                          <span className="font-medium tracking-[0.06em]">{discount.code}</span> — {discount.title} (
+                          {discount.percent}% off your perfume oils)
+                        </span>
+                      </p>
+                      <button
+                        type="button"
+                        onClick={removeOffer}
+                        className="text-xs uppercase tracking-[0.14em] text-muted underline underline-offset-4 hover:text-ink"
+                      >
+                        Remove
                       </button>
                     </div>
-                  </>
-                )}
-                {offerNotice && (
-                  <p role="status" className="mt-2 text-xs text-gold-deep">
-                    {offerNotice}
+                  ) : (
+                    <>
+                      <p className="mt-2 text-sm leading-relaxed text-body">
+                        Have a code from our website or WhatsApp? Apply it to your retail order.
+                      </p>
+                      <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                        <label htmlFor="offer-code-input" className="sr-only">
+                          Website offer code
+                        </label>
+                        <input
+                          id="offer-code-input"
+                          value={offerInput}
+                          onChange={(e) => {
+                            setOfferInput(e.target.value)
+                            setOfferError('')
+                          }}
+                          className={`${inputCls} sm:max-w-xs`}
+                          placeholder="Enter offer code"
+                          autoCapitalize="characters"
+                          autoComplete="off"
+                          spellCheck={false}
+                          aria-invalid={Boolean(offerError)}
+                          aria-describedby={offerError ? 'offer-error' : undefined}
+                        />
+                        <button type="button" onClick={applyOffer} className={buttonClass('ink', 'md')}>
+                          Apply code
+                        </button>
+                      </div>
+                    </>
+                  )}
+                  {offerNotice && (
+                    <p role="status" className="mt-2 text-xs text-gold-deep">
+                      {offerNotice}
+                    </p>
+                  )}
+                  {offerError && (
+                    <p id="offer-error" role="alert" className="mt-2 text-xs text-danger">
+                      {offerError}
+                    </p>
+                  )}
+                  <p className="mt-3 text-xs leading-relaxed text-muted">
+                    <Link to="/offers" className="underline underline-offset-4 hover:text-ink">
+                      Offer terms apply
+                    </Link>{' '}
+                    — retail perfume oils only; delivery is not discounted.
                   </p>
-                )}
-                {offerError && (
-                  <p id="offer-error" role="alert" className="mt-2 text-xs text-danger">
-                    {offerError}
-                  </p>
-                )}
-                <p className="mt-3 text-xs leading-relaxed text-muted">
-                  <Link to="/offers#website-offer" className="underline underline-offset-4 hover:text-ink">
-                    Offer terms apply
-                  </Link>{' '}
-                  — retail perfume oils only; delivery is not discounted.
-                </p>
-              </section>
+                </section>
+              )}
 
               <section aria-labelledby="details" className="space-y-6">
                 <h2 id="details" className="text-[11px] font-medium uppercase tracking-[0.2em] text-gold-deep">

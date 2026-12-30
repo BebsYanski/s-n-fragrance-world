@@ -30,8 +30,12 @@ function write(key: string, value: string | null | undefined) {
   }
 }
 
+const storedCode = normaliseOfferCode(read(CODE_KEY)) || null
+const validStoredCode = storedCode && validateOfferCode(storedCode).ok ? storedCode : null
+if (storedCode && !validStoredCode) write(CODE_KEY, null)
+
 let state: State = {
-  code: normaliseOfferCode(read(CODE_KEY)) || null,
+  code: validStoredCode,
   dismissed: read(DISMISS_KEY),
 }
 
@@ -50,7 +54,7 @@ export const offer = {
     set({ code: check.discount.code })
     return { ok: true, code: check.discount.code }
   },
-  /** Claim a code supplied in the URL (e.g. ?offer=SNWEB5). */
+  /** Claim a code supplied in the URL (e.g. ?offer=CODE). */
   claimFromSearch(search: string, on = today()) {
     const params = new URLSearchParams(search)
     const raw = params.get('offer') ?? params.get('discount')

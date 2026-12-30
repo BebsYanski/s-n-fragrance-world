@@ -44,7 +44,7 @@ export function SiteFooter() {
               <FooterLink to="/contact#delivery">Delivery &amp; pickup</FooterLink>
               <FooterLink to="/contact#payment">Payment methods</FooterLink>
               <FooterLink to="/contact#faq">FAQ</FooterLink>
-              <FooterLink to="/offers#website-offer">Website visitor offer</FooterLink>
+              <FooterLink to="/offers">Special offers</FooterLink>
               <FooterLink to="/order">Review your order</FooterLink>
               <FooterLink to="/about">About us</FooterLink>
             </ul>

@@ -10,7 +10,13 @@ describe('navigation', () => {
   })
 
   it('keeps the desktop bar to a concise set of primary links', () => {
-    expect(PRIMARY_NAV_ITEMS).toHaveLength(6)
-    expect(MORE_NAV_ITEMS.map((item) => item.to)).toEqual(['/sizes-prices', '/wholesale', '/contact'])
+    expect(PRIMARY_NAV_ITEMS.map((item) => item.to)).toEqual(['/', '/shop', '/collections', '/offers'])
+    expect(MORE_NAV_ITEMS.map((item) => item.to)).toEqual([
+      '/sizes-prices',
+      '/custom-blends',
+      '/wholesale',
+      '/about',
+      '/contact',
+    ])
   })
 })
