@@ -21,11 +21,27 @@ export function ProductCard({ product }: { product: Product }) {
   }
 
   return (
-    <article className="group flex h-full flex-col">
+    <article className="product-card group flex h-full flex-col">
       <Link
         to={href}
         className="product-media relative block aspect-[4/5] w-full overflow-hidden bg-cream"
         aria-label={`View ${product.name}`}
+        onPointerMove={(event) => {
+          if (event.pointerType !== 'mouse') return
+          const rect = event.currentTarget.getBoundingClientRect()
+          const x = (event.clientX - rect.left) / rect.width
+          const y = (event.clientY - rect.top) / rect.height
+          event.currentTarget.style.setProperty('--spotlight-x', `${x * 100}%`)
+          event.currentTarget.style.setProperty('--spotlight-y', `${y * 100}%`)
+          event.currentTarget.style.setProperty('--tilt-x', `${((0.5 - y) * 5).toFixed(2)}deg`)
+          event.currentTarget.style.setProperty('--tilt-y', `${((x - 0.5) * 7).toFixed(2)}deg`)
+        }}
+        onPointerLeave={(event) => {
+          event.currentTarget.style.removeProperty('--spotlight-x')
+          event.currentTarget.style.removeProperty('--spotlight-y')
+          event.currentTarget.style.removeProperty('--tilt-x')
+          event.currentTarget.style.removeProperty('--tilt-y')
+        }}
       >
         <div className="size-full transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.05]">
           <ProductThumb
@@ -34,7 +50,7 @@ export function ProductCard({ product }: { product: Product }) {
             artClassName="mx-auto h-[76%] py-[8%]"
           />
         </div>
-        <span className="absolute left-3 top-3 bg-ivory/90 px-2 py-1 text-[10px] font-medium uppercase tracking-[0.16em] text-ink">
+        <span className="absolute left-3 top-3 z-10 bg-ivory/90 px-2 py-1 text-[10px] font-medium uppercase tracking-[0.16em] text-ink">
           {audienceLabel(product.audience)}
         </span>
       </Link>
