@@ -4,10 +4,10 @@
 
 | Field | Value |
 | --- | --- |
-| Document version | 1.1 |
+| Document version | 1.2 |
 | Status | Baseline (as-built) |
-| Date | 28 December 2026 |
-| System | S & N Fragrance World website (`https://s-n-fragrance-world.bebongnchu-yannick.workers.dev/`; fallback `https://bebsyanski.github.io/s-n-fragrance-world/`) |
+| Date | 30 December 2026 |
+| System | S & N Fragrance World website (`https://snfragranceworld.com/`; legacy Workers URL redirects; fallback `https://bebsyanski.github.io/s-n-fragrance-world/`) |
 | Repository | `BebsYanski/s-n-fragrance-world` |
 | Owner | S & N Fragrance World, Buea, Cameroon |
 | Prepared by | Engineering (rebuild of the Magic Patterns export) |
@@ -18,6 +18,7 @@
 | --- | --- | --- |
 | 1.0 | 2026-12-17 | Initial baseline covering the rebuilt static storefront, catalogue, pricing engine, WhatsApp ordering flow and automated deployment. |
 | 1.1 | 2026-12-28 | Cloudflare Workers Static Assets recorded as primary host; added wholesale price list, reseller starter kits, suggested resale plan, wholesale payment/contact details, new flyer images and updated verification/appendices. |
+| 1.2 | 2026-12-30 | Custom domain `https://snfragranceworld.com/` and Worker canonical redirects; founder/partner profiles and portraits on `/about#team` with Home teaser and JSON-LD; route-aware canonical/meta; sitemap corrected to 34 canonical URLs. |
 
 ---
 
@@ -303,8 +304,9 @@ requirements below are implemented unless marked otherwise.
 
 | ID | Priority | Requirement |
 | --- | --- | --- |
-| FR-ABOUT-01 | M | `/about` presents the brand story, philosophy, commitment, approach to fragrance and vision using only non-fabricated copy consistent with supplied material, with business photographs, and mentions wholesale supply and reseller starter kits. |
+| FR-ABOUT-01 | M | `/about` presents the brand story (including the supplied founding date 12 December 2025), philosophy, commitment, approach to fragrance and vision using only non-fabricated copy consistent with supplied material, with business photographs, and mentions wholesale supply and reseller starter kits. |
 | FR-ABOUT-02 | M | Calls to action link to Shop, Contact and WhatsApp. |
+| FR-ABOUT-03 | M | `/about#team` presents the founder and business partner profiles (portrait with descriptive alt text, name, role, supplied bio, founder milestones) transcribed from the supplied writeups, and Home includes a compact founders teaser linking to `/about#team`. |
 
 ### 4.9 Contact, delivery, payment and FAQ (`FR-CONTACT`)
 
@@ -361,6 +363,7 @@ requirements below are implemented unless marked otherwise.
 | FR-DATA-04 | M | Image paths are resolved through `asset()` with the build base path, and product photo mapping is kept separately in `src/data/images.ts`. |
 | FR-DATA-05 | M | No component hard-codes a price, phone number, delivery fee or promotion date. |
 | FR-DATA-06 | M | Wholesale price-list rows, starter-kit packages, suggested resale prices, wholesale payment details and delivery note are defined in `src/data/wholesale.ts`, with resale/margin calculations covered by unit tests. |
+| FR-DATA-07 | M | Founder/partner profiles (names, roles, bios, stats, portrait paths, dimensions and alt text) are defined in `src/data/founders.ts` and covered by unit tests, including checks that the deployed portrait files exist. |
 
 ### 4.13 SEO and discoverability (`FR-SEO`)
 
@@ -369,9 +372,10 @@ requirements below are implemented unless marked otherwise.
 | --- | --- | --- |
 | FR-SEO-01 | M | `index.html` sets title, description, canonical URL, theme colour, Open Graph and Twitter card metadata, icons and web manifest. |
 | FR-SEO-02 | M | The post-build replaces `__SITE_URL__` placeholders in `index.html` with the configured public site URL. |
-| FR-SEO-03 | M | JSON-LD `OnlineStore` structured data includes name, slogan, description, URL, image, logo, telephone numbers, price range, currency, accepted payment methods, area served, locality/region/country and `sameAs` profile/review links. |
-| FR-SEO-04 | M | Every route sets its own `document.title` (with “| S & N Fragrance World” suffix except Home) and meta description via `usePageMeta`. |
-| FR-SEO-05 | M | The post-build writes `sitemap.xml` with static routes (including `/wholesale`), all product routes and curated collection shop URLs (40 entries), and `robots.txt` referencing the sitemap. |
+| FR-SEO-03 | M | JSON-LD `OnlineStore` structured data includes name, slogan, description, URL, image, logo, founding date, founder/member profiles, telephone numbers, price range, currency, accepted payment methods, area served, locality/region/country and `sameAs` profile/review links. |
+| FR-SEO-04 | M | Every route sets its own `document.title` (with “| S & N Fragrance World” suffix except Home), meta description and canonical URL via `usePageMeta`; query strings/hashes are stripped from the canonical path. |
+| FR-SEO-05 | M | The post-build writes `sitemap.xml` with the 8 canonical static routes (including `/wholesale` and `/about`) and 26 product routes (34 entries); filtered/search shop query URLs are excluded because they canonicalize to `/shop`; `robots.txt` references the sitemap. |
+| FR-SEO-08 | M | On Cloudflare Workers, HTTP requests, `www.snfragranceworld.com` and the legacy `workers.dev` hostname return a permanent 301 to the matching path/query on `https://snfragranceworld.com/`; local/preview hosts are left untouched. |
 | FR-SEO-06 | M | Unknown URLs served by static hosting are redirected to the SPA's nested route and render the correct page or the in-app Not Found page, without a server redirect loop. |
 | FR-SEO-07 | M | A `<noscript>` block offers business name, WhatsApp link and phone numbers when JavaScript is unavailable. |
 
@@ -406,7 +410,8 @@ requirements below are implemented unless marked otherwise.
 | **Reseller unit price** | `ml`, `buying`, `selling` | `src/data/wholesale.ts` | Suggested buying/selling price per bottle for 3–50 ml. |
 | **Starter kit** | `id` (`bronze｜silver｜gold`), `name`, `tier`, `price`, `includes[{ml, quantity}]`, `extras[]` | `src/data/wholesale.ts` | 3 packages from the Dec 2026 flyer; resale value/margin derived by helpers. |
 | **Wholesale payment** | `note`, `methods[{id, label, number, name}]` | `src/data/wholesale.ts` | MTN/MOMO and Orange/OM accounts printed on the starter-kit flyer. |
-| **Image manifest** | hero/welcome/story/craft/aboutWide/promoAnniversary/ogImage, `wholesale{priceList, starterKit}`, `collections{}`, `products{}`, `gallery[]` | `src/data/images.ts` | Resolved with `asset()` for base path. |
+| **Founder/Partner** | `id`, `name`, `role`, `image`, `imageWidth`, `imageHeight`, `alt`, `bio[]`, optional `stats[{value, label}]` | `src/data/founders.ts` | Two profiles from the supplied writeups/portraits; founder has three supplied milestones. |
+| **Image manifest** | hero/welcome/story/craft/aboutWide/promoAnniversary/ogImage, `wholesale{priceList, starterKit}`, `founders{melvis, yannick}`, `collections{}`, `products{}`, `gallery[]` | `src/data/images.ts` | Resolved with `asset()` for base path. |
 | **CartLine** | `productId`, `ml`, `qty` | `localStorage` `sn-order-v1` | Not an order record; never leaves the client except in the WhatsApp message. |
 | **OrderDetails** | `name`, `location`, `method` (zone id or `pickup`), `instructions` | Form state on `/order` | Not persisted. |
 | **Route/query state** | `audience`, `collection`, `sort`, `q`, local `size`, `budget` | URL search params | Shareable; local filters reset when audience/collection changes. |
@@ -428,7 +433,7 @@ requirements below are implemented unless marked otherwise.
 | `/shop?q=<text>` | Search query |
 | `/shop?sort=featured｜popular｜price-asc｜price-desc` | Sort order (default `featured` omitted) |
 | `/fragrance/<productId>` | Product detail |
-| `/collections`, `/sizes-prices`, `/offers`, `/wholesale`, `/about`, `/contact`, `/order` | Static routes (`/wholesale#price-list`, `/wholesale#kits` section anchors) |
+| `/collections`, `/sizes-prices`, `/offers`, `/wholesale`, `/about`, `/contact`, `/order` | Static routes (`/wholesale#price-list`, `/wholesale#kits`, `/about#team` section anchors) |
 | `/contact#delivery`, `#payment`, `#faq` | Section anchors |
 | any unknown path | Not Found page |
 
@@ -465,7 +470,7 @@ requirements below are implemented unless marked otherwise.
 - Primary host: Cloudflare Workers Static Assets via Workers Builds (`wrangler.toml` `[assets]` with `not_found_handling = "single-page-application"`; build command `npm run build`, deploy command `npx wrangler deploy`; build variables `NODE_VERSION=22`, `BASE_PATH=/`, `SITE_URL=https://s-n-fragrance-world.bebongnchu-yannick.workers.dev/` or custom domain).
 - Fallback host: GitHub Pages project site at `https://bebsyanski.github.io/s-n-fragrance-world/` (build derives `BASE_PATH`/`SITE_URL` from the repository name).
 - Build inputs: `BASE_PATH` (default `/`) and `SITE_URL` (default `https://bebsyanski.github.io/s-n-fragrance-world/`); `WORKERS_CI=1` selects Workers `_headers` output, `CF_PAGES=1` selects Cloudflare Pages `_redirects`/`_headers`.
-- Build outputs in `dist/`: `index.html` (with resolved site URL), hashed JS/CSS under `assets/`, host-specific fallback (`_headers` for Workers; `_redirects`/`_headers` for Pages; `404.html` for GitHub Pages), `sitemap.xml` (40 URLs), `robots.txt`, `site.webmanifest`, favicons, `og-image.jpg`, and `images/**`.
+- Build outputs in `dist/`: `index.html` (with resolved site URL), hashed JS/CSS under `assets/`, host-specific fallback (`_headers` for Workers; `_redirects`/`_headers` for Pages; `404.html` for GitHub Pages), `sitemap.xml` (34 URLs), `robots.txt`, `site.webmanifest`, favicons, `og-image.jpg`, and `images/**`.
 - Cloudflare Workers contract: unknown paths return `index.html` with HTTP 200 at the original URL via Static Assets SPA fallback.
 - GitHub Pages fallback contract: for an unknown path the host serves `404.html`; its inline script rewrites the location to `<base>?/<route>[&<query>][#hash]`; the inline script in `index.html` restores the path before the router starts.
 
@@ -538,9 +543,9 @@ requirements below are implemented unless marked otherwise.
 | ID | Requirement |
 | --- | --- |
 | NFR-SEO-01 | Each route has a unique, descriptive title and meta description; homepage title includes brand, product category and location. |
-| NFR-SEO-02 | Canonical URL, Open Graph and Twitter card metadata are present; `og-image.jpg` is 1200×630. |
-| NFR-SEO-03 | `OnlineStore` JSON-LD validates structurally and matches visible business facts. |
-| NFR-SEO-04 | `sitemap.xml` lists all indexable static, product and curated collection URLs; `robots.txt` allows crawling and points to the sitemap. |
+| NFR-SEO-02 | Canonical URL, Open Graph and Twitter card metadata are present and route-aware (`usePageMeta`); `og-image.jpg` is 1200×630; one canonical HTTPS origin (`https://snfragranceworld.com/`) with 301 redirects from HTTP, `www` and legacy hosts. |
+| NFR-SEO-03 | `OnlineStore` JSON-LD validates structurally and matches visible business facts, including founding date and founder/member profiles. |
+| NFR-SEO-04 | `sitemap.xml` lists all 34 indexable canonical URLs (8 static + 26 products, no filtered query URLs); `robots.txt` allows crawling and points to the sitemap. |
 
 ---
 
@@ -653,7 +658,7 @@ requirements below are implemented unless marked otherwise.
 | Deep links and assets under GitHub Pages base path | Sub-path build + Pages-like server (404 fallback) checks | [TESTING_AND_QA.md](TESTING_AND_QA.md) §5 |
 | Types, lint, formatting | `npm run typecheck`, `npm run lint`, `npm run format` | CI logs |
 | Dependency security | `npm audit` | zero vulnerabilities |
-| Production build, sitemap (40 entries), robots, host fallback (`_headers`/`404.html`/`_redirects`), placeholder replacement | `npm run build` output and inspection of `dist/` | Build logs / [DEPLOYMENT.md](DEPLOYMENT.md) |
+| Production build, sitemap (34 entries), robots, host fallback (`_headers`/`404.html`/`_redirects`), placeholder replacement | `npm run build` output and inspection of `dist/` | Build logs / [DEPLOYMENT.md](DEPLOYMENT.md) |
 | Live deployment | Cloudflare Workers Builds + GitHub Pages fallback workflow + live URL checks | Cloudflare dashboard / GitHub Actions / [DEPLOYMENT.md](DEPLOYMENT.md) |
 
 Detailed test cases and a manual regression checklist for future changes are maintained

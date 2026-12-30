@@ -526,6 +526,78 @@ wholesale orders need confirmation on WhatsApp).
 
 ---
 
+## ADR-019 — Canonical custom domain and Worker edge redirects
+
+**Date:** 2026-12-30 · **Status:** Accepted
+
+**Context.** The site is live on the custom domain `https://snfragranceworld.com/` with a
+Worker custom domain and Cloudflare DNS, but HTTP on the apex still returned 200 and the
+legacy `s-n-fragrance-world.bebongnchu-yannick.workers.dev` hostname still served a
+duplicate copy over both HTTP and HTTPS. Search engines were given a single canonical URL
+in the HTML/sitemap, but duplicate hosts and a non-HTTPS reachable origin weaken that
+signal, and `wrangler.toml` only configured static assets with no request-time code
+where repository changes could enforce redirects.
+
+**Decision.** Keep `https://snfragranceworld.com/` as the canonical origin. Add
+`src/lib/canonical.ts` with `canonicalRedirectUrl()`, unit-tested, and a Cloudflare Worker
+entrypoint `worker/index.ts` wired through `wrangler.toml` (`main = "worker/index.ts"`,
+`[assets] binding = "ASSETS"`, `run_worker_first = true`). Every request on the apex
+over HTTP, on `www.snfragranceworld.com`, or on the legacy `workers.dev` hostname gets a
+301 to the same path and query on `https://snfragranceworld.com/`; all other hosts
+(localhost, previews, GitHub Pages) pass through unchanged. Canonical HTTPS requests are
+served through `env.ASSETS.fetch(request)` so `_headers`, immutable caching and SPA
+fallback behave as before. Build-time `SITE_URL` stays
+`https://snfragranceworld.com/` and route-aware SEO strips query/hash from canonicals;
+the sitemap lists only the 34 canonical URLs (filtered shop queries excluded).
+
+**Consequences.** One crawlable origin with permanent redirects, no dashboard-only
+configuration to forget, and local/preview environments unaffected. `wrangler.toml` now
+requires `env.ASSETS`; a broken Worker entrypoint would affect all requests, so the
+config is validated with `wrangler deploy --dry-run` and local `wrangler dev` checks.
+Cloudflare dashboard “Always Use HTTPS” / bulk redirect rules may remain enabled as a
+second layer, but are no longer required.
+
+**Alternatives considered.** Dashboard-only Always Use HTTPS plus separate redirect rules
+(rejected: not versioned in the repo and not reproducible); serving from `www` instead
+(rejected: apex is shorter and already canonical in `siteConfig`, JSON-LD and sitemap);
+canonicalizing only via `<link rel="canonical">` (rejected: leaves duplicate hosts
+returning 200).
+
+---
+
+## ADR-020 — Founder/team section from supplied writeups and locally retouched portraits
+
+**Date:** 2026-12-30 · **Status:** Accepted
+
+**Context.** The business supplied founder and partner writeups and portraits
+(`assets/management/`). One portrait is a mirror selfie showing the partner with another
+person and a phone; AI image generation was unavailable. The site previously had no
+founder names, portraits or milestones, and external claims must not be invented.
+
+**Decision.** Add typed founder profiles in `src/data/founders.ts` transcribed from the
+supplied markdown with light typographic normalisation only, a `#team` section on
+`/about` with alternating portrait/bio layout and founder stats, and a compact Home
+teaser linking to `/about#team`. Deploy 4:5 WebP portraits cropped from the originals
+(founder 900×1125, partner 800×1000); the partner portrait is locally retouched with
+Pillow/NumPy (tight crop to the partner alone, upscale, warm monochrome grade, contrast,
+sharpening, vignette) and no generative AI is used. Use the partner display name from
+the supplied portrait filename (consistent with the Orange Money account name) and role
+`Business & Finance Partner`. Add `Founder`/`foundingDate`/`member` data to JSON-LD and
+document provenance and pending confirmations in
+[CONTENT_AND_ASSETS.md](CONTENT_AND_ASSETS.md) §1.2 and §5.
+
+**Consequences.** Visitors see a credible, accurate team story with real portraits and
+no fabricated facts. Founder writeup claims are presented as supplied and should be
+confirmed for currency; the partner name/role should be confirmed by the business. The
+portraits add ≈ 120 KB total; the founder image also serves as the JSON-LD founder image.
+
+**Alternatives considered.** AI-generated editorial portraits (rejected: image generation
+was unavailable and synthetic portraits misrepresent real people); leaving the partner
+photo uncropped (rejected: shows another person and a phone, less professional);
+publishing only first names (rejected: supplied material gives full names).
+
+---
+
 ## Summary table
 
 | ADR | Decision | Status |
@@ -548,3 +620,5 @@ wholesale orders need confirmation on WhatsApp).
 | 016 | Flyer facts transcribed into `siteConfig`; no placeholder email | Accepted |
 | 017 | Cloudflare Workers Static Assets as primary host; GitHub Pages fallback | Accepted |
 | 018 | Wholesale/starter-kit page; flyer authoritative, computed resale margins, separate wholesale payments | Accepted (final pack figures pending business confirmation) |
+| 019 | Canonical `https://snfragranceworld.com/` origin with Worker 301 redirects | Accepted |
+| 020 | Founder/team section from supplied writeups and locally retouched portraits | Accepted (partner name/role and milestones pending confirmation) |

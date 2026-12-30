@@ -152,9 +152,6 @@ await writeFile(
 
 // catalog.ts is pure data (no imports, no browser APIs), so Node 22 can import it directly.
 const { PRODUCTS } = await import(pathToFileURL(path.join(root, 'src/data/catalog.ts')).href)
-// Curated (non-audience) collection ids come straight from the catalogue tags.
-const AUDIENCE_COLLECTIONS = new Set(['for-her', 'for-him', 'unisex'])
-const collectionIds = [...new Set(PRODUCTS.flatMap((p) => p.collections))].filter((id) => !AUDIENCE_COLLECTIONS.has(id))
 
 const staticRoutes = [
   { path: '', priority: '1.0', changefreq: 'weekly' },
@@ -179,9 +176,9 @@ const urlEntry = (loc, lastmod, changefreq, priority) =>
     '  </url>',
   ].join('\n')
 
-// Filtered shop URLs (for example, /shop?collection=for-her) intentionally stay out
-// of the sitemap: usePageMeta canonicalizes them to /shop, so listing them here
-// would submit duplicate URLs whose declared canonical is a different URL.
+// Filtered and search shop URLs (for example, /shop?collection=for-her) intentionally
+// stay out of the sitemap: usePageMeta canonicalizes them to /shop, so listing them
+// here would submit duplicate URLs whose declared canonical is a different URL.
 const urls = [
   ...staticRoutes.map((r) => urlEntry(`${siteUrl}${r.path}`, today, r.changefreq, r.priority)),
   ...PRODUCTS.map((p) => urlEntry(`${siteUrl}fragrance/${p.id}`, today, 'monthly', '0.6')),

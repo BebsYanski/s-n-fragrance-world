@@ -15,6 +15,20 @@ December 2026 — the three wholesale/reseller files in
 - `Starter Kit.pdf` — two handwritten pages (created 3 June 2026) with buying/selling
   prices per bottle and package profit working.
 
+And — added 30 December 2026 — the founder/team material in
+[`assets/management/`](../assets/management/):
+
+- `about-founder.md` — founder writeup for Melvis Yome Orenge Sakwe (founding date
+  12 December 2025, University of Buea LL.M, “over 5,000 ml” oils sold and “more than 300
+  clients” served).
+- `about-partner.md` — business partner writeup (role, finance/planning focus; no name
+  inside the text).
+- `Melvis_Sakwe_Yome-founder.jpeg` — founder portrait (source for
+  `public/images/founders/melvis-sakwe.webp`).
+- `Bebongnchu_Yannick_Nkwetta-Business_partner.jpg` — partner portrait and the source of
+  the display name `Bebongnchu Yannick Nkwetta` (matches the retail Orange Money account
+  name “Yannick Bebongnchu” in payment config).
+
 The source files are archived in [`assets/source-images/`](../assets/source-images/)
 (87 files, ≈ 23 MB: 84 original photos/flyers + 2 wholesale flyer images + the 233 KB
 handwritten PDF). The supplied 7.4 MB handwritten PDF was recompressed with Ghostscript to
@@ -31,6 +45,10 @@ source archive is part of the deployed site.
 | Business name | S & N Fragrance World (short “S&N”) | Everywhere | Flyers, labels |
 | Taglines | “Creating Memories That Last”; “A brand you can trust”; “Where Every Scent Tells a Story.” | Logo/footer/meta | Flyers, labels |
 | Business model | Online-only boutique based in Buea, Cameroon; no walk-in store | Home, About, Contact, footer, JSON-LD | Owner instruction + delivery flyer pickup terms |
+| Founding date | 12 December 2025 | About (`Our story`, stats), JSON-LD `foundingDate` | Founder writeup (`assets/management/about-founder.md`) |
+| Founder | Melvis Yome Orenge Sakwe; LL.M graduate, University of Buea; from the South-West Region, based in Buea | About `#team`, Home founders teaser, JSON-LD founder/member | Founder writeup and portrait |
+| Business partner | Bebongnchu Yannick Nkwetta; Business & Finance Partner (financial management, planning, growth) | About `#team`, Home founders teaser, JSON-LD member | Partner writeup and portrait filename; name matches Orange Money account name |
+| Founder milestones | Over 5,000 ml of perfume oils sold; more than 300 clients served, as stated in the supplied December 2026 writeup | About `#team` stats and bio | Founder writeup (figures quoted as supplied; see §5) |
 | Product nature | 100% undiluted oil perfume, bottled in Cameroon, long-lasting fragrance, premium quality at great value | Home, About, product detail | Labels and flyers |
 | Product cautions | For external use only; avoid contact with eyes; keep away from heat and flames | Product detail | Product labels |
 | Phone numbers | `652 279 222`, `680 244 748`, `694 695 314` | Footer, Contact, Wholesale, JSON-LD (`+237…`), noscript | Flyers; `694 695 314` is printed on the December 2026 wholesale flyer |
@@ -97,6 +115,30 @@ retail buyers to the Contact page payment details. The third contact phone numbe
 Contact/footer phone list and JSON-LD; WhatsApp order/chat links still use
 `237652279222`.
 
+### 1.2 Founder and team writeups
+
+The founder and partner copy on `/about#team` and the Home founders teaser is transcribed
+from `assets/management/about-founder.md` and `assets/management/about-partner.md` with
+light typographic normalisation only (straight/curly quotes and `&` rendering); no names,
+dates, milestones or claims were added. The founder is shown as **Melvis Yome Orenge
+Sakwe**, role **Founder**, with the supplied milestones (`12 Dec 2025`, `Over 5,000 ml`,
+`More than 300`). The partner writeup does not state a name in its body, so the display
+name **Bebongnchu Yannick Nkwetta** is taken from the supplied portrait filename
+`Bebongnchu_Yannick_Nkwetta-Business_partner.jpg` (consistent with the Orange Money
+account name “Yannick Bebongnchu” already printed on the flyers) and the role **Business
+& Finance Partner** is derived from the writeup and filename. The founder’s LL.M and
+University of Buea detail is included in JSON-LD `alumniOf`.
+
+**Portrait processing (30 Dec 2026):** both supplied portraits are stored under
+`assets/management/` and deployed as optimised WebP crops under
+`public/images/founders/` (900×1125 founder, 800×1000 partner, 4:5). The founder photo
+was cropped tightly to remove the surrounding/watermark edges and resized. The partner
+photo (a mirror selfie showing the partner alongside another person and a phone) was
+cropped to a 4:5 portrait of the partner alone, upscaled, given a warm monochrome/grade,
+contrast, sharpening and a soft vignette using local Pillow/NumPy retouching. **No
+generative AI editing or synthetic imagery was used** (an AI portrait attempt was not
+used because image generation was unavailable).
+
 ---
 
 ## 2. What was added editorially (not in the source material)
@@ -106,7 +148,7 @@ introduce facts about the business and should be reviewed by the owner.
 
 | Content | Location | Note |
 | --- | --- | --- |
-| About page narrative (“Our story”, “Our philosophy”, “Our commitment to you”, “Our approach to fragrance”, “Our vision”) | `src/pages/AboutUs.tsx` | Deliberately avoids inventing founding dates, founder names, awards or customer numbers. Paraphrases the brand's values, product nature, ordering process and delivery terms from the flyers. |
+| About page narrative (“Our story”, “Our philosophy”, “Our commitment to you”, “Our approach to fragrance”, “Our vision”) and Home founders teaser copy | `src/pages/AboutUs.tsx`, `src/pages/home/FoundersTeaser.tsx` | Founding date and founder figures come from the supplied writeup; the remaining narrative paraphrases the brand's values, product nature, ordering process and delivery terms from the flyers without inventing awards or other claims. |
 | Home section copy (hero, welcome, why choose, story, CTA) | `src/pages/home/*.tsx` | Marketing paraphrases of the same facts. |
 | FAQ answers (11 items) | `src/data/config.ts` | Each answer restates facts from flyers/config (sizes, ordering, delivery, pickup, confirmation, payment, custom blends, choosing a fragrance, reviews, plus wholesale/starter kits and oil without bottles). |
 | Wholesale page and Home teaser copy | `src/pages/Wholesale.tsx`, `src/pages/home/WholesaleTeaser.tsx`, `src/data/wholesale.ts` | Paraphrases the wholesale price list, starter-kit flyer and handwritten resale plan; suggested resale values and projected margins are computed from the transcribed data and labelled with a confirmation caveat. |
@@ -135,6 +177,8 @@ icons) are deployed from `public/`.
 | `images/promo-anniversary.webp` | 1000×1094 | `WhatsApp Image 2026-12-11 at 9.02.20 AM.jpeg` (identical copy: `IMG-20261211-WA0016.jpg`) | Anniversary promotion flyer (Home band, Offers; expired and hidden since 21 Dec 2026) |
 | `images/wholesale/price-list.webp` | 864×1080 | `whole sale/WhatsApp Image 2026-12-27 at 13.43.2.jpeg` | Wholesale page price-list section |
 | `images/wholesale/starter-kit.webp` | 906×1280 | `whole sale/WhatsApp Image 2026-12-27 at 13.43.29.jpeg` | Wholesale page hero; Home wholesale teaser |
+| `images/founders/melvis-sakwe.webp` | 900×1125 | `../management/Melvis_Sakwe_Yome-founder.jpeg` | About `#team` founder portrait; Home founders teaser; JSON-LD |
+| `images/founders/yannick-bebongnchu.webp` | 800×1000 | `../management/Bebongnchu_Yannick_Nkwetta-Business_partner.jpg` | About `#team` partner portrait; Home founders teaser; JSON-LD |
 | `images/products/eden-juicy-apple.webp` | 700×933 | `IMG-20261217-WA0056.jpg` | Product |
 | `images/products/pink-chiffon.webp` | 608×1080 | `IMG-20261217-WA0073.jpg` | Product |
 | `images/products/now-women.webp` | 700×933 | `IMG-20261217-WA0115.jpg` | Product |
@@ -166,11 +210,13 @@ icons) are deployed from `public/`.
 | `images/gallery/05.webp` | 800×1067 | `IMG-20261217-WA0121.jpg` | Gallery (two 9PM Rebel 50 ml bottles) |
 | `images/gallery/06.webp` | 800×1067 | `IMG-20261217-WA0061.jpg` | Gallery (two roll-ons above mirror tray and roses) |
 
-**Totals:** 38 WebP files, ≈ 3.2 MB on disk (hero is the largest at ≈ 373 KB; the two
-wholesale flyers are 163 KB and 53 KB). The 36 original curated WebPs were matched back to
-their source original with a perceptual cosine-similarity check (all matches scored 1.000;
-script used during migration, kept outside the repository). The two wholesale flyers are
-direct WebP conversions of the supplied images at their original dimensions.
+**Totals:** 40 WebP files, ≈ 3.3 MB on disk (hero is the largest at ≈ 373 KB; the two
+wholesale flyers are 163 KB and 53 KB; the founder/partner portraits are 72 KB and 47 KB).
+The 36 original curated WebPs were matched back to their source original with a perceptual
+cosine-similarity check (all matches scored 1.000; script used during migration, kept
+outside the repository). The two wholesale flyers are direct WebP conversions of the
+supplied images at their original dimensions. The founder/partner WebPs were cropped and
+retouched from `assets/management/` as described in §1.2.
 
 The `IMAGES.gallery` array holds six curated shots: `gallery/05.webp` currently backs the
 Home final call-to-action background image and `gallery/03.webp` is the Unisex collection
@@ -189,11 +235,13 @@ completeness.
 
 ## 4. Image selection decisions
 
-- **38 of 87 original files are deployed** (36 curated photos + 2 wholesale flyer
-  images). The rest are product/duplicate shots, flyer text images (used as information
-  sources, not page art), the handwritten `Starter Kit.pdf` (information source only), or
-  lower-quality variants that did not add value. Keeping every original out of `public/`
-  keeps the deploy small and avoids exposing unused or metadata-bearing files.
+- **40 WebP images are deployed** (36 curated source photos + 2 wholesale flyer images +
+  2 founder/partner portraits). The 87 files in `assets/source-images/` are not deployed;
+  the two founder/partner originals live in `assets/management/` and are also not served
+  directly. The rest are product/duplicate shots, flyer text images (information sources),
+  the handwritten `Starter Kit.pdf` (information source only), or lower-quality variants
+  that did not add value. Keeping originals out of `public/` keeps the deploy small and
+  avoids exposing unused or metadata-bearing files.
 - **Wholesale flyers (added 28 Dec 2026):** both December 2026 wholesale images are used
   as page art on `/wholesale` and the starter-kit flyer also appears in the Home wholesale
   teaser. `Starter Kit.pdf` is archived (recompressed as noted above) and transcribed but
@@ -226,7 +274,9 @@ completeness.
   (84 from the original `Images/` folder plus the 3 files in `whole sale/`).
 - **Processing:** originals were resized to the widths shown above (preserving aspect
   ratio), converted to WebP at quality settings giving small files, with EXIF/WhatsApp
-  metadata removed. No generative editing, retouching or AI-created imagery was used.
+  metadata removed. No generative editing or AI-created imagery was used; the only
+  retouching is the crop and tone/contrast grade applied to the supplied partner portrait
+  (§1.2).
 - **Alt text:** written from the visible content of each photograph; decorative images use
   `alt=""`.
 
@@ -249,7 +299,8 @@ when the business provides the real information.
 | Popularity ranking, featured flags, product tints | Provisional editorial values (`popularity`, `featured`, `tint` in `catalog.ts`). | Update from real sales data and preferred oil colours. |
 | Anniversary 4 × 3 ml deal | Archived in the expired anniversary promotion (12–20 Dec 2026, hidden since 21 Dec 2026); 5,000 FCFA was an anniversary-only deal and 3 ml is not a catalogue size, so it has no cart rule. | Confirm whether 3 ml should be orderable via WhatsApp only or added to the catalogue permanently. |
 | Testimonials | Empty array; Home shows a Google review invitation instead. | Supply real quotes with customer permission; add `{ quote, name, location? }` to `siteConfig.testimonials`. |
-| About/founding story | Values-based narrative only; no founder names or dates. | Business to supply real founding story, founder names or milestones if desired. |
+| Partner name and role | Display name `Bebongnchu Yannick Nkwetta` comes from the supplied portrait filename (matches “Yannick Bebongnchu” in Orange Money config); role `Business & Finance Partner` is derived from the writeup/filename. | Confirm the full name spelling/order and preferred public role title. |
+| Founder milestones and wording | “Over 5,000 ml” and “more than 300 clients” in the supplied writeup are dated around one year after the 12 December 2025 launch; quoted as supplied. | Confirm the figures and the “In just one year” wording are current and approved for publication. |
 | Custom blends | Mentioned in copy and FAQ as available on request in 30 ml/50 ml via WhatsApp. | Confirm sizes/pricing wording; not a separate catalogue product. |
 | FAQ answers | Eleven answers restating flyer facts (including wholesale/starter kits and oil without bottles). | Business to review tone and specifics. |
 | Pickup wording | “Pickup point only — we do not have a walk-in store” at Moki's Garage, Tue–Fri 9:00–4:00 PM. | Confirm hours and that no walk-in shopping is possible. |
@@ -278,6 +329,7 @@ when the business provides the real information.
 | Wholesale price list, starter kits, suggested resale prices, wholesale payments | `src/data/wholesale.ts` | — |
 | Images | `src/data/images.ts` + `public/images/**` | — |
 | Page-specific editorial copy | `src/pages/**` | — |
+| Founder and partner profiles, roles, stats, portraits | `src/data/founders.ts` (paths via `src/data/images.ts`) | About `#team`, Home founders teaser, JSON-LD `founder`/`member` in `index.html` |
 | Structured data | `index.html` | Build replaces `__SITE_URL__` |
 | Sitemap | Generated by `scripts/postbuild.mjs` from `catalog.ts` + static route list | — |
 

@@ -13,11 +13,11 @@ Pages` run on every push to `main`; CI also runs on pull requests.
 
 | Gate | Command | What it checks |
 | --- | --- | --- |
-| Types | `npm run typecheck` (`tsc --noEmit`) | Strict TypeScript with `noUnusedLocals`, `noUnusedParameters`; covers `src` and `vite.config.ts`. |
+| Types | `npm run typecheck` (`tsc --noEmit`) | Strict TypeScript with `noUnusedLocals`, `noUnusedParameters`; covers `src`, `worker` and `vite.config.ts`. |
 | Lint | `npm run lint` (`eslint .`) | JS/TS recommended rules, React Hooks rules, React Refresh export rule (passes with zero warnings). |
 | Format | `npm run format` (`prettier --check .`, CI only) | Formatting of code, JSON, YAML, Markdown, `index.html`; `.prettierignore` excludes build output, lockfile and generated public assets, `docs` folder. |
-| Unit tests | `npm test` (`vitest run`) | 33 tests in `src/lib/pricing.test.ts` (21), `src/lib/whatsapp.test.ts` (7) and `src/lib/wholesale.test.ts` (5). |
-| Build | `npm run build` | Type-check, Vite production build, post-build (URL replacement, host fallback, sitemap 40 entries, robots). |
+| Unit tests | `npm test` (`vitest run`) | 44 tests: pricing (21), WhatsApp (7), wholesale (5), founders (3), route SEO meta/canonical (4) and Worker redirect rules (5). |
+| Build | `npm run build` | Type-check, Vite production build, post-build (URL replacement, host fallback, sitemap 34 canonical entries, robots). |
 | Dependency audit | `npm audit` (manual/periodic, not wired as a failing CI step) | Zero known vulnerabilities (checked 28 Dec 2026). |
 
 Result at release: all gates pass, `npm audit` reports zero vulnerabilities.
@@ -56,6 +56,23 @@ dates around boundaries) so results do not depend on the real clock.
 | Starter kits | Bronze 50,000, Silver 75,000 and Gold 100,000 FCFA with the flyer bottle counts; derived resale values 86,000 / 138,000 / 182,000 and projected margins 36,000 / 63,000 / 82,000 FCFA. |
 | Reseller unit prices | Suggested buying/selling prices for 3–50 ml from the handwritten plan and `suggestedSellingPrice()` lookups. |
 
+### 2.4 `src/data/founders.test.ts` — 3 tests
+
+Checks the two supplied profiles (names and roles), the founder founding date/milestones
+(`12 December 2025`, over 5,000 ml, more than 300 clients) and that each portrait path
+points to an existing 4:5 WebP under `public/` with alt text containing the person's name.
+
+### 2.5 `src/lib/seo.test.ts` — 3 tests
+
+Checks `canonicalPageUrl()` strips query strings and hashes, removes trailing slashes from
+non-root routes and preserves the root slash with the canonical origin.
+
+### 2.6 `src/lib/canonical.test.ts` — 5 tests
+
+Checks `canonicalRedirectUrl()` redirects HTTP apex, `www` and the legacy `workers.dev`
+host to `https://snfragranceworld.com/` preserving path/query, leaves canonical HTTPS
+untouched, and ignores localhost, preview deployments and GitHub Pages.
+
 Run with `npm test` (one-off) or `npm run test:watch` while developing.
 
 ---
@@ -78,6 +95,13 @@ lazy images and reveal animations, then asserts:
 `/nope` (unknown path → Not Found page).
 
 **Viewports:** desktop 1440×900 and mobile 390×844 (device metrics emulation).
+
+**Result (30 Dec 2026, latest sweep):** 14 routes × 2 viewports (28 checks) passed — 0
+console errors, 0 failed requests, 0 broken images, 0 horizontal overflow, exactly one
+`h1` per page, and route-aware canonical/`og:url` matched the current route with
+query/hash stripped (`/shop?audience=women&sort=popular` → `/shop`). `/about#team`
+rendered the `#team` anchor and founder copy; both founder WebPs loaded. Screenshots of
+`/about#team` and the Home founders teaser were reviewed at 1440 and 390 px.
 
 **Result (28 Dec 2026):** all 13 routes × 2 viewports passed — 0 console errors, 0 broken
 images, 0 horizontal overflow, correct titles and `h1` headings. The sweep scrolls the
@@ -158,12 +182,14 @@ The final live deployment was additionally checked at the public URL (see
 Cloudflare is the recommended host because some Cameroonian mobile carriers route
 `github.io` poorly. The Cloudflare Workers build was verified locally:
 
-1. Ran `WORKERS_CI=1 BASE_PATH=/ SITE_URL=https://s-n-fragrance-world.bebongnchu-yannick.workers.dev/ npm run build`.
+1. Ran `WORKERS_CI=1 BASE_PATH=/ SITE_URL=https://snfragranceworld.com/ npm run build`.
 2. Confirmed `dist/_headers` contains the cache/security headers, and `dist/404.html` and
    `dist/_redirects` are absent. `npx wrangler deploy --dry-run` validates the
-   `wrangler.toml` `[assets]` configuration.
-3. Confirmed canonical, Open Graph, JSON-LD, sitemap and robots use the configured
-   Worker URL and no `__SITE_URL__` remains.
+   `wrangler.toml` Worker entrypoint (`main = "worker/index.ts"`), `ASSETS` binding and
+   `[assets]` configuration.
+3. Confirmed canonical, Open Graph, JSON-LD (including `foundingDate`, `founder`,
+   `member`), sitemap (34 canonical URLs) and robots use
+   `https://snfragranceworld.com/` and no `__SITE_URL__` remains.
 4. The `CF_PAGES=1` variant was also verified: `dist/_redirects` contains
    `/* /index.html 200`, `dist/_headers` exists, and `dist/404.html` is absent.
 5. Served the build locally (`npm run preview`) and confirmed `/`, `/shop`,
@@ -171,6 +197,9 @@ Cloudflare is the recommended host because some Cameroonian mobile carriers rout
    routing itself is provided by Cloudflare (`not_found_handling`), so after connecting
    the Worker in Cloudflare (see [DEPLOYMENT.md](DEPLOYMENT.md) §5.1) the live checks in
    §6.1 of that document — including a real mobile-data test in Cameroon — must be run.
+6. Verified the live custom domain and redirects (HTTP apex, `www` and legacy
+   `workers.dev` return 301 to `https://snfragranceworld.com/` preserving path/query)
+   and public founder/partner image URLs.
 
 ---
 
@@ -211,20 +240,23 @@ widths:
 - [ ] Offers page lead promo, days left, upcoming/expired logic, flyer layout mobile/desktop; standing bundles correct.
 - [ ] Sizes & prices table selection, bundle savings, 50 ml price.
 - [ ] Contact: phones (`tel:`), WhatsApp, TikTok, Facebook, Google review link; delivery, pickup-only wording, payment details; FAQ accordion and `#faq`/`#payment`/`#delivery` deep links; inquiry form validation and WhatsApp message.
-- [ ] About copy and images.
+- [ ] About copy and images, including `/about#team` founder/partner profiles, stats, descendant portraits and Home founders teaser link.
+- [ ] `/` includes the Home founders teaser; `/about#team` scrolls to the team section.
 - [ ] Wholesale: price list rows, flyer images, Bronze/Silver/Gold contents and computed resale/margin values (86,000/36,000, 138,000/63,000, 182,000/82,000), wholesale Mobile Money accounts, retail-payment link, WhatsApp pre-filled messages, Home teaser and footer/nav links.
 - [ ] Contact phones include `694 695 314`; FAQ includes wholesale/starter kits and oil-without-bottles entries.
 
 **SEO / build**
 
-- [ ] `document.title` and meta description change per route.
-- [ ] `dist/index.html` has public URLs (no `__SITE_URL__`), JSON-LD `OnlineStore` valid JSON.
-- [ ] `sitemap.xml` entry count = 7 + number of products + number of curated collections in use; `robots.txt` points to sitemap.
-- [ ] Deep link to a product and a query URL works on the deployed host (404 fallback).
+- [ ] `document.title`, meta description, canonical and `og:url` change per route; query strings/hashes are stripped from canonical URLs.
+- [ ] `dist/index.html` has public URLs (no `__SITE_URL__`), JSON-LD `OnlineStore` valid JSON with `foundingDate`, `founder` and `member`.
+- [ ] `sitemap.xml` contains the 8 static routes + 26 product URLs (34 entries), no filtered shop query URLs; `robots.txt` points to the sitemap.
+- [ ] Deep link to a product and a query URL works on the deployed host (Cloudflare SPA fallback; GitHub Pages via `404.html`).
+- [ ] Canonical-host redirects: HTTP apex, `www` and legacy `workers.dev` → `301` to `https://snfragranceworld.com/` with path/query preserved.
 
 **Post-deploy**
 
-- [ ] Deploy workflow green; live URL root, deep links, `sitemap.xml`, `robots.txt`, `og-image.jpg` load over HTTPS.
+- [ ] Deploy workflow green; live URL root, deep links, `sitemap.xml`, `robots.txt`, `og-image.jpg` and founder portraits load over HTTPS on `https://snfragranceworld.com/`.
+- [ ] Legacy `workers.dev` and `www` hosts redirect to the canonical apex; no duplicate 200 pages.
 
 ---
 

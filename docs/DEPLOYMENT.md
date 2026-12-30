@@ -5,7 +5,9 @@ How the site is built, published to Cloudflare Workers (recommended) or GitHub P
 
 - **Repository:** <https://github.com/BebsYanski/s-n-fragrance-world> (public)
 - **Production URL:** <https://snfragranceworld.com/> (canonical)
-- **Additional hostname:** <https://www.snfragranceworld.com/> (should redirect to the root domain)
+- **Additional/legacy hostnames:** `www.snfragranceworld.com` and
+  `s-n-fragrance-world.bebongnchu-yannick.workers.dev` — both redirect 301 to the apex;
+  plain HTTP on the apex also redirects 301 to HTTPS
 - **Hosting:** Cloudflare Workers with Static Assets via **Workers Builds** — no additional hosting service required.
 - **Live fallback:** GitHub Pages — <https://bebsyanski.github.io/s-n-fragrance-world/>
 - **GitHub Pages setup:** source **GitHub Actions** (not “Deploy from a branch”)
@@ -40,9 +42,15 @@ also supported by the build script.
 `scripts/postbuild.mjs` detects the Cloudflare target automatically:
 
 - **Workers Builds (`WORKERS_CI=1`):**
-  - `wrangler.toml` sets `[assets] directory = "./dist"` and
-    `not_found_handling = "single-page-application"`, so deep links and reloads return
-    `index.html` with HTTP 200 at the original URL (no `404.html` is generated).
+  - `wrangler.toml` sets `main = "worker/index.ts"`, `[assets] directory = "./dist"`,
+    `binding = "ASSETS"`, `run_worker_first = true` and
+    `not_found_handling = "single-page-application"`. `worker/index.ts` runs before
+    assets: it 301-redirects HTTP on the apex, `www.snfragranceworld.com` and the legacy
+    `workers.dev` hostname to `https://snfragranceworld.com/` (same path/query), and
+    delegates all other requests (including canonical HTTPS, previews and localhost) to
+    `env.ASSETS.fetch(request)`, which keeps `_headers`, caching and SPA fallback. Deep
+    links and reloads return `index.html` with HTTP 200 at the original URL (no
+    `404.html` is generated).
   - writes `dist/_headers` — long-lived caching for hashed `/assets/*`, one week for
     `/images/*` and `/icons/*`, plus `X-Content-Type-Options`, `Referrer-Policy` and
     `X-Frame-Options` (Workers Static Assets parses `_headers` natively).
@@ -147,20 +155,20 @@ dist/
 │   ├── index-<hash>.js   # App bundle (React, Router, framer-motion, data, logic)
 │   ├── index-<hash>.css  # Tailwind output
 │   └── *-<hash>.woff2    # Self-hosted Cormorant Garamond & Jost subsets
-├── images/               # 38 WebP images (hero, welcome, story, craft, about-wide, promo, products, collections, gallery, wholesale flyers)
+├── images/               # 40 WebP images (hero, welcome, story, craft, about-wide, promo, products, collections, gallery, founders, wholesale flyers)
 ├── icons/icon-192.png, icon-512.png
 ├── favicon.ico, favicon.svg, favicon-16x16.png, favicon-32x32.png, apple-touch-icon.png
 ├── og-image.jpg
 ├── site.webmanifest
 ├── robots.txt
-└── sitemap.xml           # 40 URLs: 8 static (incl. /wholesale) + 26 products + 6 curated collection shop queries
+└── sitemap.xml           # 34 URLs: 8 static (incl. /wholesale, /about) + 26 products (no filtered query URLs)
 ```
 
 `npm run build` runs `tsc --noEmit`, `vite build` and `node scripts/postbuild.mjs`. The
 post-build prints a summary line:
 
 ```
-[postbuild] site URL: https://bebsyanski.github.io/s-n-fragrance-world/ · base: /s-n-fragrance-world/ · sitemap entries: 40 · 404 fallback written
+[postbuild] site URL: https://bebsyanski.github.io/s-n-fragrance-world/ · base: /s-n-fragrance-world/ · sitemap entries: 34 · 404 fallback written
 ```
 
 **Cloudflare Workers build (`WORKERS_CI=1`).** `dist/` contains `_headers` (and no
@@ -168,14 +176,14 @@ post-build prints a summary line:
 with SPA fallback from `wrangler.toml`:
 
 ```
-[postbuild] site URL: https://s-n-fragrance-world.bebongnchu-yannick.workers.dev/ · base: / · sitemap entries: 40 · Cloudflare Workers _headers written (SPA fallback via wrangler.toml)
+[postbuild] site URL: https://snfragranceworld.com/ · base: / · sitemap entries: 34 · Cloudflare Workers _headers written (SPA fallback + redirects via worker/index.ts + wrangler.toml)
 ```
 
 **Cloudflare Pages build (`CF_PAGES=1`).** `dist/` contains `_redirects` and `_headers`
 instead of `404.html`, and the injected URLs use the Cloudflare site URL:
 
 ```
-[postbuild] site URL: https://s-n-fragrance-world.pages.dev/ · base: / · sitemap entries: 40 · Cloudflare Pages _redirects/_headers written
+[postbuild] site URL: https://s-n-fragrance-world.pages.dev/ · base: / · sitemap entries: 34 · Cloudflare Pages _redirects/_headers written
 ```
 
 ---
@@ -258,9 +266,10 @@ Cloudflare's current Git-connected flow for static sites is **Workers Builds**: 
 builds the repository and runs `npx wrangler deploy`, and `wrangler.toml` uploads `dist/`
 as **Static Assets** on a Worker. It is free for this traffic profile and served from
 Cloudflare's edge (including the Douala PoP). The URL is
-`https://s-n-fragrance-world.<your-subdomain>.workers.dev/` (the exact subdomain is shown
-in the Worker's **Overview** / **Settings → Domains & Routes** after creation), or a
-custom domain.
+`https://s-n-fragrance-world.<your-subdomain>.workers.dev/` (shown in the Worker's
+**Overview** / **Settings → Domains & Routes**) or a custom domain. **Current production
+state:** custom domain `https://snfragranceworld.com/` is attached to the Worker and is
+the canonical origin; the legacy `workers.dev` host and `www` hostname redirect to it.
 
 **Dashboard (automatic on every push):**
 
@@ -290,8 +299,12 @@ custom domain.
    redirect to the root domain so search engines see one canonical origin.
 
 7. **Save and deploy**. Cloudflare detects `WORKERS_CI=1`, the post-build writes
-   `_headers` (no `_redirects`/`404.html`), and `wrangler deploy` uploads `dist/` with
-   SPA routing from `[assets] not_found_handling = "single-page-application"`.
+   `_headers` (no `_redirects`/`404.html`), and `wrangler deploy` uploads `dist/` plus
+   the `worker/index.ts` entrypoint with SPA routing from
+   `[assets] not_found_handling = "single-page-application"`. Custom domain is configured
+   under the Worker's **Settings → Domains & Routes** (apex
+   `snfragranceworld.com`; add `www.snfragranceworld.com` too so the Worker can redirect
+   it). DNS is proxied through Cloudflare with automatic HTTPS.
 8. Every subsequent push to `main` (and PR previews, if enabled) builds and deploys
    automatically. No GitHub secrets or workflow changes are needed for this option.
 
@@ -311,8 +324,9 @@ Scripts: Edit**) and `CLOUDFLARE_ACCOUNT_ID` in the environment instead of
 `wrangler login`.
 
 **If the Worker name or URL differs:** choose a unique `name` in `wrangler.toml` and set
-`SITE_URL` (and the repository homepage) to the URL Cloudflare shows in the Worker
-overview.
+`SITE_URL` (and the repository homepage) to the production custom domain. If the custom
+domain or legacy Worker hostname changes, update `CANONICAL_HOST`/`LEGACY_HOSTS` in
+`src/lib/canonical.ts` (and its tests) as well as `SITE_URL`.
 
 **Alternatively — Cloudflare Pages:** if you create a classic Pages project instead
 (*Create → Pages → Connect to Git*, build command `npm run build`, build output directory
@@ -333,7 +347,7 @@ only Wi-Fi).
 npm run dev
 
 # Production build for the Cloudflare Workers target, then preview at http://localhost:4173/
-WORKERS_CI=1 BASE_PATH=/ SITE_URL=https://s-n-fragrance-world.<your-subdomain>.workers.dev/ npm run build
+WORKERS_CI=1 BASE_PATH=/ SITE_URL=https://snfragranceworld.com/ npm run build
 npm run preview
 
 # GitHub Pages sub-path build
@@ -350,19 +364,22 @@ page.
 
 ```bash
 # Build exactly as Workers Builds does
-WORKERS_CI=1 BASE_PATH=/ SITE_URL=https://s-n-fragrance-world.<your-subdomain>.workers.dev/ npm run build
+WORKERS_CI=1 BASE_PATH=/ SITE_URL=https://snfragranceworld.com/ npm run build
 
 # Expected:
 ls dist/_headers                      # exists
 test ! -e dist/404.html                # GitHub fallback NOT generated
 test ! -e dist/_redirects              # Workers uses not_found_handling instead
 cat dist/_headers                      # cache + security headers
-grep -o 'https://s-n-fragrance-world[^"<]*/' dist/index.html | sort -u | head
+grep -o 'https://snfragranceworld.com[^"<]*' dist/index.html | sort -u | head
 head -8 dist/sitemap.xml               # <loc> uses SITE_URL
 cat dist/robots.txt                    # Sitemap points to SITE_URL
 
-# Optional: validate the Wrangler config and bundle without uploading
+# Optional: validate the Wrangler config + worker/index.ts bundle without uploading
 npx wrangler deploy --dry-run --outdir /tmp/sn-worker-dry-run
+
+# Optional: run the Worker + static assets locally on http://127.0.0.1:8787
+npx wrangler dev --port 8787 --ip 127.0.0.1
 
 # Optional: Cloudflare Pages variant
 CF_PAGES=1 BASE_PATH=/ SITE_URL=https://s-n-fragrance-world.pages.dev/ npm run build
@@ -374,22 +391,30 @@ switches for local testing when the Cloudflare CI variables are not convenient.
 
 ### Post-deploy live checks (Cloudflare Workers)
 
-1. The Worker URL (or custom domain) loads with styles, hero image and logo.
+1. `https://snfragranceworld.com/` loads with styles, hero image and logo.
 2. Deep link `…/fragrance/baccarat-rouge` returns HTTP **200** (served by SPA fallback)
    and renders the product with the right title/h1 and no missing images.
 3. Deep link with query `…/shop?audience=women&sort=popular` shows Women's Fragrances
    with sort set.
-4. `…/contact#faq` scrolls to FAQ.
+4. `…/contact#faq` scrolls to FAQ; `…/about#team` shows the founder/partner profiles and
+   their portraits.
 5. An unknown path (e.g. `…/does-not-exist`) renders the in-app Not Found page with
    HTTP 200 (single-page-application mode).
-6. `…/sitemap.xml` and `…/robots.txt` resolve and use the full public Worker URL.
-7. View source: canonical, `og:image`, JSON-LD contain the Worker URL (no
-   `__SITE_URL__`).
-8. `…/og-image.jpg` returns the 1200×630 image.
+6. `…/sitemap.xml` has **34** `<loc>` entries all on `https://snfragranceworld.com/`, and
+   `…/robots.txt` points to `https://snfragranceworld.com/sitemap.xml`.
+7. View source: canonical, `og:image`, JSON-LD (`url`, `foundingDate`, `founder`,
+   `member` images) contain `https://snfragranceworld.com/` (no `__SITE_URL__`).
+8. `…/og-image.jpg` returns the 1200×630 image; founder/partner WebPs return 200 with
+   `image/webp`.
 9. Response headers on `/assets/*` include `Cache-Control: public, max-age=31536000,
    immutable`; responses include `X-Content-Type-Options: nosniff`.
-10. Add to order → drawer → `/order` preview → WhatsApp link opens with the message.
-11. **Open the URL on a mobile-data connection in Cameroon** (ideally both MTN and
+10. **Canonical redirects** (check with `curl -sSI`): `http://snfragranceworld.com/…`
+    → `301` to `https://snfragranceworld.com/…`;
+    `https://www.snfragranceworld.com/…` and
+    `https://s-n-fragrance-world.bebongnchu-yannick.workers.dev/…` → `301` to
+    `https://snfragranceworld.com/…`, preserving path and query.
+11. Add to order → drawer → `/order` preview → WhatsApp link opens with the message.
+12. **Open the URL on a mobile-data connection in Cameroon** (ideally both MTN and
     Orange), not only Wi-Fi/Starlink, and repeat checks 1–4.
 
 ### Post-deploy live checks (GitHub Pages fallback)
@@ -424,16 +449,19 @@ Cloudflare's Douala edge, with free automatic HTTPS and no path prefix.
 1. Register or transfer a domain (e.g. `snfragranceworld.com`) and add it to Cloudflare
    (free plan — Cloudflare becomes the DNS provider).
 2. Cloudflare Workers & Pages → worker **s-n-fragrance-world** → **Settings → Domains &
-   Routes** → **Add** → **Custom domain** → add `www.yourdomain.com` (and optionally the
-   apex/redirect).
-3. Set the production `SITE_URL` build variable to `https://www.yourdomain.com/` (and
+   Routes** → **Add** → **Custom domain** → add the apex `snfragranceworld.com` (and
+   `www.snfragranceworld.com` so Worker code can redirect it), or a wildcard route.
+3. Set the production `SITE_URL` build variable to `https://snfragranceworld.com/` (and
    keep `BASE_PATH=/`), then retry/redeploy the latest deployment.
-4. Choose a canonical host (e.g. redirect apex → `www` or vice versa) in Cloudflare
-   rules, and confirm the SSL certificate is active.
+4. Canonical host handling lives in `worker/index.ts` + `src/lib/canonical.ts`: HTTP,
+   `www` and the legacy `workers.dev` hostname 301 to the apex HTTPS origin; confirm the
+   SSL certificate is active for both apex and `www`.
 5. Re-run the Cloudflare live checks in §6.1 against the custom domain.
 
-`wrangler.toml` does not need to change for the custom domain; the Worker stays attached
-to the domain.
+`wrangler.toml` does not need to change for a different custom domain, but
+`CANONICAL_ORIGIN`/`CANONICAL_HOST`/`LEGACY_HOSTS` in `src/lib/canonical.ts`, its tests,
+the production `SITE_URL` and this documentation must be updated if the canonical host
+changes.
 
 ### Custom domain on Cloudflare Pages (alternative)
 
@@ -484,9 +512,14 @@ Cloudflare Pages → project → **Custom domains** → **Set up a custom domain
   (`git revert <sha>` and push) so the pipeline rebuilds the prior state.
 - **Failed build:** the live site keeps the last successful deployment; fix the failing
   check locally (`typecheck`, `lint`, `format`, `test`, `build`) and push again.
-- **Wrong canonical/OG/sitemap host:** check that the `SITE_URL` build variable matches
-  the actual Worker/Pages URL or custom domain (with trailing slash) and that
-  `BASE_PATH=/`. The `[postbuild]` summary line prints the URL that was compiled in.
+- **Wrong canonical/OG/sitemap host:** check that the `SITE_URL` build variable is
+  `https://snfragranceworld.com/` (with trailing slash) and that `BASE_PATH=/`. The
+  `[postbuild]` summary line prints the URL that was compiled in. Also check
+  `src/lib/canonical.ts` if redirects target the wrong origin.
+- **Redirect loop or local dev redirect:** `canonicalRedirectUrl()` only acts on the
+  canonical host and `LEGACY_HOSTS`; localhost, preview deployments and GitHub Pages
+  pass through. Confirm `run_worker_first = true` and the `ASSETS` binding in
+  `wrangler.toml`, and validate with `npx wrangler deploy --dry-run`.
 - **Broken 404 fallback or base path:** check the `Resolve public base path and site URL`
   log and the `[postbuild]` summary line; verify `BASE_PATH` ends with `/` and matches the
   path of `SITE_URL`.
@@ -503,6 +536,7 @@ Cloudflare Pages → project → **Custom domains** → **Set up a custom domain
 | On every content change | Edit data files, run checks locally, open PR or push to `main`, verify the deploy run and spot-check the live page. |
 | Before a promotion starts/ends | Confirm dates in `src/data/promotions.ts`, run tests with injected dates, verify it appears/disappears as expected (no deploy is needed on the day itself because status is computed live). |
 | When prices/fees/numbers change | Update `src/data/catalog.ts`/`config.ts` and the duplicated facts in `index.html` (JSON-LD/meta); run tests and build. |
+| When founder/team details change | Update `src/data/founders.ts` (and `src/data/images.ts` if portraits change), the JSON-LD `founder`/`member`/`foundingDate` in `index.html`, and `docs/CONTENT_AND_ASSETS.md` §1.2/§5. |
 | Monthly | `npm audit` (expect zero vulnerabilities); review `npm outdated` and update dependencies in a PR; verify the live site and deep links. |
 | Quarterly | Review [LIMITATIONS_AND_ROADMAP.md](LIMITATIONS_AND_ROADMAP.md) with the business; replace provisional copy/collections with confirmed content; check Google review link and social URLs. |
 

@@ -18,7 +18,7 @@ current release for an online-only WhatsApp-ordered perfume-oil business.
 | **No analytics or cookies** | The business gets no built-in traffic reports, conversion funnels or search-term data. | Privacy, speed and no consent banner. | Add privacy-friendly analytics (e.g. Plausible/Umami) or rely on TikTok/Google Business insights. |
 | **English only, latin font subsets** | No French interface (Cameroon is bilingual) and no non-Latin glyphs. | The supplied business material and audience operate in English. | Add `i18next`/route-prefixed locales and extended font subsets. |
 | **Static app shell + static JSON-LD** | `index.html` duplicates a few facts (phones, `sameAs`, priceRange) from `siteConfig`; they must be kept in sync manually. | Small and stable set of facts, documented in [CONTENT_AND_ASSETS.md](CONTENT_AND_ASSETS.md). | Generate JSON-LD/meta from `siteConfig` in `postbuild.mjs`. |
-| **Manual image pipeline** | Converting new photos to WebP and adding them to `IMAGES`/`assets/source-images` is a manual step. | 38 WebP assets are curated and documented. | Add an image optimisation script or let a CMS handle transforms. |
+| **Manual image pipeline** | Converting new photos to WebP and adding them to `IMAGES`/`assets/source-images` is a manual step. | 40 WebP assets are curated and documented (including founder/partner portraits in `assets/management/`). | Add an image optimisation script or let a CMS handle transforms. |
 | **Modal focus management** | Menu, filter sheet and cart drawer lock scroll and close on Escape, but do not trap Tab focus or explicitly restore focus to the trigger. | Low risk for small overlays; keyboard users can still operate everything and close with Escape. | Add a focus-trap utility (or Radix/Headless UI dialog). |
 | **No automated browser tests in CI** | Interactive browser QA was ad-hoc (raw CDP scripts outside the repo) and is not re-run on every PR; date-sensitive assertions are tied to December 2026. | Unit tests cover all pricing/promo/message logic; the site has no backend and few interactive paths. | Port the flows to Playwright with a mocked clock in CI. |
 
@@ -42,7 +42,7 @@ highest-value follow-ups for accuracy.
 | 9 | **Catalogue/brand disclaimer wording** | “Our perfume oils are named after the scent each one is matched to. S & N Fragrance World is not affiliated with the brands those names belong to.” | Confirm wording (or provide preferred legal text). |
 | 10 | **Anniversary 4 × 3 ml deal** | Archived in the expired 12–20 Dec 2026 anniversary promotion (hidden since 21 Dec 2026); 5,000 FCFA was an anniversary-only deal and 3 ml is not a catalogue size, so it has no cart rule. | Confirm WhatsApp-only ordering for 3 ml, or add a 3 ml size/pack to the catalogue. |
 | 11 | **Testimonials** | Empty; Home invites Google reviews instead of displaying quotes. | Real quotes with customer permission → `siteConfig.testimonials`. |
-| 12 | **Founding story / founder names** | Values-based About narrative only; no names, dates or milestones. | Supply real founding story if wanted. |
+| 12 | **Partnership name/role and founder milestones** | Founder/partner writeups and portraits supplied and published on `/about#team`; founder date (12 Dec 2025) and figures (over 5,000 ml, more than 300 clients) quoted as supplied; partner name from portrait filename (matches Orange Money account), role “Business & Finance Partner”. | Confirm partner full name/role title, and that the founder milestones and “In just one year” wording are current and approved. |
 | 13 | **Custom blends** | Mentioned in About/FAQ/sizes as available on request in 30 ml/50 ml via WhatsApp; not a catalogue product. | Confirm sizes, pricing and wording. |
 | 14 | **Delivery and pickup terms** | Saturdays only; Buea 1,000 / out-of-town 1,500 FCFA; transport agencies; pickup at Moki's Garage Tue–Fri 9:00–4:00 PM, “Pickup point only — no walk-in store”. | Confirm fees, days and hours; edit `siteConfig.delivery`/`pickup`. |
 | 15 | **Payment details** | Retail: MTN 683 315 497 (Sakwe Melvis) + merchant code `*126*4*802390*amount#`; Orange 692 358 645 (Yannick Bebongnchu). Wholesale flyer: MTN 652 279 222 (Moses Tumbu); Orange 699 466 539 (Manebo Daniel). | Confirm both sets are current and intended for their respective retail/wholesale contexts. |
@@ -60,10 +60,11 @@ highest-value follow-ups for accuracy.
 
 ## 3. Known technical limitations worth fixing soon
 
-1. **Static `index.html` metadata for non-home routes** — per-route `<title>`/meta
-   description are correct after JS runs, but `og:*`/`twitter:*` and canonical still
-   describe the home page for shared deep links. Prerendering or a small SSG would fix
-   this and remove the HTTP 404-on-first-hit issue on GitHub Pages.
+1. **Static `index.html` metadata for non-home routes** — per-route `<title>`, meta
+   description, canonical and `og:*`/`twitter:*` title/description/URL are correct after
+   JS runs, but the served HTML shell for deep links still carries the home-page static
+   values for social scrapers/non-JS crawlers. Prerendering or a small SSG would fix this
+   and remove the HTTP 404-on-first-hit issue on GitHub Pages.
 2. **`index.html` JSON-LD/meta duplicated from `siteConfig`** — generate at post-build to
    eliminate drift.
 3. **Focus trap / focus restore** for overlays.
@@ -87,7 +88,7 @@ highest-value follow-ups for accuracy.
 
 ### Phase 1 — Content completion (no engineering blockers)
 
-- Collect items 1–5, 6–9, 10, 12–19 from §2 from the owner; update data files; add
+- Collect items 1–5, 6–10, 12–19 from §2 from the owner; update data files; add
   confirmations to [CONTENT_AND_ASSETS.md](CONTENT_AND_ASSETS.md).
 - Replace the 10 illustrated products with real photos.
 - Add future promotions before their start dates.
@@ -98,8 +99,8 @@ highest-value follow-ups for accuracy.
 - Port browser QA to Playwright in CI (fixed clock, sub-path build, deep links).
 - Add focus trap and live-region announcements; run axe/Lighthouse and fix findings.
 - Consider prerendering routes for ideal SEO/social previews.
-- Add a custom domain (e.g. `snfragranceworld.cm`) with `BASE_PATH=/` and HTTPS, if the
-  business acquires one.
+- Custom domain `https://snfragranceworld.com/` is live with canonical Worker redirects;
+  keep `src/lib/canonical.ts`, `SITE_URL`, DNS/routes and HTTPS verified after host changes.
 
 ### Phase 3 — Deeper commerce (only if business needs grow)
 

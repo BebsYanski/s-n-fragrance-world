@@ -7,7 +7,7 @@ confirmation, payment (MTN Mobile Money / Orange Money) and Saturday delivery ac
 Cameroon — or pickup at the Buea pickup point. The site also presents the wholesale
 perfume-oil price list and Bronze, Silver and Gold reseller starter kits.
 
-> **Recommended host:** Cloudflare Workers with Static Assets via Workers Builds — <https://s-n-fragrance-world.bebongnchu-yannick.workers.dev/> (see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) §5.1)
+> **Production:** Cloudflare Workers with Static Assets via Workers Builds — <https://snfragranceworld.com/> (see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) §5.1). HTTP, `www` and the legacy `workers.dev` hostname redirect permanently to the apex domain.
 >
 > **Live fallback:** GitHub Pages — <https://bebsyanski.github.io/s-n-fragrance-world/>
 
@@ -22,7 +22,7 @@ perfume-oil price list and Bronze, Silver and Gold reseller starter kits.
 | Business logic            | `src/lib/`                            | Date-driven pricing, multi-buy optimiser, order store, WhatsApp message builder, SEO helper                   |
 | UI components             | `src/components/`, `src/pages/`       | Layout, product cards, cart drawer, ten routes                                                                |
 | Build & post-build        | `scripts/postbuild.mjs`               | Cloudflare `_headers`/`_redirects` or GitHub `404.html`, URL injection, `sitemap.xml`, `robots.txt`           |
-| Deployable assets         | `public/`                             | 38 Web-optimised WebP images (photographs + wholesale flyers), logo/icons, OG image, web manifest             |
+| Deployable assets         | `public/`                             | 40 Web-optimised WebP images (photographs, founders, wholesale flyers), logo/icons, OG image, web manifest    |
 | Source photographs        | `assets/source-images/`               | 87 business source files: 84 photos/flyers + wholesale flyers and selling-plan PDF (not deployed)             |
 | CI/CD                     | `.github/workflows/`, `wrangler.toml` | GitHub Actions for checks and GitHub Pages fallback; Cloudflare Workers Builds via `wrangler.toml`            |
 | Documentation             | `docs/`                               | SRS, architecture, ADRs, content provenance, QA, deployment, design system                                    |
@@ -61,14 +61,17 @@ npm run dev          # http://localhost:5173
 The recommended Cloudflare Workers build is served from the domain root:
 
 ```bash
-WORKERS_CI=1 BASE_PATH=/ SITE_URL=https://s-n-fragrance-world.<your-subdomain>.workers.dev/ npm run build
+WORKERS_CI=1 BASE_PATH=/ SITE_URL=https://snfragranceworld.com/ npm run build
 ```
 
 This emits `dist/_headers` (no `_redirects` or GitHub `404.html`); `wrangler.toml`
 uploads `dist/` as Worker Static Assets with `not_found_handling =
-"single-page-application"`. Workers Builds sets `WORKERS_CI=1` automatically and runs
-`npx wrangler deploy`. `SITE_URL` must be set as a build variable to the Worker URL or
-custom domain.
+"single-page-application"`. `worker/index.ts` runs first (`run_worker_first = true`) to
+redirect HTTP, `www.snfragranceworld.com` and the legacy `workers.dev` hostname to
+`https://snfragranceworld.com/` before serving assets through the `ASSETS` binding.
+Workers Builds sets `WORKERS_CI=1` automatically and runs `npx wrangler deploy`.
+`SITE_URL` must be set as a build variable to `https://snfragranceworld.com/` for
+production.
 
 A Cloudflare Pages build is also supported: `CF_PAGES=1 BASE_PATH=/ SITE_URL=https://s-n-fragrance-world.pages.dev/ npm run build`
 emits `_redirects` and `_headers`.
@@ -91,14 +94,14 @@ are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 | Path                    | Page                                                                                                                                            |
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`                     | Home: hero, welcome, collections, featured fragrances, why S & N, active offer, story, wholesale teaser, reviews, CTA                           |
+| `/`                     | Home: hero, welcome, collections, featured fragrances, why S & N, active offer, story, founders teaser, wholesale teaser, reviews, CTA          |
 | `/shop`                 | All fragrances, filterable by audience, collection, size and budget, with search and sort (state kept in the URL)                               |
 | `/fragrance/:productId` | Product detail: photo or illustrated bottle, size selector, live price, multi-buy hint, add to order, direct WhatsApp order, related fragrances |
 | `/collections`          | Curated audience, mood and occasion collections                                                                                                 |
 | `/sizes-prices`         | Size guide, price table, multi-buy bundles, 50ml price notice                                                                                   |
 | `/offers`               | Live promotions (date-driven) and standing multi-buy offers                                                                                     |
 | `/wholesale`            | Wholesale price list, Bronze/Silver/Gold reseller starter kits, suggested resale prices, payment and delivery notes                             |
-| `/about`                | Brand story and approach                                                                                                                        |
+| `/about`                | Brand story, approach and founders/partner team (`#team`)                                                                                       |
 | `/contact`              | Contact channels, delivery, pickup point, payment details, FAQ (`#delivery`, `#payment`, `#faq`), inquiry form                                  |
 | `/order`                | Order review: edit quantities, delivery or pickup, validation, WhatsApp message preview, send, sent state                                       |
 | `*`                     | Not found                                                                                                                                       |
@@ -136,6 +139,7 @@ Almost everything the business changes day to day is plain data — no component
 | Phone numbers, WhatsApp number, delivery fees, pickup, payment, socials, FAQ | `src/data/config.ts`                         |
 | Wholesale price list, starter-kit packages, suggested resale prices          | `src/data/wholesale.ts`                      |
 | Collection names/descriptions/visibility                                     | `src/data/collections.ts`                    |
+| Founder/partner bios, roles, stats and portraits                             | `src/data/founders.ts`, `src/data/images.ts` |
 | Which product photo to use (or none, for the illustrated bottle)             | `src/data/images.ts`                         |
 | Colours, fonts, tokens                                                       | `src/styles/index.css`                       |
 
@@ -169,12 +173,12 @@ Workers → Import a repository). Settings:
 - **Deploy command:** `npx wrangler deploy`
 - **Root directory:** `/`
 - **Build variables:** `NODE_VERSION=22`, `BASE_PATH=/`,
-  `SITE_URL=https://s-n-fragrance-world.<your-subdomain>.workers.dev/` (or your custom
-  domain)
+  `SITE_URL=https://snfragranceworld.com/`
 
 `wrangler.toml` uploads `dist/` as Static Assets with
-`not_found_handling = "single-page-application"` for SPA routing, and the post-build emits
-`_headers` for caching and security. Cloudflare builds every push to `main` and serves
+`not_found_handling = "single-page-application"` for SPA routing, `worker/index.ts`
+handles canonical-host redirects, and the post-build emits `_headers` for caching and
+security. Cloudflare builds every push to `main` and serves
 the site from its Douala PoP; no GitHub Actions workflow or secrets are needed. A classic
 Cloudflare Pages project is also supported (`CF_PAGES=1`, `_redirects`). Step-by-step
 instructions and the CLI alternative are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) §5.1.

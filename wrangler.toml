@@ -1,19 +1,20 @@
 # Cloudflare Workers with Static Assets configuration.
 #
 # Used by the Workers Builds deploy command (`npx wrangler deploy`), which is
-# Cloudflare's current Git-connected flow for static sites. The Worker name
-# determines the free `*.workers.dev` address:
-#   https://s-n-fragrance-world.<your-subdomain>.workers.dev
+# Cloudflare's current Git-connected flow for static sites.
 #
-# Set the Workers Builds variable `SITE_URL` to https://snfragranceworld.com/
-# so canonical, Open Graph, JSON-LD and sitemap URLs use the custom domain.
-# The post-build also defaults to this domain if SITE_URL is not set.
-#
-# If the name is already taken, choose a unique name here and set `SITE_URL`
-# to the matching Worker URL in the Cloudflare build settings.
+# Production canonical origin: https://snfragranceworld.com/
+# `worker/index.ts` redirects HTTP, www and the legacy workers.dev hostname to
+# the apex HTTPS domain before static assets are served. `SITE_URL` in Workers
+# Builds should stay https://snfragranceworld.com/ so canonical, Open Graph,
+# JSON-LD, sitemap and robots URLs use the custom domain (the post-build
+# defaults to it if SITE_URL is unset).
 name = "s-n-fragrance-world"
+main = "worker/index.ts"
 compatibility_date = "2026-12-19"
 
 [assets]
 directory = "./dist"
+binding = "ASSETS"
 not_found_handling = "single-page-application"
+run_worker_first = true

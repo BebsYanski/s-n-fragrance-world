@@ -74,9 +74,9 @@ recreated as a component library with Tailwind v4 tokens
 | Order flow | Sanitised localStorage store (`sn-order-v1`), drawer, `/order` review with validation, preview, sent state and `wa.me` hand-off. No seeded data. |
 | Product page | Real Not Found fallback, size/qty selection, multi-buy hint, upcoming price notice, direct WhatsApp order, related products, illustrated fallback for photo-less products. |
 | Content pages | Collections, Sizes & Prices, Special Offers (live expiry), Wholesale & Starter Kits, About, Contact (delivery/payment/FAQ anchors), Home sections (incl. wholesale teaser), Google review invitation, honest online-only messaging. |
-| SEO / metadata | `index.html` meta, Open Graph/Twitter, JSON-LD `OnlineStore`, `usePageMeta` per route, `og-image.jpg`, icons, manifest, generated `sitemap.xml` (40 URLs) and `robots.txt`. |
+| SEO / metadata | `index.html` meta, Open Graph/Twitter, JSON-LD `OnlineStore`, `usePageMeta` per route, `og-image.jpg`, icons, manifest, generated `sitemap.xml` (34 canonical URLs at 30 Dec 2026) and `robots.txt`. |
 | Hosting | `scripts/postbuild.mjs` (URL injection, Workers/Pages/GitHub Pages fallback, sitemap, robots), Cloudflare Workers Builds (primary), GitHub Actions CI and Pages deploy workflows, base-path-safe assets. |
-| Quality | ESLint 9 flat config, Prettier, strict TypeScript, Vitest with 33 tests, headless-Chrome QA sweeps. |
+| Quality | ESLint 9 flat config, Prettier, strict TypeScript, Vitest (44 tests at 30 Dec 2026), headless-Chrome QA sweeps. |
 | Documentation | This `docs/` set and a new root README. |
 
 ### Discarded
@@ -89,7 +89,7 @@ recreated as a component library with Tailwind v4 tokens
   seeding, `getProduct(...)!` non-null assertion, prop-drilled pseudo-router.
 - Unoptimised image folder at repository root (`Images/` was moved to
   `assets/source-images/`).
-- Unused images: only 38 optimised WebP assets are deployed (see
+- Unused images: only 40 optimised WebP assets are deployed (see
   [CONTENT_AND_ASSETS.md](CONTENT_AND_ASSETS.md)).
 
 ---
@@ -109,7 +109,7 @@ recreated as a component library with Tailwind v4 tokens
 | Business accuracy | Online-only wording and “Pickup point only — we do not have a walk-in store” across pickup areas and FAQ; MTN merchant code and Orange details transcribed; catalogue disclaimer added; review link used instead of fake testimonials. | `src/data/config.ts`, pages |
 | Missing engineering setup | Strict TS, ESLint, Prettier, Vitest, CI + deploy workflows, Node engines pinned; zero `npm audit` vulnerabilities. | `package.json`, `eslint.config.js`, `tsconfig.json`, `.github/workflows/**` |
 | Missing SEO infrastructure | `index.html` meta + JSON-LD, per-route titles/descriptions, `og-image.jpg`, icons/manifest, sitemap/robots from post-build. | `index.html`, `src/lib/seo.ts`, `scripts/postbuild.mjs` |
-| Huge/unoptimised originals | 87 source files archived in `assets/source-images/` (≈ 23 MB; the 7.4 MB wholesale PDF was recompressed to 233 KB for Git transport, not deployed); 38 WebP images in `public/images/` (≈ 3.2 MB) at display-appropriate dimensions; metadata stripped. | `assets/source-images/**`, `public/images/**` |
+| Huge/unoptimised originals | 87 source files archived in `assets/source-images/` (≈ 23 MB; the 7.4 MB wholesale PDF was recompressed to 233 KB for Git transport, not deployed); 40 WebP images in `public/images/` (≈ 3.3 MB) at display-appropriate dimensions; metadata stripped. | `assets/source-images/**`, `public/images/**` |
 
 Additional issues found during QA and fixed in the rebuild:
 
@@ -150,7 +150,7 @@ Additional issues found during QA and fixed in the rebuild:
 | `npm run format` | Pass |
 | `npm test` | 33/33 pass (including 5 wholesale tests added 28 Dec 2026) |
 | `npm audit` | 0 vulnerabilities |
-| `npm run build` | Pass; Workers-mode build with sitemap 40 URLs and `_headers` (default/Pages/GitHub Pages modes also verified) |
+| `npm run build` | Pass; Workers-mode build with sitemap 34 canonical URLs and `_headers` (default/Pages/GitHub Pages modes also verified) |
 | Route sweep (13 routes × desktop 1440×900 + mobile 390×844, re-run 28 Dec 2026) | No console errors, broken images or horizontal overflow; correct titles/headings |
 | Interaction flows (61 checks A–G) | All passed (cart/pricing, order flow, filters/URL, product detail, mobile overlays, contact/FAQ/anchors, persistence, offers/sizes) |
 | Sub-path build `/s-n-fragrance-world/` + Pages-like 404 fallback | Direct deep links, query URLs, anchors, unknown path and client-side navigation all pass |

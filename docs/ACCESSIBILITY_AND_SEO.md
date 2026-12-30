@@ -176,7 +176,10 @@ site generator) — see [LIMITATIONS_AND_ROADMAP.md](LIMITATIONS_AND_ROADMAP.md)
 - `name` “S & N Fragrance World”, `alternateName` “S&N Fragrance World”,
   `slogan` “Creating Memories That Last”;
 - `description`, `url` (`__SITE_URL__`), `image` (og image), `logo` (512 icon);
-- `telephone` `["+237652279222","+237680244748"]`;
+- `foundingDate` `"2025-12-12"`, `founder` (Person: Melvis Yome Orenge Sakwe, jobTitle
+  Founder, `alumniOf` University of Buea, founder portrait) and `member` (founder plus
+  Bebongnchu Yannick Nkwetta, Business & Finance Partner, with portrait images);
+- `telephone` `["+237652279222","+237680244748","+237694695314"]`;
 - `priceRange` `"2,000–13,000 FCFA"`, `currenciesAccepted` `"XAF"`,
   `paymentAccepted` `"MTN Mobile Money, Orange Money"`;
 - `areaServed` Cameroon; `address` PostalAddress locality Buea, region South-West,
@@ -192,17 +195,25 @@ no fake `AggregateRating` or reviews. Keep the JSON-LD values in sync with `site
 
 - **`robots.txt`** (generated): allows all user agents and points to
   `<siteUrl>sitemap.xml`.
-- **`sitemap.xml`** (generated at build): 40 `<url>` entries — 8 static routes (including
-  `/wholesale`), 26 `/fragrance/<id>` products, 6 curated collection shop URLs; each with
-  `<lastmod>` = build date (UTC), `<changefreq>` and `<priority>` (home 1.0, shop 0.9,
-  collections/offers 0.8, sizes/wholesale 0.7, contact 0.6, products 0.6, curated
-  collections 0.5, about 0.5). Audience
-  filters are excluded (duplicates of shop subsets and query URLs); curated collections
-  are included because they are distinct browse intents.
+- **`sitemap.xml`** (generated at build): 34 `<url>` entries — 8 canonical static routes
+  (`/`, `/shop`, `/collections`, `/sizes-prices`, `/offers`, `/wholesale`, `/about`,
+  `/contact`) and 26 `/fragrance/<id>` products; each with `<lastmod>` = build date (UTC),
+  `<changefreq>` and `<priority>` (home 1.0, shop 0.9, collections/offers 0.8,
+  sizes/wholesale 0.7, contact 0.6, products 0.6, about 0.5). Filtered/search shop query
+  URLs (audience, collection, sort, search) are excluded because `usePageMeta`
+  canonicalizes them to `/shop`, so listing them would submit duplicates whose declared
+  canonical differs.
+- **Canonical origin and redirects:** `https://snfragranceworld.com/` is the single
+  canonical origin in HTML, Open Graph, JSON-LD, sitemap and robots. On Cloudflare
+  Workers, `worker/index.ts` returns **301** redirects to the same path/query on the
+  apex for plain HTTP, `www.snfragranceworld.com` and the legacy `workers.dev` hostname;
+  `usePageMeta` keeps `<link rel="canonical">` and `og:url` route-aware and strips query
+  strings/hashes so filtered shop views point to `/shop`.
 - **SPA deep links:** On Cloudflare Workers (recommended), Static Assets serves
   `index.html` with **HTTP 200** at the original URL for routes without a matching file;
-  Cloudflare Pages uses `_redirects` for the same result. The shared HTML shell still
-  carries the home-page static meta, with per-route titles/descriptions applied by React.
+  Cloudflare Pages uses `_redirects` for the same result. The shared HTML shell carries
+  the home-page static meta, with per-route titles/descriptions/canonical applied by
+  React after mount (non-JS social scrapers still see the static home tags — see §2.2).
   On the GitHub Pages fallback, `404.html` resolves client-side routing;
   see [DEPLOYMENT.md](DEPLOYMENT.md) §4 for the trade-off (first hit returns HTTP 404
   status with the app HTML).

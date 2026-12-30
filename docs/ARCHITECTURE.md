@@ -80,9 +80,9 @@ user-initiated navigation to WhatsApp.
 | Motion | framer-motion 11 | Entrance reveals, drawer/menu/sheet transitions, badge pop. |
 | Icons | lucide-react | Tree-shaken SVG icons. |
 | Fonts | `@fontsource/cormorant-garamond`, `@fontsource/jost` (latin subsets) | Bundled WOFF2, no Google Fonts requests. |
-| Unit tests | Vitest 5 (node environment) | Pricing, WhatsApp and wholesale/starter-kit tests (33 tests). |
+| Unit tests | Vitest 5 (node environment) | Pricing, WhatsApp, wholesale/starter-kit, founder data, route canonical and edge-redirect tests (44 tests). |
 | Quality | ESLint 9 (flat config), typescript-eslint, react-hooks, react-refresh; Prettier 3 | Zero warnings policy. |
-| Hosting | Cloudflare Workers Static Assets (recommended); GitHub Pages (fallback) | Static files from `dist/`. Workers Builds deploys via `wrangler deploy` with `_headers` + `wrangler.toml` SPA fallback and serves from a Douala PoP; GitHub Pages uses Actions + `404.html`. |
+| Hosting | Cloudflare Workers Static Assets (recommended); GitHub Pages (fallback) | Static files from `dist/`. Workers Builds deploys via `wrangler deploy` with `_headers`, `wrangler.toml` SPA fallback and `worker/index.ts` canonical-host redirects; served from a Douala PoP at `https://snfragranceworld.com/`. GitHub Pages uses Actions + `404.html`. |
 
 ## 4. Repository layout
 
@@ -92,14 +92,16 @@ user-initiated navigation to WhatsApp.
 │   ├── ci.yml                    # PR/push quality gate
 │   └── deploy.yml                # Build + deploy to GitHub Pages on main
 ├── assets/source-images/         # 87 business source files: photos/flyers + wholesale assets (archive; not deployed)
+├── assets/management/            # 2 supplied founder/partner portraits + bios (archive; not deployed)
 ├── docs/                         # This documentation set + reference screenshots
 ├── public/                       # Copied verbatim to dist/ by Vite
-│   ├── images/                   # 38 optimised WebP images (hero, products, collections, gallery, wholesale flyers…)
+│   ├── images/                   # 40 optimised WebP images (hero, products, collections, gallery, founders, wholesale flyers…)
 │   ├── icons/                    # PWA icons 192/512
 │   ├── favicon.*, apple-touch-icon.png
 │   ├── og-image.jpg              # 1200×630 social preview
 │   └── site.webmanifest
 ├── scripts/postbuild.mjs         # SPA fallback, sitemap, robots, URL replacement
+├── worker/index.ts               # Cloudflare Worker entrypoint: 301 HTTP/www/legacy hosts → apex, else ASSETS
 ├── src/
 │   ├── main.tsx                  # Font imports, CSS, React root
 │   ├── App.tsx                   # Router, routes, ScrollManager
@@ -110,22 +112,26 @@ user-initiated navigation to WhatsApp.
 │   │   ├── promotions.ts         # PROMOTIONS (dated, optional cart rules)
 │   │   ├── config.ts             # siteConfig: business facts, delivery, pickup, payment, FAQ
 │   │   ├── wholesale.ts          # wholesale price list, starter kits, suggested resale plan (pure data)
+│   │   ├── founders.ts           # founder/partner profiles, portraits, roles, stats (from supplied writeups)
+│   │   ├── founders.test.ts      # profile/copy/portrait existence tests
 │   │   └── images.ts             # IMAGES manifest, asset() base-path resolver, productImage()
 │   ├── lib/
 │   │   ├── pricing.ts            # today(), priceFor(), promoStatus(), cartTotals(), fcfa(), dates
 │   │   ├── cart.ts               # localStorage-backed external store + useCart()
 │   │   ├── whatsapp.ts           # buildOrderMessage(), whatsappLink(), quickMessage()
-│   │   ├── seo.ts                # usePageMeta(), default title/description constants
+│   │   ├── seo.ts                # usePageMeta() route title/description/canonical/OG; seo.test.ts
+│   │   ├── canonical.ts          # canonical origin + legacy-host redirect rules; canonical.test.ts
 │   │   ├── navigation.ts         # NAV_ITEMS and shop link builders
 │   │   ├── buttonStyles.ts       # buttonClass() variants/sizes
 │   │   ├── pricing.test.ts       # 21 unit tests
 │   │   ├── whatsapp.test.ts      # 7 unit tests
-│   │   └── wholesale.test.ts     # 5 unit tests
+│   │   ├── wholesale.test.ts     # 5 unit tests
+│   │   └── seo.test.ts           # route canonical/meta tests
 │   ├── components/               # Shared UI (layout, cards, buttons, dialog-like overlays)
 │   └── pages/
-│       ├── Home.tsx + home/*.tsx # Home sections (incl. WholesaleTeaser.tsx)
+│       ├── Home.tsx + home/*.tsx # Home sections (incl. FoundersTeaser.tsx, WholesaleTeaser.tsx)
 │       ├── Shop.tsx, ProductDetail.tsx, Collections.tsx, SizesPrices.tsx,
-│       ├── SpecialOffers.tsx, Wholesale.tsx, AboutUs.tsx, ContactDelivery.tsx, OrderReview.tsx, NotFound.tsx
+│       ├── SpecialOffers.tsx, Wholesale.tsx, AboutUs.tsx (#team), ContactDelivery.tsx, OrderReview.tsx, NotFound.tsx
 ├── index.html                    # HTML shell, SEO meta, JSON-LD, SPA restore script, noscript
 ├── vite.config.ts                # base from BASE_PATH, react + tailwind plugins, vitest config
 ├── eslint.config.js, .prettierrc.json, tsconfig.json, package.json
@@ -143,7 +149,8 @@ user-initiated navigation to WhatsApp.
 | `promotions.ts` | Dated promotional campaigns, deals, optional cart rule, terms. | `PROMOTIONS` |
 | `config.ts` | Business identity, contacts, social links, review URL, delivery zones/terms, pickup point, payment methods, product facts/cautions, catalogue notice, testimonials, FAQ. | `siteConfig` |
 | `wholesale.ts` | Wholesale price list, oil-without-bottles note, reseller unit buying/suggested selling prices, starter-kit packages and resale/margin helpers, wholesale Mobile Money details (pure, no imports). | `WHOLESALE_PRICE_LIST`, `RESELLER_UNIT_PRICES`, `STARTER_KITS`, `WHOLESALE_PAYMENT`, `starterKitResaleValue`, `starterKitProjectedMargin` |
-| `images.ts` | Resolves public asset paths against `BASE_URL`; keeps product photo mapping separate from catalogue. | `IMAGES`, `asset`, `productImage` |
+| `founders.ts` | Founder/partner profiles, roles, supplied bios, leader milestones, portrait paths/dimensions/alt text. | `FOUNDERS`, `Founder` |
+| `images.ts` | Resolves public asset paths against `BASE_URL`; keeps product photo and founder portrait mapping separate from catalogue. | `IMAGES`, `asset`, `productImage` |
 
 Why `catalog.ts` has no imports: the sitemap generator needs product ids and collection
 tags at build time, and keeping the file free of imports lets Node 22 execute it directly
@@ -157,7 +164,8 @@ via type stripping without a separate build step. Image paths would pull in
 | `pricing.ts` | Clock (`today`), money formatting (`fcfa`), dated prices (`priceFor`, `upcomingPrice`, `lowestPrice`), promotions (`promoStatus`, `livePromotions`, `featuredPromotion`, `daysLeft`, `formatDate`, `formatRange`), cart totals (`cartTotals` with per-size DP, `multiBuySaving`). |
 | `cart.ts` | Minimal external store for the order selection with `localStorage` persistence, schema validation (`sanitise`), quantity clamping (1–99), drawer open state, and `useCart()` via `useSyncExternalStore`. |
 | `whatsapp.ts` | Builds the order message text (`buildOrderMessage`), `wa.me` link (`whatsappLink`) and quick chat links (`quickMessage`). Reuses `cartTotals`/`priceFor` so the message matches the UI. |
-| `seo.ts` | `usePageMeta(title, description, { isHome })` updates `document.title` and the meta description on route changes; exports homepage title and suffix. |
+| `seo.ts` | `usePageMeta(title, description, { isHome })` updates `document.title`, meta description, canonical (`canonicalPageUrl`, query/hash stripped), OG/Twitter title/description/URL on route changes; exports homepage title and suffix. |
+| `canonical.ts` | Canonical origin (`https://snfragranceworld.com`), legacy hosts and `canonicalRedirectUrl()` used by the Worker entrypoint and tests. |
 | `navigation.ts` | Header/footer navigation items and shop URL builders. |
 | `buttonStyles.ts` | Shared button classes (`gold`, `ink`, `outline-light`, `outline-dark`, `whatsapp` variants × `sm`/`md`/`lg` sizes) usable on `<Link>`, `<a>`, `<button>`. |
 
@@ -183,14 +191,14 @@ via type stripping without a separate build step. Image paths would pull in
 
 | Page | File(s) | Notes |
 | --- | --- | --- |
-| Home | `Home.tsx`, `home/{Hero,Welcome,CollectionsRow,Featured,WhyUs,OffersBand,Story,WholesaleTeaser,Testimonials,FinalCta}.tsx` | Each section is its own component; Home composes them and sets SEO. `WholesaleTeaser` links to `/wholesale`. |
+| Home | `Home.tsx`, `home/{Hero,Welcome,CollectionsRow,Featured,WhyUs,OffersBand,Story,FoundersTeaser,WholesaleTeaser,Testimonials,FinalCta}.tsx` | Each section is its own component; Home composes them and sets SEO. `FoundersTeaser` links to `/about#team`; `WholesaleTeaser` links to `/wholesale`. |
 | Shop | `Shop.tsx` | URL-driven audience/collection/search/sort; local size/budget filters; desktop sidebar and mobile filter sheet share one `FilterPanel`. |
 | Product detail | `ProductDetail.tsx` | Resolves `:productId`, shows Not Found fallback, manages selected size/qty, STICKY mobile add bar, related products. |
 | Collections | `Collections.tsx` | Grouped by kind from `COLLECTIONS`. |
 | Sizes & prices | `SizesPrices.tsx` | Size cards, interactive table, multi-buy section. |
 | Special offers | `SpecialOffers.tsx` | Lead active promo (inline flyer on mobile, right-half artwork on desktop), upcoming promos, standing offers, link to wholesale. |
 | Wholesale | `Wholesale.tsx` | Wholesale price list, flyer images, Bronze/Silver/Gold starter kits, suggested resale table, wholesale Mobile Money and delivery notes; all actions open WhatsApp with pre-filled messages. |
-| About | `AboutUs.tsx` | Editorial sections array, photos, CTA band. |
+| About | `AboutUs.tsx` | Editorial sections array, wide photo, `#team` founder/partner profiles with bios and stats, CTA band. |
 | Contact | `ContactDelivery.tsx` | Contact cards, `#delivery`, `#payment`, `#faq` accordion, WhatsApp inquiry form. |
 | Order review | `OrderReview.tsx` | Empty state, editable lines, delivery/pickup details, validation, preview, send, sent state. |
 | Not found | `NotFound.tsx` | Friendly 404 inside the shell. |
@@ -205,10 +213,13 @@ via type stripping without a separate build step. Image paths would pull in
   does not react to search-param changes, so filtering the shop does not jump the page.
 - Unknown routes render `NotFound` inside the normal shell.
 - On **Cloudflare Workers** (recommended host), `wrangler.toml` sets
-  `[assets] not_found_handling = "single-page-application"`; any path that does not match
-  a static asset returns `index.html` with HTTP 200 at the original URL, and React Router
-  renders the matching route (or `NotFound` for an unknown path) without any URL
-  rewriting. Cloudflare Pages alternatively uses `_redirects` (`/* /index.html 200`).
+  `[assets] not_found_handling = "single-page-application"` and `run_worker_first = true`
+  with `main = "worker/index.ts"`. The Worker 301-redirects HTTP, `www` and the legacy
+  `workers.dev` host to `https://snfragranceworld.com/` (preserving path/query), then
+  delegates canonical requests to the `ASSETS` binding. Any path that does not match a
+  static asset returns `index.html` with HTTP 200 at the original URL, and React Router
+  renders the matching route (or `NotFound`) without URL rewriting. Cloudflare Pages
+  alternatively uses `_redirects` (`/* /index.html 200`).
 - On **GitHub Pages** (fallback), a deep link such as
   `/s-n-fragrance-world/fragrance/oud-dove` hits the host's 404 response, which returns
   `404.html`. Its inline script rewrites the URL to
@@ -267,24 +278,24 @@ npm run build
   └─ node scripts/postbuild.mjs
         ├─ replaceAll('__SITE_URL__', SITE_URL) in dist/index.html
         ├─ Cloudflare Workers (WORKERS_CI=1): write dist/_headers only
-        │  (SPA fallback from wrangler.toml [assets] not_found_handling)
+        │  (SPA fallback + canonical redirects via worker/index.ts + wrangler.toml)
         ├─ Cloudflare Pages (CF_PAGES=1): write dist/_redirects + dist/_headers
         │  GitHub Pages (default): write dist/404.html (redirect script before <head>)
         ├─ write dist/robots.txt (points to sitemap)
         └─ import src/data/catalog.ts → write dist/sitemap.xml
 ```
 
-- **Sitemap contents (40 URLs):** 8 static routes (`/`, `/shop`, `/collections`,
-  `/sizes-prices`, `/offers`, `/wholesale`, `/about`, `/contact`), 26 product pages
-  (`/fragrance/<id>`), and 6 curated collection shop URLs
-  (`/shop?collection=everyday|special-occasions|gifts|fresh-clean|sweet-sensual|bold-intense`).
-  `lastmod` is the build date. `changelog`/priority are sensible defaults.
+- **Sitemap contents (34 URLs):** 8 canonical static routes (`/`, `/shop`, `/collections`,
+  `/sizes-prices`, `/offers`, `/wholesale`, `/about`, `/contact`) and 26 product pages
+  (`/fragrance/<id>`). Filtered/search shop query URLs are excluded because they
+  canonicalize to `/shop`. `lastmod` is the build date; `changefreq`/priority are sensible
+  defaults.
 - **Environment variables:**
   - `BASE_PATH` — defaults to `/` (used by Vite and postbuild).
-  - `SITE_URL` — defaults to `https://bebsyanski.github.io/s-n-fragrance-world/`, or to
-    `CF_PAGES_URL` on Cloudflare Pages (Workers Builds has no deployment URL variable, so
-    set it explicitly); normalised to have a protocol and trailing slash; a warning is
-    emitted if omitted on Workers or if its path does not start with `BASE_PATH`.
+  - `SITE_URL` — defaults to `https://bebsyanski.github.io/s-n-fragrance-world/` for
+    GitHub Pages, `https://snfragranceworld.com/` for Workers Builds, or `CF_PAGES_URL`
+    for Cloudflare Pages; normalised to have a protocol and trailing slash; a warning is
+    emitted if its path does not start with `BASE_PATH`.
   - `WORKERS_CI=1` (injected by Cloudflare Workers Builds) — writes `_headers` only and
     relies on `wrangler.toml` for SPA routing.
   - `CF_PAGES=1` (injected by Cloudflare Pages) / `HOSTING=cloudflare-workers` or
@@ -297,11 +308,12 @@ npm run build
 
 - **Recommended host:** Cloudflare Workers with Static Assets, connected to the same
   GitHub repository through **Workers Builds** (build command `npm run build`, deploy
-  command `npx wrangler deploy`, `BASE_PATH=/`, `SITE_URL` set to the Worker URL or
-  custom domain). `wrangler.toml` uploads `dist/` with
-  `not_found_handling = "single-page-application"`. Cloudflare has a Douala PoP with
-  local peering, which is more reliable than Fastly/GitHub Pages on some Cameroonian
-  mobile networks. See [DEPLOYMENT.md](DEPLOYMENT.md) §0 and §5.1.
+  command `npx wrangler deploy`, `BASE_PATH=/`, `SITE_URL=https://snfragranceworld.com/`).
+  `wrangler.toml` uploads `dist/` with `not_found_handling = "single-page-application"`
+  and `worker/index.ts` handles canonical-host/HTTPS redirects. Live at
+  `https://snfragranceworld.com/`; Cloudflare has a Douala PoP with local peering, which
+  is more reliable than Fastly/GitHub Pages on some Cameroonian mobile networks. See
+  [DEPLOYMENT.md](DEPLOYMENT.md) §0 and §5.1.
 - **Alternative Cloudflare host:** Pages (`CF_PAGES=1`) with `_redirects`/`_headers` at
   `https://s-n-fragrance-world.pages.dev/`.
 - **Fallback host:** GitHub Pages, project site for `BebsYanski/s-n-fragrance-world` →
@@ -309,9 +321,11 @@ npm run build
 - **Workflows:** `ci.yml` (typecheck, lint, format check, test, build on PRs and pushes
   to `main`) and `deploy.yml` (typecheck, lint, test, build with derived base/site URL,
   upload Pages artifact, deploy). Details in [DEPLOYMENT.md](DEPLOYMENT.md).
-- **SPA routing:** Workers Static Assets uses `wrangler.toml`
+- **SPA routing and canonical host:** Workers runs `worker/index.ts` first, which
+  301-redirects HTTP/`www`/legacy `workers.dev` requests to the canonical apex, then
+  fetches from `ASSETS`; Workers Static Assets uses `wrangler.toml`
   (`[assets] not_found_handling = "single-page-application"`) and returns HTTP 200 with
-  `index.html` for deep links; Pages uses `dist/_redirects` (`/* /index.html 200`).
+  `index.html` for deep links. Pages uses `dist/_redirects` (`/* /index.html 200`).
   GitHub Pages ignores `_redirects` and uses `dist/404.html` with a redirect script
   because it has no server-side rewrites.
 - **Caching:** Vite fingerprints JS/CSS in `assets/`; Cloudflare `_headers` sets
@@ -324,7 +338,7 @@ npm run build
   catalogue data is small (26 products).
 - The single HTML file carries SEO metadata and JSON-LD so crawlers and link previews see
   content without executing JavaScript.
-- Images: 38 WebP files totalling ≈ 3.2 MB, with responsive display sizes; hero and
+- Images: 40 WebP files totalling ≈ 3.3 MB, with responsive display sizes; hero and
   above-the-fold imagery load eagerly, the rest use `loading="lazy" decoding="async"`.
   Product/collection photos are pre-resized (≈ 700–900 px wide; hero 1600 px).
 - Fonts: latin-only WOFF2 weights (6 Cormorant Garamond, 4 Jost) imported in `main.tsx`;
