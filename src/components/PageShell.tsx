@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { SiteHeader } from './SiteHeader'
 import { SiteFooter } from './SiteFooter'
+import { ScrollProgress } from './ScrollProgress'
 import { CartDrawer } from './CartDrawer'
 import { VisitorOfferBar } from './VisitorOfferBar'
 import { WhatsAppFab } from './WhatsAppFab'
@@ -30,6 +31,7 @@ export function PageShell({
 
   return (
     <div className={`min-h-screen bg-ivory font-sans text-ink ${showBar || reserveBottom ? 'pb-[72px] md:pb-0' : ''}`}>
+      <ScrollProgress />
       <a
         href="#main"
         className="sr-only z-[60] bg-gold px-4 py-2 text-xs font-medium uppercase tracking-[0.16em] text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4"

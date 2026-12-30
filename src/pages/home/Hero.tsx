@@ -59,12 +59,15 @@ export function Hero() {
           </div>
         </div>
 
-        <div className="relative min-h-[300px] sm:min-h-[420px] lg:min-h-[680px]">
-          <img
+        <div className="relative min-h-[300px] overflow-hidden sm:min-h-[420px] lg:min-h-[680px]">
+          <motion.img
             src={IMAGES.hero}
             alt="Three 50ml S & N Fragrance World textured glass perfume oil bottles with gold caps on a wooden table"
             className="absolute inset-0 size-full object-cover"
             decoding="async"
+            initial={reduce ? false : { scale: 1.06 }}
+            animate={{ scale: 1 }}
+            transition={reduce ? { duration: 0 } : { duration: 1.2, ease: [0.23, 1, 0.32, 1] }}
           />
           <div
             className="absolute inset-0 bg-gradient-to-t from-ink/55 via-transparent to-transparent lg:bg-gradient-to-r lg:from-ink lg:via-ink/10 lg:to-transparent"
