@@ -168,9 +168,14 @@ export default function ContactDelivery() {
         <div className="mx-auto grid max-w-[1320px] gap-10 px-5 py-20 sm:px-6 lg:grid-cols-12 lg:px-10 lg:py-28">
           <div className="lg:col-span-4">
             <h2 className="font-serif text-4xl font-medium leading-tight sm:text-5xl">Questions, answered</h2>
-            <Link to="/sizes-prices" className={`${buttonClass('outline-dark')} mt-8`}>
-              See sizes &amp; prices
-            </Link>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link to="/sizes-prices" className={buttonClass('outline-dark')}>
+                See sizes &amp; prices
+              </Link>
+              <Link to="/custom-blends" className={buttonClass('outline-dark')}>
+                Custom blends
+              </Link>
+            </div>
           </div>
           <ul className="border-t border-ink/15 lg:col-span-7 lg:col-start-6">
             {siteConfig.faq.map((f, i) => {
@@ -184,9 +189,11 @@ export default function ContactDelivery() {
                       aria-expanded={open}
                       aria-controls={`faq-panel-${i}`}
                       id={`faq-button-${i}`}
-                      className="flex w-full items-center justify-between gap-6 py-5 text-left"
+                      className="group flex w-full items-center justify-between gap-6 py-5 text-left"
                     >
-                      <span className="font-serif text-xl leading-snug sm:text-2xl">{f.q}</span>
+                      <span className="font-serif text-xl leading-snug transition-colors duration-150 group-hover:text-gold-deep sm:text-2xl">
+                        {f.q}
+                      </span>
                       <Plus
                         className={`size-5 shrink-0 text-gold-deep transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
                           open ? 'rotate-45' : ''
@@ -241,7 +248,7 @@ function InquiryForm() {
   const [msg, setMsg] = useState('')
   const [error, setError] = useState(false)
   const field =
-    'h-12 w-full border border-ink/15 bg-ivory px-4 text-[15px] outline-none transition-colors duration-150 placeholder:text-taupe focus:border-ink'
+    'h-12 w-full border border-ink/15 bg-ivory px-4 text-[15px] outline-none transition-[border-color,box-shadow,background-color] duration-150 placeholder:text-taupe focus:border-ink focus:bg-white focus:ring-1 focus:ring-gold/40'
 
   const submit = (e: FormEvent) => {
     e.preventDefault()

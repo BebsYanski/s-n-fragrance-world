@@ -195,11 +195,12 @@ no fake `AggregateRating` or reviews. Keep the JSON-LD values in sync with `site
 
 - **`robots.txt`** (generated): allows all user agents and points to
   `<siteUrl>sitemap.xml`.
-- **`sitemap.xml`** (generated at build): 34 `<url>` entries — 8 canonical static routes
-  (`/`, `/shop`, `/collections`, `/sizes-prices`, `/offers`, `/wholesale`, `/about`,
-  `/contact`) and 26 `/fragrance/<id>` products; each with `<lastmod>` = build date (UTC),
-  `<changefreq>` and `<priority>` (home 1.0, shop 0.9, collections/offers 0.8,
-  sizes/wholesale 0.7, contact 0.6, products 0.6, about 0.5). Filtered/search shop query
+- **`sitemap.xml`** (generated at build): 35 `<url>` entries — 9 canonical static routes
+  (`/`, `/shop`, `/collections`, `/sizes-prices`, `/offers`, `/custom-blends`,
+  `/wholesale`, `/about`, `/contact`) and 26 `/fragrance/<id>` products; each with
+  `<lastmod>` = build date (UTC), `<changefreq>` and `<priority>` (home 1.0, shop 0.9,
+  collections/offers 0.8, sizes/wholesale/custom-blends 0.7, contact 0.6, products 0.6,
+  about 0.5). Filtered/search shop query
   URLs (audience, collection, sort, search) are excluded because `usePageMeta`
   canonicalizes them to `/shop`, so listing them would submit duplicates whose declared
   canonical differs.

@@ -74,9 +74,9 @@ recreated as a component library with Tailwind v4 tokens
 | Order flow | Sanitised localStorage store (`sn-order-v1`), drawer, `/order` review with validation, preview, sent state and `wa.me` hand-off. No seeded data. |
 | Product page | Real Not Found fallback, size/qty selection, multi-buy hint, upcoming price notice, direct WhatsApp order, related products, illustrated fallback for photo-less products. |
 | Content pages | Collections, Sizes & Prices, Special Offers (live expiry), Wholesale & Starter Kits, About, Contact (delivery/payment/FAQ anchors), Home sections (incl. wholesale teaser), Google review invitation, honest online-only messaging. |
-| SEO / metadata | `index.html` meta, Open Graph/Twitter, JSON-LD `OnlineStore`, `usePageMeta` per route, `og-image.jpg`, icons, manifest, generated `sitemap.xml` (34 canonical URLs at 30 Dec 2026) and `robots.txt`. |
+| SEO / metadata | `index.html` meta, Open Graph/Twitter, JSON-LD `OnlineStore`, `usePageMeta` per route, `og-image.jpg`, icons, manifest, generated `sitemap.xml` (35 canonical URLs at 30 Dec 2026) and `robots.txt`. |
 | Hosting | `scripts/postbuild.mjs` (URL injection, Workers/Pages/GitHub Pages fallback, sitemap, robots), Cloudflare Workers Builds (primary), GitHub Actions CI and Pages deploy workflows, base-path-safe assets. |
-| Quality | ESLint 9 flat config, Prettier, strict TypeScript, Vitest (44 tests at 30 Dec 2026), headless-Chrome QA sweeps. |
+| Quality | ESLint 9 flat config, Prettier, strict TypeScript, Vitest (58 tests at 30 Dec 2026), headless-Chrome QA sweeps. |
 | Documentation | This `docs/` set and a new root README. |
 
 ### Discarded
@@ -150,7 +150,7 @@ Additional issues found during QA and fixed in the rebuild:
 | `npm run format` | Pass |
 | `npm test` | 33/33 pass (including 5 wholesale tests added 28 Dec 2026) |
 | `npm audit` | 0 vulnerabilities |
-| `npm run build` | Pass; Workers-mode build with sitemap 34 canonical URLs and `_headers` (default/Pages/GitHub Pages modes also verified) |
+| `npm run build` | Pass; Workers-mode build with sitemap 35 canonical URLs and `_headers` (default/Pages/GitHub Pages modes also verified) |
 | Route sweep (13 routes × desktop 1440×900 + mobile 390×844, re-run 28 Dec 2026) | No console errors, broken images or horizontal overflow; correct titles/headings |
 | Interaction flows (61 checks A–G) | All passed (cart/pricing, order flow, filters/URL, product detail, mobile overlays, contact/FAQ/anchors, persistence, offers/sizes) |
 | Sub-path build `/s-n-fragrance-world/` + Pages-like 404 fallback | Direct deep links, query URLs, anchors, unknown path and client-side navigation all pass |

@@ -24,10 +24,10 @@ export function ProductCard({ product }: { product: Product }) {
     <article className="group flex h-full flex-col">
       <Link
         to={href}
-        className="relative block aspect-[4/5] w-full overflow-hidden bg-cream"
+        className="product-media relative block aspect-[4/5] w-full overflow-hidden bg-cream"
         aria-label={`View ${product.name}`}
       >
-        <div className="size-full transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.03]">
+        <div className="size-full transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.05]">
           <ProductThumb
             product={product}
             imgClassName="size-full object-cover"
@@ -72,7 +72,7 @@ export function ProductCard({ product }: { product: Product }) {
             <button
               type="button"
               onClick={add}
-              className={`inline-flex h-10 items-center justify-center gap-1.5 px-4 text-[11px] font-medium uppercase tracking-[0.16em] transition-colors duration-150 ${
+              className={`btn-shimmer inline-flex h-10 items-center justify-center gap-1.5 px-4 text-[11px] font-medium uppercase tracking-[0.16em] transition-colors duration-150 active:scale-[0.98] ${
                 added ? 'bg-gold text-ink' : 'bg-ink text-ivory hover:bg-ink-3'
               }`}
             >

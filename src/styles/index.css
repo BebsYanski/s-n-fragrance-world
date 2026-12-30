@@ -76,6 +76,165 @@
   }
 }
 
+/* ------------------------------------------------------------------ */
+/*  Micro-interactions                                                */
+/* ------------------------------------------------------------------ */
+@keyframes btn-sheen {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-18deg);
+  }
+}
+
+@keyframes logo-shine {
+  0%,
+  78% {
+    transform: translateX(-140%) skewX(-16deg);
+  }
+  92%,
+  100% {
+    transform: translateX(240%) skewX(-16deg);
+  }
+}
+
+@keyframes promo-sheen {
+  0%,
+  72% {
+    left: -45%;
+  }
+  100% {
+    left: 120%;
+  }
+}
+
+@keyframes whatsapp-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  70%,
+  100% {
+    transform: scale(1.2);
+    opacity: 0;
+  }
+}
+
+@keyframes product-sheen {
+  0% {
+    transform: translateX(-130%);
+  }
+  100% {
+    transform: translateX(130%);
+  }
+}
+
+@layer components {
+  .btn-shimmer {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-shimmer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 32%, rgba(255, 255, 255, 0.2) 50%, transparent 68%);
+    transform: translateX(-140%) skewX(-18deg);
+    pointer-events: none;
+  }
+
+  @media (hover: hover) {
+    .btn-shimmer:not(:disabled):hover::after {
+      animation: btn-sheen 0.75s var(--ease-luxe);
+    }
+  }
+
+  .logo-shine {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .logo-shine::after {
+    content: '';
+    position: absolute;
+    inset: -30% -10%;
+    background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.18) 50%, transparent 58%);
+    transform: translateX(-140%) skewX(-16deg);
+    animation: logo-shine 9s var(--ease-luxe) 1.5s infinite;
+    pointer-events: none;
+  }
+
+  .promo-bar {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .promo-bar::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 35%;
+    background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+    transform: skewX(-18deg);
+    animation: promo-sheen 6.5s var(--ease-luxe) infinite;
+    pointer-events: none;
+  }
+
+  .product-media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 35%, rgba(251, 248, 242, 0.22) 50%, transparent 65%);
+    transform: translateX(-130%);
+    pointer-events: none;
+  }
+
+  @media (hover: hover) {
+    .group:hover .product-media::after {
+      animation: product-sheen 0.9s var(--ease-luxe);
+    }
+  }
+
+  .whatsapp-fab {
+    box-shadow: 0 12px 30px rgba(22, 19, 15, 0.28);
+    transition:
+      transform 0.2s var(--ease-luxe),
+      background-color 0.2s,
+      box-shadow 0.2s;
+  }
+
+  @media (hover: hover) {
+    .whatsapp-fab:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 34px rgba(22, 19, 15, 0.34);
+    }
+  }
+
+  .whatsapp-fab:active {
+    transform: scale(0.96);
+  }
+
+  .whatsapp-fab-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    border: 1.5px solid rgba(31, 122, 77, 0.55);
+    animation: whatsapp-pulse 2.8s ease-out infinite;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .logo-shine::after,
+    .promo-bar::after,
+    .whatsapp-fab-ring {
+      display: none;
+    }
+  }
+}
+
 @utility no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;

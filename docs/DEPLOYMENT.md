@@ -161,14 +161,14 @@ dist/
 ├── og-image.jpg
 ├── site.webmanifest
 ├── robots.txt
-└── sitemap.xml           # 34 URLs: 8 static (incl. /wholesale, /about) + 26 products (no filtered query URLs)
+└── sitemap.xml           # 35 URLs: 9 static (incl. /custom-blends, /wholesale, /about) + 26 products (no filtered query URLs)
 ```
 
 `npm run build` runs `tsc --noEmit`, `vite build` and `node scripts/postbuild.mjs`. The
 post-build prints a summary line:
 
 ```
-[postbuild] site URL: https://bebsyanski.github.io/s-n-fragrance-world/ · base: /s-n-fragrance-world/ · sitemap entries: 34 · 404 fallback written
+[postbuild] site URL: https://bebsyanski.github.io/s-n-fragrance-world/ · base: /s-n-fragrance-world/ · sitemap entries: 35 · 404 fallback written
 ```
 
 **Cloudflare Workers build (`WORKERS_CI=1`).** `dist/` contains `_headers` (and no
@@ -176,14 +176,14 @@ post-build prints a summary line:
 with SPA fallback from `wrangler.toml`:
 
 ```
-[postbuild] site URL: https://snfragranceworld.com/ · base: / · sitemap entries: 34 · Cloudflare Workers _headers written (SPA fallback + redirects via worker/index.ts + wrangler.toml)
+[postbuild] site URL: https://snfragranceworld.com/ · base: / · sitemap entries: 35 · Cloudflare Workers _headers written (SPA fallback + redirects via worker/index.ts + wrangler.toml)
 ```
 
 **Cloudflare Pages build (`CF_PAGES=1`).** `dist/` contains `_redirects` and `_headers`
 instead of `404.html`, and the injected URLs use the Cloudflare site URL:
 
 ```
-[postbuild] site URL: https://s-n-fragrance-world.pages.dev/ · base: / · sitemap entries: 34 · Cloudflare Pages _redirects/_headers written
+[postbuild] site URL: https://s-n-fragrance-world.pages.dev/ · base: / · sitemap entries: 35 · Cloudflare Pages _redirects/_headers written
 ```
 
 ---
@@ -400,7 +400,7 @@ switches for local testing when the Cloudflare CI variables are not convenient.
    their portraits.
 5. An unknown path (e.g. `…/does-not-exist`) renders the in-app Not Found page with
    HTTP 200 (single-page-application mode).
-6. `…/sitemap.xml` has **34** `<loc>` entries all on `https://snfragranceworld.com/`, and
+6. `…/sitemap.xml` has **35** `<loc>` entries all on `https://snfragranceworld.com/`, and
    `…/robots.txt` points to `https://snfragranceworld.com/sitemap.xml`.
 7. View source: canonical, `og:image`, JSON-LD (`url`, `foundingDate`, `founder`,
    `member` images) contain `https://snfragranceworld.com/` (no `__SITE_URL__`).

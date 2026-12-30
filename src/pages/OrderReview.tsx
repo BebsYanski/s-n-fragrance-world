@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ChevronDown, ChevronLeft, MessageCircle, Star } from 'lucide-react'
+import { Check, ChevronDown, ChevronLeft, MessageCircle, Star } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { PageShell } from '../components/PageShell'
@@ -12,11 +12,13 @@ import { getProduct } from '../data/catalog'
 import { siteConfig } from '../data/config'
 import { cart, useCart } from '../lib/cart'
 import { cartTotals, fcfa } from '../lib/pricing'
+import { applyVisitorDiscount } from '../lib/discounts'
+import { offer, useOffer } from '../lib/offerStore'
 import { buildOrderMessage, whatsappLink } from '../lib/whatsapp'
 import { usePageMeta } from '../lib/seo'
 
 const inputCls =
-  'h-12 w-full border border-ink/15 bg-ivory px-4 text-[15px] outline-none transition-colors duration-150 placeholder:text-taupe focus:border-ink'
+  'h-12 w-full border border-ink/15 bg-ivory px-4 text-[15px] outline-none transition-[border-color,box-shadow,background-color] duration-150 placeholder:text-taupe focus:border-ink focus:bg-white focus:ring-1 focus:ring-gold/40'
 
 export default function OrderReview() {
   usePageMeta(
@@ -25,24 +27,60 @@ export default function OrderReview() {
   )
   const navigate = useNavigate()
   const { lines } = useCart()
+  const { code: offerCode } = useOffer()
 
   const [name, setName] = useState('')
   const [method, setMethod] = useState(siteConfig.delivery.zones[0].id)
   const [location, setLocation] = useState('')
   const [instructions, setInstructions] = useState('')
+  const [offerInput, setOfferInput] = useState('')
+  const [offerError, setOfferError] = useState('')
+  const [offerNotice, setOfferNotice] = useState('')
   const [preview, setPreview] = useState(false)
   const [sent, setSent] = useState(false)
   const [touched, setTouched] = useState(false)
 
   const t = cartTotals(lines)
+  const discount = applyVisitorDiscount(t.subtotal, offerCode)
+  const discountAmount = discount?.amount ?? 0
   const zone = siteConfig.delivery.zones.find((z) => z.id === method)
   const fee = zone?.fee ?? 0
+  const total = t.subtotal - discountAmount + fee
   const needsLocation = method !== 'pickup'
   const locationMissing = needsLocation && !location.trim()
   const message = useMemo(
-    () => buildOrderMessage(lines, { name, location, method, instructions }),
-    [lines, name, location, method, instructions],
+    () => buildOrderMessage(lines, { name, location, method, instructions, discountCode: offerCode }),
+    [lines, name, location, method, instructions, offerCode],
   )
+
+  const applyOffer = () => {
+    const result = offer.claim(offerInput)
+    if (!result.ok) {
+      setOfferNotice('')
+      setOfferError(
+        result.reason === 'invalid'
+          ? "That code isn't recognised. Check the spelling and try again."
+          : "That code isn't active right now.",
+      )
+      return
+    }
+    const applied = applyVisitorDiscount(t.subtotal, result.code)
+    if (!applied) {
+      offer.clear()
+      setOfferNotice('')
+      setOfferError("That code can't be applied to this order yet.")
+      return
+    }
+    setOfferInput('')
+    setOfferError('')
+    setOfferNotice(`Offer ${result.code} applied — ${applied.percent}% off your perfume oils.`)
+  }
+
+  const removeOffer = () => {
+    offer.clear()
+    setOfferError('')
+    setOfferNotice('')
+  }
 
   const send = () => {
     setTouched(true)
@@ -151,6 +189,75 @@ export default function OrderReview() {
                 </ul>
               </section>
 
+              <section aria-labelledby="offer-code" className="border border-ink/10 bg-cream p-5 sm:p-6">
+                <h2 id="offer-code" className="text-[11px] font-medium uppercase tracking-[0.2em] text-gold-deep">
+                  Website offer
+                </h2>
+                {discount ? (
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                    <p className="flex items-center gap-2 text-sm text-ink">
+                      <Check className="size-4 shrink-0 text-whatsapp" aria-hidden />
+                      <span>
+                        <span className="font-medium tracking-[0.06em]">{discount.code}</span> — {discount.title} (
+                        {discount.percent}% off your perfume oils)
+                      </span>
+                    </p>
+                    <button
+                      type="button"
+                      onClick={removeOffer}
+                      className="text-xs uppercase tracking-[0.14em] text-muted underline underline-offset-4 hover:text-ink"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <p className="mt-2 text-sm leading-relaxed text-body">
+                      Have a code from our website or WhatsApp? Apply it to your retail order.
+                    </p>
+                    <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                      <label htmlFor="offer-code-input" className="sr-only">
+                        Website offer code
+                      </label>
+                      <input
+                        id="offer-code-input"
+                        value={offerInput}
+                        onChange={(e) => {
+                          setOfferInput(e.target.value)
+                          setOfferError('')
+                        }}
+                        className={`${inputCls} sm:max-w-xs`}
+                        placeholder="e.g. SNWEB5"
+                        autoCapitalize="characters"
+                        autoComplete="off"
+                        spellCheck={false}
+                        aria-invalid={Boolean(offerError)}
+                        aria-describedby={offerError ? 'offer-error' : undefined}
+                      />
+                      <button type="button" onClick={applyOffer} className={buttonClass('ink', 'md')}>
+                        Apply code
+                      </button>
+                    </div>
+                  </>
+                )}
+                {offerNotice && (
+                  <p role="status" className="mt-2 text-xs text-gold-deep">
+                    {offerNotice}
+                  </p>
+                )}
+                {offerError && (
+                  <p id="offer-error" role="alert" className="mt-2 text-xs text-danger">
+                    {offerError}
+                  </p>
+                )}
+                <p className="mt-3 text-xs leading-relaxed text-muted">
+                  <Link to="/offers#website-offer" className="underline underline-offset-4 hover:text-ink">
+                    Offer terms apply
+                  </Link>{' '}
+                  — retail perfume oils only; delivery is not discounted.
+                </p>
+              </section>
+
               <section aria-labelledby="details" className="space-y-6">
                 <h2 id="details" className="text-[11px] font-medium uppercase tracking-[0.2em] text-gold-deep">
                   Delivery details
@@ -254,6 +361,13 @@ export default function OrderReview() {
                       </ul>
                     </div>
                   )}
+                  {discount && (
+                    <Row
+                      label={`Website offer (${discount.code}, ${discount.percent}%)`}
+                      value={`−${fcfa(discount.amount)}`}
+                      gold
+                    />
+                  )}
                   <Row
                     label={method === 'pickup' ? 'Pickup' : 'Delivery'}
                     value={method === 'pickup' ? 'Free' : fcfa(fee)}
@@ -261,7 +375,7 @@ export default function OrderReview() {
                 </dl>
                 <div className="mt-6 flex items-baseline justify-between border-t border-ivory/15 pt-5">
                   <span className="text-sm">Estimated total</span>
-                  <span className="font-serif text-3xl tabular-nums text-gold-soft">{fcfa(t.subtotal + fee)}</span>
+                  <span className="font-serif text-3xl tabular-nums text-gold-soft">{fcfa(total)}</span>
                 </div>
 
                 <button type="button" onClick={send} className={`${buttonClass('whatsapp', 'lg')} mt-6 w-full`}>
@@ -317,7 +431,7 @@ export default function OrderReview() {
         <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-ivory/10 bg-ink px-4 py-3 text-ivory lg:hidden">
           <div className="min-w-0 flex-1">
             <p className="text-[11px] uppercase tracking-[0.16em] text-gold">Estimated total</p>
-            <p className="font-medium tabular-nums">{fcfa(t.subtotal + fee)}</p>
+            <p className="font-medium tabular-nums">{fcfa(total)}</p>
           </div>
           <button type="button" onClick={send} className={buttonClass('whatsapp', 'md')}>
             <MessageCircle className="size-4" aria-hidden /> Send on WhatsApp

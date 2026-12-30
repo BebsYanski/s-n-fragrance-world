@@ -16,8 +16,8 @@ Pages` run on every push to `main`; CI also runs on pull requests.
 | Types | `npm run typecheck` (`tsc --noEmit`) | Strict TypeScript with `noUnusedLocals`, `noUnusedParameters`; covers `src`, `worker` and `vite.config.ts`. |
 | Lint | `npm run lint` (`eslint .`) | JS/TS recommended rules, React Hooks rules, React Refresh export rule (passes with zero warnings). |
 | Format | `npm run format` (`prettier --check .`, CI only) | Formatting of code, JSON, YAML, Markdown, `index.html`; `.prettierignore` excludes build output, lockfile and generated public assets, `docs` folder. |
-| Unit tests | `npm test` (`vitest run`) | 44 tests: pricing (21), WhatsApp (7), wholesale (5), founders (3), route SEO meta/canonical (4) and Worker redirect rules (5). |
-| Build | `npm run build` | Type-check, Vite production build, post-build (URL replacement, host fallback, sitemap 34 canonical entries, robots). |
+| Unit tests | `npm test` (`vitest run`) | 58 tests: pricing (21), discounts (8), custom-blend messages (4), WhatsApp (9), wholesale (5), founders (3), route SEO/canonical (3) and Worker redirect rules (5). |
+| Build | `npm run build` | Type-check, Vite production build, post-build (URL replacement, host fallback, sitemap 35 canonical entries, robots). |
 | Dependency audit | `npm audit` (manual/periodic, not wired as a failing CI step) | Zero known vulnerabilities (checked 28 Dec 2026). |
 
 Result at release: all gates pass, `npm audit` reports zero vulnerabilities.
@@ -41,11 +41,11 @@ dates around boundaries) so results do not depend on the real clock.
 | `multiBuySaving` | Calculates the saving for a standing offer. |
 | `fcfa` | Formats amounts with thousands separators. |
 
-### 2.2 `src/lib/whatsapp.test.ts` — 7 tests
+### 2.2 `src/lib/whatsapp.test.ts` — 9 tests
 
 | Group | Tests |
 | --- | --- |
-| `buildOrderMessage` | Lists products, sizes, quantities and prices; adds multi-buy savings and delivery to the total; uses the 1,500 FCFA out-of-town fee; explains pickup clearly as a pickup point with no fee; labels optional instructions safely. |
+| `buildOrderMessage` | Lists products, sizes, quantities and prices; adds multi-buy savings and delivery to the total; uses the 1,500 FCFA out-of-town fee; explains pickup clearly as a pickup point with no fee; labels optional instructions safely; includes an active website-offer line, subtotal after offer and discounted total; ignores expired or unknown codes. |
 | Links | Builds an encoded `wa.me` link; prefixes quick messages with the business name. |
 
 ### 2.3 `src/lib/wholesale.test.ts` — 5 tests
@@ -56,18 +56,26 @@ dates around boundaries) so results do not depend on the real clock.
 | Starter kits | Bronze 50,000, Silver 75,000 and Gold 100,000 FCFA with the flyer bottle counts; derived resale values 86,000 / 138,000 / 182,000 and projected margins 36,000 / 63,000 / 82,000 FCFA. |
 | Reseller unit prices | Suggested buying/selling prices for 3–50 ml from the handwritten plan and `suggestedSellingPrice()` lookups. |
 
-### 2.4 `src/data/founders.test.ts` — 3 tests
+### 2.4 `src/lib/discounts.test.ts` — 8 tests
+
+Covers inclusive campaign dates, case-insensitive code normalisation/lookup, featured active campaign and expiry hiding, validation reasons (`invalid`/`upcoming`/`expired`), whole-FCFA percentage calculation, optional minimum subtotal and maximum cap, before/after totals from `applyVisitorDiscount()`, and ignoring unknown/expired/ineligible codes.
+
+### 2.5 `src/lib/customBlend.test.ts` — 4 tests
+
+Checks that the custom-blend WhatsApp message includes all supplied preferences and bottle size, asks for confirmation of price/availability without inventing any FCFA figure, omits empty optional fields, handles an unchosen size in the preview and supports both 30 ml and 50 ml.
+
+### 2.6 `src/data/founders.test.ts` — 3 tests
 
 Checks the two supplied profiles (names and roles), the founder founding date/milestones
 (`12 December 2025`, over 5,000 ml, more than 300 clients) and that each portrait path
 points to an existing 4:5 WebP under `public/` with alt text containing the person's name.
 
-### 2.5 `src/lib/seo.test.ts` — 3 tests
+### 2.7 `src/lib/seo.test.ts` — 3 tests
 
 Checks `canonicalPageUrl()` strips query strings and hashes, removes trailing slashes from
 non-root routes and preserves the root slash with the canonical origin.
 
-### 2.6 `src/lib/canonical.test.ts` — 5 tests
+### 2.8 `src/lib/canonical.test.ts` — 5 tests
 
 Checks `canonicalRedirectUrl()` redirects HTTP apex, `www` and the legacy `workers.dev`
 host to `https://snfragranceworld.com/` preserving path/query, leaves canonical HTTPS
@@ -89,19 +97,40 @@ lazy images and reveal animations, then asserts:
 - no horizontal overflow (`scrollWidth <= clientWidth`),
 - expected page title and `h1`.
 
-**Routes tested (13):** `/`, `/shop`, `/shop?audience=women`, `/fragrance/baccarat-rouge`,
-`/fragrance/vs-sugar-baby` (photo-less product → illustrated fallback), `/collections`,
-`/sizes-prices`, `/offers`, `/wholesale`, `/about`, `/contact`, `/order` (empty state),
-`/nope` (unknown path → Not Found page).
+**Routes tested (13):** `/`, `/shop`, `/fragrance/baccarat-rouge`, `/collections`,
+`/sizes-prices`, `/offers`, `/offers#website-offer`, `/custom-blends`, `/wholesale`,
+`/about`, `/contact`, `/order`, `/does-not-exist` (unknown path → Not Found page). The
+earlier sweep also covered `/shop?audience=women` and `/fragrance/vs-sugar-baby`
+(photo-less product → illustrated fallback).
 
 **Viewports:** desktop 1440×900 and mobile 390×844 (device metrics emulation).
 
-**Result (30 Dec 2026, latest sweep):** 14 routes × 2 viewports (28 checks) passed — 0
+**Result (30 Dec 2026, latest sweep):** 13 routes × 2 viewports (26 checks) passed — 0
 console errors, 0 failed requests, 0 broken images, 0 horizontal overflow, exactly one
-`h1` per page, and route-aware canonical/`og:url` matched the current route with
-query/hash stripped (`/shop?audience=women&sort=popular` → `/shop`). `/about#team`
-rendered the `#team` anchor and founder copy; both founder WebPs loaded. Screenshots of
-`/about#team` and the Home founders teaser were reviewed at 1440 and 390 px.
+`h1` per page, route-aware canonical matched the current route, and each route rendered
+the fixed `WhatsAppFab` and the active visitor-offer bar. The targeted new-feature pass
+also verified:
+
+- **Offer flow:** `/?offer=SNWEB5` persists the code; the bar shows “Offer applied”; a
+  10 ml Pink Chiffon order at 3,000 FCFA gets a −150 FCFA offer line, 2,850 FCFA subtotal
+  after offer and 3,850 FCFA total with Buea delivery; the WhatsApp preview includes
+  `Website offer (SNWEB5, 5%): −150 FCFA`, `Subtotal after offer: 2,850 FCFA` and
+  `Total: 3,850 FCFA`; invalid/removed codes show the inline alert/notice correctly;
+  banner dismissal persists in localStorage; no personal data is stored (only the code
+  string and dismissed campaign id).
+- **Sticky WhatsApp:** fixed on every route, hidden when the cart drawer is open, and on
+  390×844 raised above both the mobile order bar (23 px gap) and the order-review send
+  bar (no overlap). The mobile order bar shows the discounted subtotal (2,850 FCFA) and
+  the drawer shows the “Website offer (SNWEB5, 5%)” row with the same subtotal.
+- **Custom blends:** empty submit shows two `role="alert"` validation errors and does not
+  open WhatsApp; a filled form updates the live preview and submit opens a `wa.me` link
+  containing the size, families, occasion, intensity, notes and active offer code; no
+  blend price is shown; mobile layout has no overflow.
+- **Micro-interactions:** reduced-motion emulation hides the WhatsApp pulse ring and logo
+  shine.
+
+After the pass, the mobile order-bar subtotal was aligned with the discounted subtotal
+and the offers-page expectation was rechecked with an already-applied code.
 
 **Result (28 Dec 2026):** all 13 routes × 2 viewports passed — 0 console errors, 0 broken
 images, 0 horizontal overflow, correct titles and `h1` headings. The sweep scrolls the
@@ -188,7 +217,7 @@ Cloudflare is the recommended host because some Cameroonian mobile carriers rout
    `wrangler.toml` Worker entrypoint (`main = "worker/index.ts"`), `ASSETS` binding and
    `[assets]` configuration.
 3. Confirmed canonical, Open Graph, JSON-LD (including `foundingDate`, `founder`,
-   `member`), sitemap (34 canonical URLs) and robots use
+   `member`), sitemap (35 canonical URLs) and robots use
    `https://snfragranceworld.com/` and no `__SITE_URL__` remains.
 4. The `CF_PAGES=1` variant was also verified: `dist/_redirects` contains
    `/* /index.html 200`, `dist/_headers` exists, and `dist/404.html` is absent.
@@ -232,12 +261,15 @@ widths:
 - [ ] Drawer quantities/remove update totals; multi-buy savings appear for mixed same-size bottles; active promo rule applies only within its dates (test by changing system date or unit tests).
 - [ ] Reload keeps the selection; `localStorage` corruption and invalid lines are tolerated.
 - [ ] `/order` empty state when no items; delivery requires location; pickup hides location and fee.
+- [ ] Website offer: apply/dismiss bar, `?offer=SNWEB5`, copy/apply on `/offers#website-offer`; invalid code errors, valid code applies −5% to the retail subtotal (not delivery), remove works, totals match in drawer, mobile bar, order summary and preview; expired/unknown codes are ignored.
 - [ ] Preview text matches the actual `wa.me` link text; sending shows sent state; review link works; clear order empties storage.
 
 **Content pages**
 
 - [ ] Home sections render; featured shows 4; testimonials show review invitation (or real quotes if added).
-- [ ] Offers page lead promo, days left, upcoming/expired logic, flyer layout mobile/desktop; standing bundles correct.
+- [ ] Offers page lead promo, days left, upcoming/expired logic, flyer layout mobile/desktop; website-offer section (`#website-offer`) copy/apply/terms; standing bundles correct.
+- [ ] Custom blends page: hero/how-it-works, required scent-family/notes and bottle-size validation, live preview, copy button, WhatsApp hand-off, no invented prices, mobile layout; Home/About/Shop/Contact/Footer links present.
+- [ ] Sticky WhatsApp is visible everywhere, hidden with the drawer open, raised above mobile order and order-review bars, and has no conflicting overlap at 320/390/768/1440 px.
 - [ ] Sizes & prices table selection, bundle savings, 50 ml price.
 - [ ] Contact: phones (`tel:`), WhatsApp, TikTok, Facebook, Google review link; delivery, pickup-only wording, payment details; FAQ accordion and `#faq`/`#payment`/`#delivery` deep links; inquiry form validation and WhatsApp message.
 - [ ] About copy and images, including `/about#team` founder/partner profiles, stats, descendant portraits and Home founders teaser link.
@@ -249,7 +281,7 @@ widths:
 
 - [ ] `document.title`, meta description, canonical and `og:url` change per route; query strings/hashes are stripped from canonical URLs.
 - [ ] `dist/index.html` has public URLs (no `__SITE_URL__`), JSON-LD `OnlineStore` valid JSON with `foundingDate`, `founder` and `member`.
-- [ ] `sitemap.xml` contains the 8 static routes + 26 product URLs (34 entries), no filtered shop query URLs; `robots.txt` points to the sitemap.
+- [ ] `sitemap.xml` contains the 9 static routes + 26 product URLs (35 entries), no filtered shop query URLs; `robots.txt` points to the sitemap.
 - [ ] Deep link to a product and a query URL works on the deployed host (Cloudflare SPA fallback; GitHub Pages via `404.html`).
 - [ ] Canonical-host redirects: HTTP apex, `www` and legacy `workers.dev` → `301` to `https://snfragranceworld.com/` with path/query preserved.
 

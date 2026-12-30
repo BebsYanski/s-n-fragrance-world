@@ -548,7 +548,7 @@ over HTTP, on `www.snfragranceworld.com`, or on the legacy `workers.dev` hostnam
 served through `env.ASSETS.fetch(request)` so `_headers`, immutable caching and SPA
 fallback behave as before. Build-time `SITE_URL` stays
 `https://snfragranceworld.com/` and route-aware SEO strips query/hash from canonicals;
-the sitemap lists only the 34 canonical URLs (filtered shop queries excluded).
+the sitemap lists only the 35 canonical URLs (filtered shop queries excluded).
 
 **Consequences.** One crawlable origin with permanent redirects, no dashboard-only
 configuration to forget, and local/preview environments unaffected. `wrangler.toml` now
@@ -602,6 +602,60 @@ publishing only first names (rejected: supplied material gives full names).
 
 ---
 
+## ADR-021 — Visitor discount configuration, `/custom-blends` request page, sticky WhatsApp and restrained micro-interactions
+
+**Date:** 2026-12-30 · **Status:** Accepted (offer terms pending business confirmation)
+
+**Context.** The storefront needed a persistent WhatsApp action, a more polished tactile
+feel inspired by contemporary fragrance storefronts (reference: `oraperfumery.com`), a
+configurable visitor-discount mechanism, and a guided way for customers to request custom
+blends in 30 ml or 50 ml without inventing prices or adding a backend. Custom blends were
+already documented as on-request; visitor discount terms were not supplied by the business.
+
+**Decision.**
+
+- **Sticky WhatsApp:** add a global `WhatsAppFab` in `PageShell` (`z-30`, `aria-label`,
+  safe-area offset) that hides while `CartDrawer` is open and is raised on mobile when the
+  order bar or order-review bar is present so it never overlaps them.
+- **Micro-interactions:** add CSS-only/framer-motion accents — hover sheen on buttons and
+  product media, periodic logo shine and promo-bar sheen, animated nav underline, cart
+  badge beat, FAQ title hover, field focus ring, WhatsApp pulse — gated to hover-capable
+  pointers where relevant and disabled/hidden under `prefers-reduced-motion: reduce`.
+  Inspiration was taken from the reference site's motion language only; no assets or code
+  were copied.
+- **Visitor discount:** centralise campaigns in `src/data/discounts.ts` with
+  date-inclusive status, code validation and optional min/cap in `src/lib/discounts.ts`,
+  and persisted claim/dismissal (`sn-offer-code-v1`, `sn-offer-dismissed-v1`) in
+  `src/lib/offerStore.ts`. Apply the discount only to the retail perfume-oil subtotal
+  after multi-buy savings via `applyVisitorDiscount()` composed after `cartTotals()`
+  (leaving `cartTotals()` unchanged), and include it in the drawer, mobile bar, order
+  summary and WhatsApp message. The shipped `SNWEB5` campaign (5%, 1 Dec 2026 – 28 Feb
+  2027) is explicitly a **proposed configurable campaign pending business confirmation**,
+  not a supplied fact.
+- **Custom blends:** add `/custom-blends` with a guided form (scent families, loved
+  fragrances/notes, occasion, intensity, required 30/50 ml size, optional notes/name),
+  inline validation, a live WhatsApp preview, copy control and `wa.me` hand-off. A pure
+  `buildCustomBlendMessage()` in `src/lib/customBlend.ts` composes the message without
+  prices; the page states that blend, price and availability are confirmed on WhatsApp
+  and payment follows confirmation. Link it from header/footer, Home teaser, About, Shop,
+  Sizes, Contact FAQ and sitemap.
+
+**Consequences.** The site gains conversion and polish while staying static, backend-free
+and accessible. Offer logic is editable in one data file and disappears automatically at
+expiry; because pricing and eligibility run client-side, the business still confirms every
+order on WhatsApp. The discount percentage/dates/terms must be confirmed by the business
+before broad promotion; custom blend pricing remains intentionally unquoted. SEO surface
+increases from 34 to 35 URLs with `/custom-blends`.
+
+**Alternatives considered.** Hard-coding a discount banner only (rejected: no consistent
+order summary/message support); applying the discount inside `cartTotals()` (rejected:
+changes core pricing semantics and existing exact-shape tests); a backend/API for offer
+codes or blend requests (rejected: violates the static, no-backend constraint); pop-up
+modals/countdown timers (rejected: against the quiet-luxury design principles); inventing
+custom-blend prices (rejected: business has not supplied them).
+
+---
+
 ## Summary table
 
 | ADR | Decision | Status |
@@ -626,3 +680,4 @@ publishing only first names (rejected: supplied material gives full names).
 | 018 | Wholesale/starter-kit page; flyer authoritative, computed resale margins, separate wholesale payments | Accepted (final pack figures pending business confirmation) |
 | 019 | Canonical `https://snfragranceworld.com/` origin with Worker 301 redirects | Accepted |
 | 020 | Founder/team section from supplied writeups and locally retouched portraits | Accepted (partner name/role and milestones pending confirmation) |
+| 021 | Visitor discount config, `/custom-blends` request page, sticky WhatsApp and restrained micro-interactions | Accepted (SNWEB5 campaign terms pending business confirmation) |

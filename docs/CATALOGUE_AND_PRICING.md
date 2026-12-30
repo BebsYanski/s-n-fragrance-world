@@ -244,6 +244,28 @@ Do not delete history immediately unless you want to; expired promotions are inv
 visitors and harmless. Removing them from the array is safe once you no longer need the
 record. Remember promotion text can be referenced in tests.
 
+### Visitor offers (`src/data/discounts.ts`, `src/lib/discounts.ts`)
+
+Website visitor offers are separate from dated `PROMOTIONS` and multi-buy rules. A
+campaign defines `code`, `percent`, inclusive `startDate`/`endDate`, optional
+`minSubtotal`/`maxDiscount`, `terms` and `featured`.
+
+- Status follows the same inclusive-date rule (`upcoming`/`active`/`expired`); only active
+  featured campaigns are shown in the site-wide bar and on `/offers#website-offer`.
+- Codes are normalised (trim, uppercase, strip non-alphanumerics except `-`) and matched
+  case-insensitively. Claimed code and banner dismissal live in localStorage
+  (`sn-offer-code-v1`, `sn-offer-dismissed-v1`); `?offer=CODE` claims a valid code.
+- `discountAmountFor(subtotal, campaign)` = `min(round(subtotal × percent / 100), maxDiscount)`
+  (whole FCFA), returning `null` below `minSubtotal` or for non-positive subtotals.
+- `applyVisitorDiscount(subtotal, code, on)` is applied **after** `cartTotals()` using its
+  `subtotal` (retail perfume oils after multi-buy savings). Delivery, wholesale, starter
+  kits and custom blends are never discounted. `cartTotals()` itself is unchanged.
+- The order message adds `Website offer (CODE, N%): −X FCFA` and
+  `Subtotal after offer: Y FCFA` before delivery/total lines.
+- The shipped `SNWEB5` campaign (5% off, 1 Dec 2026 – 28 Feb 2027) is a **proposed
+  configuration pending business confirmation**; edit or remove it in
+  `src/data/discounts.ts`.
+
 ---
 
 ## 6. Pricing engine (`src/lib/pricing.ts`)
@@ -386,6 +408,9 @@ Variations:
 
 - The `My name is …` line is omitted if the name is blank.
 - The `Items` / `Multi-buy savings` lines appear only when `savings > 0`.
+- When an active visitor offer is applied, `Website offer (SNWEB5, 5%): −150 FCFA` and
+  `Subtotal after offer: 2,850 FCFA` appear between `Subtotal` and the delivery line, and
+  the total uses the discounted subtotal.
 - Delivery line uses the zone label: `Delivery (Within Buea): 1,000 FCFA` or
   `Delivery (Out of town (anywhere in Cameroon)): 1,500 FCFA`.
 - Delivery location line is omitted for pickup, and instead:
@@ -453,7 +478,7 @@ FAQ entry in `config.ts`.
 | `productFacts[]`, `productCautions[]` | Product detail, about | From labels: 100% undiluted oil perfume, bottled in Cameroon, long-lasting, premium value; external use only, avoid eyes, keep from heat/flame. |
 | `catalogueNotice` | Footer, product pages | “Our perfume oils are named after the scent each one is matched to. S & N Fragrance World is not affiliated with the brands those names belong to.” **Business to confirm wording.** |
 | `testimonials[]` | Home | Empty: section invites Google reviews instead of showing fake quotes. Add `{ quote, name, location? }` only with customer permission. |
-| `faq[]` | Contact `#faq` accordion | 11 Q&As; includes physical store, availability, payment, custom blends, review guidance, wholesale/starter kits and oil without bottles. |
+| `faq[]` | Contact `#faq` accordion | 12 Q&As; includes physical store, availability, payment, custom blends, review guidance, website visitor offers, wholesale/starter kits and oil without bottles. |
 
 **Duplicated facts to keep in sync manually:** `index.html` contains static meta
 description, Open Graph/Twitter copy and JSON-LD (`OnlineStore`: telephones, priceRange,

@@ -18,7 +18,8 @@ Photography of the real bottles, roses, mirrored stands and gift bags does the s
 1. **Product first.** Real photographs, clear FCFA prices, bottle sizes visible without
    digging. The order action is always close by.
 2. **Quiet luxury, not loud e-commerce.** Restrained animation, thin rules, wide tracking
-   on small uppercase labels, no discount stickers or pop-ups.
+   on small uppercase labels and no aggressive discount stickers, countdowns or modal
+   pop-ups; the visitor offer is a slim dismissible bar and a calm section on `/offers`.
 3. **Trust by clarity.** Plain wording about confirmation, delivery days, pickup-only and
    payment after confirmation.
 4. **Mobile-first commerce.** Sticky order actions, thumb-friendly controls, overlays
@@ -122,18 +123,20 @@ of a heading (“A lot more value.”, “It's your signature.”).
 
 | Component | Visual specification | Notes |
 | --- | --- | --- |
-| **Button** (`buttonClass`) | Uppercase tracked label; heights `sm` 36 px, `md` 44 px, `lg` 52 px; horizontal padding 16/20/28 px; active `scale-[0.98]`; disabled 40% opacity; focus ring 2 px gold / gold-deep. Variants: `gold` (gold bg, ink text), `ink` (ink bg, ivory text), `outline-light` (ivory/40 border on dark), `outline-dark` (ink/25 border on light), `whatsapp` (green bg, white text, message icon). | Shared by `<Button>`, `<Link>`, `<a>` and `WhatsAppLink`; defined in `src/lib/buttonStyles.ts`. |
-| **Logo** | Line-art perfume bottle SVG (`viewBox 0 0 28 44`, 1.5 stroke) beside “S&N” in Cormorant (gold italic ampersand), “FRAGRANCE WORLD” in tracked Jost uppercase, optional italic tagline. Sizes `sm` (26 px wordmark, h-8 mark), `md` (32 px, h-10), `lg` (48 px, h-12); tones `light` (ivory/gold on dark) and `dark` (ink/gold-deep on light). | Recreated from flyers; exposed as `role="img" aria-label="S & N Fragrance World"`. |
-| **ProductCard** | Image (4:5 cream well, hover scale 1.03 over 300 ms) with audience badge (top-left, ivory/90, 10 px uppercase); serif product name; 2-line muted description; size chip radio group (10 ml preselected if available); price and “Add to order” button (flips to gold “Added” with check for 1.4 s); “View details” underline link. | `ProductThumb` falls back to `BottleArt`. |
+| **Button** (`buttonClass`) | Uppercase tracked label; heights `sm` 36 px, `md` 44 px, `lg` 52 px; horizontal padding 16/20/28 px; active `scale-[0.98]`; disabled 40% opacity; focus ring 2 px gold / gold-deep; subtle diagonal sheen sweeps across on hover (`.btn-shimmer`, pointer devices only). Variants: `gold` (gold bg, ink text), `ink` (ink bg, ivory text), `outline-light` (ivory/40 border on dark), `outline-dark` (ink/25 border on light), `whatsapp` (green bg, white text, message icon). | Shared by `<Button>`, `<Link>`, `<a>` and `WhatsAppLink`; defined in `src/lib/buttonStyles.ts`. |
+| **Logo** | Line-art perfume bottle SVG (`viewBox 0 0 28 44`, 1.5 stroke) beside “S&N” in Cormorant (gold italic ampersand), “FRAGRANCE WORLD” in tracked Jost uppercase, optional italic tagline. Sizes `sm` (26 px wordmark, h-8 mark), `md` (32 px, h-10), `lg` (48 px, h-12); tones `light` (ivory/gold on dark) and `dark` (ink/gold-deep on light). A slow, low-opacity diagonal shine crosses the lockup every 9 s (`.logo-shine`). | Recreated from flyers; exposed as `role="img" aria-label="S & N Fragrance World"`; shine hidden under reduced motion. |
+| **ProductCard** | Image (4:5 cream well, hover scale 1.05 over 500 ms with a soft diagonal light sheen) with audience badge (top-left, ivory/90, 10 px uppercase); serif product name; 2-line muted description; size chip radio group (10 ml preselected if available); price and “Add to order” button (flips to gold “Added” with check for 1.4 s); “View details” underline link. | `ProductThumb` falls back to `BottleArt`; sheen gated to hover-capable pointers. |
 | **ProductThumb / BottleArt** | `ProductThumb` renders the mapped `productImage()` with object-cover, or the illustrated bottle. `BottleArt` draws an unbranded bottle/roll-on SVG tinted with the product's `tint` and scaled by size `scale`. | No third-party brand logos; clearly illustrative. |
 | **SizeSelector** | Six-tile radio group (3 columns on mobile, 6 on `sm+`), each with a proportional mini bottle, `Nml` label and live price; selected tile ink border + ivory background + gold cap; unavailable sizes disabled at 35% opacity. | `role="radiogroup"`, buttons `role="radio" aria-checked`. |
 | **QtyStepper** | − value + control, bordered `bg-ivory`; 44 px wide controls at `md`, 32 px at `sm`; value has `aria-live="polite"`; minus disabled at `min` (default 1), plus disabled at 99. | Buttons labelled “Decrease/Increase quantity”. |
-| **CartDrawer** | Right-side overlay dialog on ink-tinted backdrop; line items with name, size/unit price, stepper, line total, remove; summary block with list total (struck when saved), “Multi-buy savings −X”, subtotal; empty state with link; footer “Review order”. | Closes on backdrop, X, Escape; locks scroll; `role="dialog" aria-modal`. |
-| **SiteHeader** | Optional gold announcement bar (11 px uppercase, link to `/offers`); sticky `bg-ink/95 backdrop-blur` bar, 64 px (`lg` 80 px); logo left; tracked uppercase nav on `xl+` with gold underline on active; “Shop now” gold button on `lg+`; order bag icon with gold count badge. | Mobile: full-screen ink overlay with large serif links, staggered entrance, WhatsApp CTA and “Buea · Online boutique · Delivery across Cameroon”. |
+| **CartDrawer** | Right-side overlay dialog on ink-tinted backdrop; line items with name, size/unit price, stepper, line total, remove; summary block with list total (struck when saved), “Multi-buy savings −X”, optional “Website offer (code, %)” row, subtotal; empty state with link; footer “Review order”. | Closes on backdrop, X, Escape; locks scroll; `role="dialog" aria-modal`; hides the fixed WhatsApp action while open. |
+| **WhatsAppFab** | Fixed green circular action on mobile (pill with “WhatsApp” label on `sm+`) at bottom-right with safe-area inset; a soft expanding pulse ring hints at availability. | `z-30`, hidden while the cart drawer is open, raised on mobile when an order/review bar is present so it never overlaps; pulse disabled under reduced motion. |
+| **VisitorOfferBar** | Slim `bg-cream` bar under the header with tag icon, offer title, code and “Apply offer” button, optional Details link and dismiss X; applied state confirms the code. | Dismissal remembered per campaign in localStorage; `?offer=CODE` claims automatically. |
+| **SiteHeader** | Optional gold sheened announcement bar (11 px uppercase, link to `/offers`); sticky `bg-ink/95 backdrop-blur` bar, 64 px (`lg` 80 px); logo left; tracked uppercase nav on `xl+` with animated gold underline (grows on hover, stays for active); “Shop now” gold button on `lg+`; order bag icon with gold count badge that beats on add. | Mobile: full-screen ink overlay with large serif links, staggered entrance, WhatsApp CTA and “Buea · Online boutique · Delivery across Cameroon”. |
 | **SiteFooter** | Ink background; 4 columns on `lg` (brand + tagline + WhatsApp, Shop links, Help links, Contact with icons); gold uppercase column headings; bottom bar with catalogue notice and copyright. | Includes Google review link and “no walk-in store” note. |
 | **Reveal** | Wraps content in a framer-motion `div` fading 0→1 and rising 12 px, `once: true`, margin −60 px, duration 0.3 s, custom ease `[0.23, 1, 0.32, 1]`; renders a plain `div` when `useReducedMotion()` is true. | Used for section-level entrance, not per-character text. |
-| **Forms** | Inputs/selects/textarea on cream or ivory with hairline ink borders; labels above fields; inline error text in `danger` 12 px with `role="alert"`; helper text in `text-muted`. | Used on `/order` and `/contact`. |
-| **FAQ accordion** | Numbered rows with serif question, plus/minus icon, animated panel; button `aria-expanded` + `aria-controls`, panel `role="region"` + `aria-labelledby`. First item open by default. | Contact `#faq`. |
+| **Forms** | Inputs/selects/textarea on cream or ivory with hairline ink borders; labels above fields; focus transitions to ink border, white background and a soft gold ring; inline error text in `danger` 12 px with `role="alert"`; helper text in `text-muted`. Custom-blends adds checkbox/radio option cards and a sticky dark live preview panel. | Used on `/order`, `/contact` and `/custom-blends`. |
+| **FAQ accordion** | Numbered rows with serif question (shifts to `gold-deep` on hover), plus/minus icon, animated panel; button `aria-expanded` + `aria-controls`, panel `role="region"` + `aria-labelledby`. First item open by default. | Contact `#faq`. |
 | **Mobile filter sheet** | Modal sheet on `<lg` with the same `FilterPanel` as the desktop sidebar and a primary “Show N” button with the live result count. | Escape and backdrop close; scroll lock. |
 
 ### Custom easing
@@ -151,13 +154,18 @@ throughout (hover transforms, drawer/menu transitions, Reveal, badges).
 | Mobile menu overlay | opacity fade; links fade/y 8 px with 0.03 s stagger | 0.2 s / 0.25 s |
 | Cart drawer / filter sheet | slide in from the side/bottom, backdrop fade | 0.2–0.3 s |
 | Mobile order bar | y 100%→0 | 0.25 s |
-| Order badge on add | scale 0.8→1, opacity 0→1, re-keyed on each add | 0.2 s |
-| Product image hover | scale 1→1.03 | 0.3 s |
-| Buttons | background/border/colour, active scale 0.98 | 0.15 s |
+| Order badge on add | scale beat 0.8→1.22→1, opacity 0→1, re-keyed on each add (skipped under reduced motion) | 0.35 s |
+| Product image hover | scale 1→1.05 with diagonal sheen sweep on hover-capable pointers | 0.5 s / 0.9 s |
+| Buttons | background/border/colour, active scale 0.98, hover sheen sweep | 0.15 s / 0.75 s |
+| Logo / promo bar | slow diagonal light shine every 9 s / 6.5 s | 0.9 s sweep |
+| Nav links | gold underline grows from left on hover; active stays visible | 0.3 s |
+| Sticky WhatsApp | pulse ring on avatar (2.8 s loop), lift on hover, press scale 0.96 | 0.2 s |
+| Form fields | border/background/ring transition on focus | 0.15 s |
 
-**Reduced motion:** `Reveal` checks `useReducedMotion()` and renders plain markup; CSS in
-`@layer base` forces animation/transition durations to ~0 and disables smooth scrolling
-under `prefers-reduced-motion: reduce`.
+**Reduced motion:** `Reveal` checks `useReducedMotion()` and renders plain markup; the cart
+badge skips its beat under reduced motion; CSS in `@layer base` forces
+animation/transition durations to ~0 and disables smooth scrolling, and the logo shine,
+promo sheen and WhatsApp pulse ring are hidden under `prefers-reduced-motion: reduce`.
 
 ---
 

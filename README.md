@@ -5,7 +5,10 @@ perfume-oil boutique based in Buea, Cameroon. Customers browse 26 fragrances in 
 bottle sizes, build an order selection, and send it to the business on WhatsApp for
 confirmation, payment (MTN Mobile Money / Orange Money) and Saturday delivery across
 Cameroon — or pickup at the Buea pickup point. The site also presents the wholesale
-perfume-oil price list and Bronze, Silver and Gold reseller starter kits.
+perfume-oil price list and Bronze, Silver and Gold reseller starter kits. A guided
+`/custom-blends` request page lets customers describe a custom blend (30 ml or 50 ml)
+and hand off to WhatsApp, and a persistent WhatsApp button stays within reach on every
+page.
 
 > **Production:** Cloudflare Workers with Static Assets via Workers Builds — <https://snfragranceworld.com/> (see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) §5.1). HTTP, `www` and the legacy `workers.dev` hostname redirect permanently to the apex domain.
 >
@@ -20,7 +23,7 @@ perfume-oil price list and Bronze, Silver and Gold reseller starter kits.
 | Storefront app            | `src/`                                | React 18 + TypeScript single-page application                                                                 |
 | Catalogue & business data | `src/data/`                           | Products, prices, sizes, promotions, wholesale/starter-kit data, contact and payment settings, image manifest |
 | Business logic            | `src/lib/`                            | Date-driven pricing, multi-buy optimiser, order store, WhatsApp message builder, SEO helper                   |
-| UI components             | `src/components/`, `src/pages/`       | Layout, product cards, cart drawer, ten routes                                                                |
+| UI components             | `src/components/`, `src/pages/`       | Layout, product cards, cart drawer, sticky WhatsApp action, eleven routes                                     |
 | Build & post-build        | `scripts/postbuild.mjs`               | Cloudflare `_headers`/`_redirects` or GitHub `404.html`, URL injection, `sitemap.xml`, `robots.txt`           |
 | Deployable assets         | `public/`                             | 40 Web-optimised WebP images (photographs, founders, wholesale flyers), logo/icons, OG image, web manifest    |
 | Source photographs        | `assets/source-images/`               | 87 business source files: 84 photos/flyers + wholesale flyers and selling-plan PDF (not deployed)             |
@@ -46,15 +49,15 @@ npm install
 npm run dev          # http://localhost:5173
 ```
 
-| Script                                    | Purpose                                                                                         |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `npm run dev`                             | Start the Vite dev server                                                                       |
-| `npm run build`                           | Type-check, build to `dist/`, then run the post-build (SPA fallback, sitemap, robots, site URL) |
-| `npm run preview`                         | Serve the production build locally on port 4173                                                 |
-| `npm run typecheck`                       | `tsc --noEmit`                                                                                  |
-| `npm run lint`                            | ESLint                                                                                          |
-| `npm test` / `npm run test:watch`         | Vitest unit tests (pricing, promotions, cart, WhatsApp messages, wholesale/starter-kit data)    |
-| `npm run format` / `npm run format:write` | Prettier check / write                                                                          |
+| Script                                    | Purpose                                                                                                                |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                             | Start the Vite dev server                                                                                              |
+| `npm run build`                           | Type-check, build to `dist/`, then run the post-build (SPA fallback, sitemap, robots, site URL)                        |
+| `npm run preview`                         | Serve the production build locally on port 4173                                                                        |
+| `npm run typecheck`                       | `tsc --noEmit`                                                                                                         |
+| `npm run lint`                            | ESLint                                                                                                                 |
+| `npm test` / `npm run test:watch`         | Vitest unit tests (pricing, promotions, cart, WhatsApp messages, discounts, custom blends, wholesale/starter-kit data) |
+| `npm run format` / `npm run format:write` | Prettier check / write                                                                                                 |
 
 ### Building for a host
 
@@ -92,26 +95,32 @@ are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Routes
 
-| Path                    | Page                                                                                                                                            |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`                     | Home: hero, welcome, collections, featured fragrances, why S & N, active offer, story, founders teaser, wholesale teaser, reviews, CTA          |
-| `/shop`                 | All fragrances, filterable by audience, collection, size and budget, with search and sort (state kept in the URL)                               |
-| `/fragrance/:productId` | Product detail: photo or illustrated bottle, size selector, live price, multi-buy hint, add to order, direct WhatsApp order, related fragrances |
-| `/collections`          | Curated audience, mood and occasion collections                                                                                                 |
-| `/sizes-prices`         | Size guide, price table, multi-buy bundles, 50ml price notice                                                                                   |
-| `/offers`               | Live promotions (date-driven) and standing multi-buy offers                                                                                     |
-| `/wholesale`            | Wholesale price list, Bronze/Silver/Gold reseller starter kits, suggested resale prices, payment and delivery notes                             |
-| `/about`                | Brand story, approach and founders/partner team (`#team`)                                                                                       |
-| `/contact`              | Contact channels, delivery, pickup point, payment details, FAQ (`#delivery`, `#payment`, `#faq`), inquiry form                                  |
-| `/order`                | Order review: edit quantities, delivery or pickup, validation, WhatsApp message preview, send, sent state                                       |
-| `*`                     | Not found                                                                                                                                       |
+| Path                    | Page                                                                                                                                                         |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/`                     | Home: hero, welcome, collections, featured fragrances, why S & N, active offer, story, custom-blends teaser, founders teaser, wholesale teaser, reviews, CTA |
+| `/shop`                 | All fragrances, filterable by audience, collection, size and budget, with search and sort (state kept in the URL)                                            |
+| `/fragrance/:productId` | Product detail: photo or illustrated bottle, size selector, live price, multi-buy hint, add to order, direct WhatsApp order, related fragrances              |
+| `/collections`          | Curated audience, mood and occasion collections                                                                                                              |
+| `/sizes-prices`         | Size guide, price table, multi-buy bundles, 50ml price notice                                                                                                |
+| `/offers`               | Live promotions (date-driven), website visitor offer (`#website-offer`) and standing multi-buy offers                                                        |
+| `/custom-blends`        | Guided custom-blend request form (30 ml/50 ml) with validation, live WhatsApp preview and hand-off                                                           |
+| `/wholesale`            | Wholesale price list, Bronze/Silver/Gold reseller starter kits, suggested resale prices, payment and delivery notes                                          |
+| `/about`                | Brand story, approach and founders/partner team (`#team`)                                                                                                    |
+| `/contact`              | Contact channels, delivery, pickup point, payment details, FAQ (`#delivery`, `#payment`, `#faq`), inquiry form                                               |
+| `/order`                | Order review: edit quantities, delivery or pickup, validation, WhatsApp message preview, send, sent state                                                    |
+| `*`                     | Not found                                                                                                                                                    |
 
 ## How ordering works
 
 1. The visitor picks fragrances, sizes and quantities. The selection is stored in the
    browser (`localStorage` key `sn-order-v1`) — there is no account and no server.
 2. Multi-buy offers (standing and active promotional rules) are applied automatically to
-   the cheapest combination, mixing fragrances of the same size.
+   the cheapest combination, mixing fragrances of the same size. A visitor-offer code
+   (for example `SNWEB5`, when its configured campaign is active) can be applied from the
+   offer bar, the Special Offers page, `?offer=CODE`, or the order review page; it is
+   applied to the retail perfume-oil subtotal after multi-buy savings and is also shown
+   in the WhatsApp message. The current campaign terms are a proposed configuration and
+   are pending business confirmation.
 3. On `/order` the visitor enters their name, chooses **Saturday delivery** (Within Buea
    1,000 FCFA, Out of town 1,500 FCFA) or **pickup** at Moki's Garage, Buea (pickup
    point only — there is no walk-in store).
@@ -136,6 +145,7 @@ Almost everything the business changes day to day is plain data — no component
 | Prices, sizes, multi-buy offers                                              | `src/data/catalog.ts` → `SIZES`, `MULTI_BUY` |
 | Products, audiences, collections membership, featured flags                  | `src/data/catalog.ts` → `PRODUCTS`           |
 | Promotions (with start/end dates, optional cart rule)                        | `src/data/promotions.ts`                     |
+| Website visitor offer (code, percent, dates, terms, caps)                    | `src/data/discounts.ts`                      |
 | Phone numbers, WhatsApp number, delivery fees, pickup, payment, socials, FAQ | `src/data/config.ts`                         |
 | Wholesale price list, starter-kit packages, suggested resale prices          | `src/data/wholesale.ts`                      |
 | Collection names/descriptions/visibility                                     | `src/data/collections.ts`                    |

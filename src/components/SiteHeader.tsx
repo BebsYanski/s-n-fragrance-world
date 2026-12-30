@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { Menu, ShoppingBag, X } from 'lucide-react'
 import { Logo } from './Logo'
 import { WhatsAppLink } from './Buttons'
@@ -17,6 +17,7 @@ export function SiteHeader() {
   const location = useLocation()
   const count = lines.reduce((s, l) => s + l.qty, 0)
   const promo = featuredPromotion()
+  const reduceMotion = useReducedMotion()
   const onFragrance = location.pathname.startsWith('/fragrance/')
 
   // Lock page scroll and allow Escape to close the mobile menu. Links inside
@@ -46,7 +47,7 @@ export function SiteHeader() {
       {promo && (
         <Link
           to="/offers"
-          className="block w-full bg-gold px-4 py-2 text-center text-[11px] font-medium uppercase tracking-[0.18em] text-ink transition-colors duration-150 hover:bg-gold-soft"
+          className="promo-bar block w-full bg-gold px-4 py-2 text-center text-[11px] font-medium uppercase tracking-[0.18em] text-ink transition-colors duration-150 hover:bg-gold-soft"
         >
           {promo.kicker} · <span className="underline underline-offset-4">{promo.title}</span>
         </Link>
@@ -69,7 +70,7 @@ export function SiteHeader() {
             </Link>
           </div>
 
-          <nav className="hidden items-center gap-5 xl:flex" aria-label="Main">
+          <nav className="hidden items-center gap-4 xl:flex 2xl:gap-5" aria-label="Main">
             {NAV_ITEMS.map((n) => {
               const active = isActive(n.to, n.end)
               return (
@@ -77,12 +78,17 @@ export function SiteHeader() {
                   key={n.to}
                   to={n.to}
                   aria-current={active ? 'page' : undefined}
-                  className={`relative py-2 text-[12px] font-medium uppercase tracking-[0.14em] transition-colors duration-150 ${
+                  className={`group relative py-2 text-[12px] font-medium uppercase tracking-[0.14em] transition-colors duration-150 ${
                     active ? 'text-gold' : 'text-ivory/75 hover:text-ivory'
                   }`}
                 >
                   {n.label}
-                  {active && <span className="absolute inset-x-0 -bottom-0.5 h-px bg-gold" />}
+                  <span
+                    className={`absolute inset-x-0 -bottom-0.5 h-px origin-left bg-gold transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+                      active ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
+                    }`}
+                    aria-hidden
+                  />
                 </Link>
               )
             })}
@@ -105,9 +111,9 @@ export function SiteHeader() {
                 {count > 0 && (
                   <motion.span
                     key={lastAdded}
-                    initial={{ scale: 0.8, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+                    initial={reduceMotion ? false : { scale: 0.6, opacity: 0 }}
+                    animate={reduceMotion ? { scale: 1, opacity: 1 } : { scale: [0.8, 1.22, 1], opacity: 1 }}
+                    transition={reduceMotion ? { duration: 0 } : { duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
                     className="absolute right-0.5 top-0.5 grid min-w-[18px] place-items-center rounded-full bg-gold px-1 text-[10px] font-semibold leading-[18px] text-ink"
                     aria-hidden
                   >
@@ -157,11 +163,15 @@ export function SiteHeader() {
                       to={n.to}
                       onClick={() => setMenu(false)}
                       aria-current={active ? 'page' : undefined}
-                      className={`flex items-baseline justify-between border-b border-ivory/10 py-4 text-left font-serif text-3xl ${
-                        active ? 'text-gold' : 'text-ivory'
+                      className={`group flex items-baseline justify-between border-b border-ivory/10 py-4 text-left font-serif text-3xl transition-colors duration-150 ${
+                        active ? 'text-gold' : 'text-ivory hover:text-gold-soft'
                       }`}
                     >
                       {n.label}
+                      <span
+                        className="size-1.5 rounded-full bg-gold opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+                        aria-hidden
+                      />
                     </Link>
                   </motion.div>
                 )

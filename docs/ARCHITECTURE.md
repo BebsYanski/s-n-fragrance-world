@@ -80,7 +80,7 @@ user-initiated navigation to WhatsApp.
 | Motion | framer-motion 11 | Entrance reveals, drawer/menu/sheet transitions, badge pop. |
 | Icons | lucide-react | Tree-shaken SVG icons. |
 | Fonts | `@fontsource/cormorant-garamond`, `@fontsource/jost` (latin subsets) | Bundled WOFF2, no Google Fonts requests. |
-| Unit tests | Vitest 5 (node environment) | Pricing, WhatsApp, wholesale/starter-kit, founder data, route canonical and edge-redirect tests (44 tests). |
+| Unit tests | Vitest 5 (node environment) | Pricing, discounts, custom-blend messages, WhatsApp, wholesale/starter-kit, founder data, route canonical and edge-redirect tests (58 tests). |
 | Quality | ESLint 9 (flat config), typescript-eslint, react-hooks, react-refresh; Prettier 3 | Zero warnings policy. |
 | Hosting | Cloudflare Workers Static Assets (recommended); GitHub Pages (fallback) | Static files from `dist/`. Workers Builds deploys via `wrangler deploy` with `_headers`, `wrangler.toml` SPA fallback and `worker/index.ts` canonical-host redirects; served from a Douala PoP at `https://snfragranceworld.com/`. GitHub Pages uses Actions + `404.html`. |
 
@@ -113,10 +113,14 @@ user-initiated navigation to WhatsApp.
 │   │   ├── config.ts             # siteConfig: business facts, delivery, pickup, payment, FAQ
 │   │   ├── wholesale.ts          # wholesale price list, starter kits, suggested resale plan (pure data)
 │   │   ├── founders.ts           # founder/partner profiles, portraits, roles, stats (from supplied writeups)
+│   │   ├── discounts.ts          # VISITOR_DISCOUNTS campaigns (proposed SNWEB5) and terms
 │   │   ├── founders.test.ts      # profile/copy/portrait existence tests
 │   │   └── images.ts             # IMAGES manifest, asset() base-path resolver, productImage()
 │   ├── lib/
 │   │   ├── pricing.ts            # today(), priceFor(), promoStatus(), cartTotals(), fcfa(), dates
+│   │   ├── discounts.ts          # date/code validation, discount amount and application
+│   │   ├── offerStore.ts         # persisted offer code/dismissal external store + useOffer()
+│   │   ├── customBlend.ts        # request options and WhatsApp message builder
 │   │   ├── cart.ts               # localStorage-backed external store + useCart()
 │   │   ├── whatsapp.ts           # buildOrderMessage(), whatsappLink(), quickMessage()
 │   │   ├── seo.ts                # usePageMeta() route title/description/canonical/OG; seo.test.ts
@@ -124,14 +128,17 @@ user-initiated navigation to WhatsApp.
 │   │   ├── navigation.ts         # NAV_ITEMS and shop link builders
 │   │   ├── buttonStyles.ts       # buttonClass() variants/sizes
 │   │   ├── pricing.test.ts       # 21 unit tests
-│   │   ├── whatsapp.test.ts      # 7 unit tests
+│   │   ├── discounts.test.ts     # 8 unit tests
+│   │   ├── customBlend.test.ts   # 4 unit tests
+│   │   ├── whatsapp.test.ts      # 9 unit tests
 │   │   ├── wholesale.test.ts     # 5 unit tests
-│   │   └── seo.test.ts           # route canonical/meta tests
+│   │   ├── seo.test.ts           # 3 route canonical/meta tests
+│   │   └── canonical.test.ts     # 5 Worker redirect rule tests
 │   ├── components/               # Shared UI (layout, cards, buttons, dialog-like overlays)
 │   └── pages/
 │       ├── Home.tsx + home/*.tsx # Home sections (incl. FoundersTeaser.tsx, WholesaleTeaser.tsx)
 │       ├── Shop.tsx, ProductDetail.tsx, Collections.tsx, SizesPrices.tsx,
-│       ├── SpecialOffers.tsx, Wholesale.tsx, AboutUs.tsx (#team), ContactDelivery.tsx, OrderReview.tsx, NotFound.tsx
+│       ├── SpecialOffers.tsx, CustomBlends.tsx, Wholesale.tsx, AboutUs.tsx (#team), ContactDelivery.tsx, OrderReview.tsx, NotFound.tsx
 ├── index.html                    # HTML shell, SEO meta, JSON-LD, SPA restore script, noscript
 ├── vite.config.ts                # base from BASE_PATH, react + tailwind plugins, vitest config
 ├── eslint.config.js, .prettierrc.json, tsconfig.json, package.json
@@ -147,6 +154,7 @@ user-initiated navigation to WhatsApp.
 | `catalog.ts` | Single source of truth for products, sizes, prices, standing multi-buy rules, audiences. **No imports** so Node can import it in `scripts/postbuild.mjs`. | `PRODUCTS`, `SIZES`, `MULTI_BUY`, `AUDIENCES`, `getProduct`, `audienceLabel`, `audienceTitle`, `describe`, `relatedTo`, `productsInCollection` |
 | `collections.ts` | Merchandising collections and their mapping to shop URLs. | `COLLECTIONS`, `getCollection`, `collectionHref` |
 | `promotions.ts` | Dated promotional campaigns, deals, optional cart rule, terms. | `PROMOTIONS` |
+| `discounts.ts` | Configurable website visitor discount campaign(s): code, percent, inclusive dates, optional minimum/cap, terms, featured flag. `SNWEB5` is a proposed campaign pending confirmation. | `VISITOR_DISCOUNTS`, `VisitorDiscount` |
 | `config.ts` | Business identity, contacts, social links, review URL, delivery zones/terms, pickup point, payment methods, product facts/cautions, catalogue notice, testimonials, FAQ. | `siteConfig` |
 | `wholesale.ts` | Wholesale price list, oil-without-bottles note, reseller unit buying/suggested selling prices, starter-kit packages and resale/margin helpers, wholesale Mobile Money details (pure, no imports). | `WHOLESALE_PRICE_LIST`, `RESELLER_UNIT_PRICES`, `STARTER_KITS`, `WHOLESALE_PAYMENT`, `starterKitResaleValue`, `starterKitProjectedMargin` |
 | `founders.ts` | Founder/partner profiles, roles, supplied bios, leader milestones, portrait paths/dimensions/alt text. | `FOUNDERS`, `Founder` |
@@ -162,8 +170,11 @@ via type stripping without a separate build step. Image paths would pull in
 | Module | Responsibility |
 | --- | --- |
 | `pricing.ts` | Clock (`today`), money formatting (`fcfa`), dated prices (`priceFor`, `upcomingPrice`, `lowestPrice`), promotions (`promoStatus`, `livePromotions`, `featuredPromotion`, `daysLeft`, `formatDate`, `formatRange`), cart totals (`cartTotals` with per-size DP, `multiBuySaving`). |
+| `discounts.ts` | Visitor-offer status, code normalisation/lookup, validation reasons, percentage amount (rounding, min/cap) and `applyVisitorDiscount()` composed over the `cartTotals` subtotal. |
+| `offerStore.ts` | Persisted external store (`useSyncExternalStore`) for the claimed visitor code and dismissed banner campaign, URL `?offer=` claiming, and `useOffer()`. |
+| `customBlend.ts` | Scent-family, occasion, intensity and 30/50 ml size options plus `buildCustomBlendMessage()` (no prices invented). |
 | `cart.ts` | Minimal external store for the order selection with `localStorage` persistence, schema validation (`sanitise`), quantity clamping (1–99), drawer open state, and `useCart()` via `useSyncExternalStore`. |
-| `whatsapp.ts` | Builds the order message text (`buildOrderMessage`), `wa.me` link (`whatsappLink`) and quick chat links (`quickMessage`). Reuses `cartTotals`/`priceFor` so the message matches the UI. |
+| `whatsapp.ts` | Builds the order message text (`buildOrderMessage`), optional visitor-offer discount lines, `wa.me` link (`whatsappLink`) and quick chat links (`quickMessage`). Reuses `cartTotals`/`priceFor`/`applyVisitorDiscount` so the message matches the UI. |
 | `seo.ts` | `usePageMeta(title, description, { isHome })` updates `document.title`, meta description, canonical (`canonicalPageUrl`, query/hash stripped), OG/Twitter title/description/URL on route changes; exports homepage title and suffix. |
 | `canonical.ts` | Canonical origin (`https://snfragranceworld.com`), legacy hosts and `canonicalRedirectUrl()` used by the Worker entrypoint and tests. |
 | `navigation.ts` | Header/footer navigation items and shop URL builders. |
@@ -173,8 +184,10 @@ via type stripping without a separate build step. Image paths would pull in
 
 | Component | Role |
 | --- | --- |
-| `PageShell` | Wraps every page: skip link, `SiteHeader`, `<main id="main">`, `SiteFooter`, `CartDrawer`, mobile order bar. |
-| `SiteHeader` | Promo announcement bar, sticky header, desktop nav, “Shop now”, order button with badge, animated mobile menu dialog with scroll lock and Escape handling. |
+| `PageShell` | Wraps every page: skip link, `SiteHeader`, `VisitorOfferBar`, `<main id="main">`, `SiteFooter`, `CartDrawer`, `WhatsAppFab` (hidden with drawer open, raised above mobile bars), mobile order bar with discounted subtotal. |
+| `WhatsAppFab` | Persistent fixed WhatsApp chat action with accessible label, pulse ring and safe-area offset; hidden while the cart drawer is open. |
+| `VisitorOfferBar` | Slim dismissible bar under the header for the active featured visitor offer; apply/dismiss controls and `?offer=` claiming. |
+| `SiteHeader` | Promo announcement bar with sheen, sticky header, desktop nav with underline growth, “Shop now”, order button with beacon badge, animated mobile menu dialog with scroll lock and Escape handling. |
 | `SiteFooter` | Link columns, contact info, socials, review link, catalogue notice. |
 | `CartDrawer` | Right-side order drawer (dialog) with line items, `QtyStepper`, savings summary, empty state, “Review order”. |
 | `QtyStepper` | Accessible −/+ stepper with `aria-live` quantity. |
@@ -185,22 +198,23 @@ via type stripping without a separate build step. Image paths would pull in
 | `CollectionCard` | Collection tile with image, name, line and link. |
 | `Reveal` | framer-motion `whileInView` fade/rise wrapper; CSS media query neutralises motion when reduced motion is requested. |
 | `Buttons` | `Button`/`ButtonLink`-style wrapper and `WhatsAppLink` (icon + external link with `rel="noopener noreferrer"`). |
-| `Logo` | Brand lockup recreated from the business flyers: serif “S&N” with a gold italic ampersand, line-art perfume bottle SVG mark, “FRAGRANCE WORLD” underneath and an optional “Creating Memories That Last” tagline; light/dark tones and three sizes. Exposed as a single labelled `role="img"`. |
+| `Logo` | Brand lockup recreated from the business flyers: serif “S&N” with a gold italic ampersand, line-art perfume bottle SVG mark, “FRAGRANCE WORLD” underneath and an optional “Creating Memories That Last” tagline; light/dark tones and three sizes. Exposed as a single labelled `role="img"`; subtle periodic sheen disabled under reduced motion. |
 
 ### 5.4 Pages (`src/pages/`)
 
 | Page | File(s) | Notes |
 | --- | --- | --- |
-| Home | `Home.tsx`, `home/{Hero,Welcome,CollectionsRow,Featured,WhyUs,OffersBand,Story,FoundersTeaser,WholesaleTeaser,Testimonials,FinalCta}.tsx` | Each section is its own component; Home composes them and sets SEO. `FoundersTeaser` links to `/about#team`; `WholesaleTeaser` links to `/wholesale`. |
+| Home | `Home.tsx`, `home/{Hero,Welcome,CollectionsRow,Featured,WhyUs,OffersBand,Story,CustomBlendsTeaser,FoundersTeaser,WholesaleTeaser,Testimonials,FinalCta}.tsx` | Each section is its own component; Home composes them and sets SEO. `CustomBlendsTeaser` links to `/custom-blends`; `FoundersTeaser` links to `/about#team`; `WholesaleTeaser` links to `/wholesale`. |
 | Shop | `Shop.tsx` | URL-driven audience/collection/search/sort; local size/budget filters; desktop sidebar and mobile filter sheet share one `FilterPanel`. |
 | Product detail | `ProductDetail.tsx` | Resolves `:productId`, shows Not Found fallback, manages selected size/qty, STICKY mobile add bar, related products. |
 | Collections | `Collections.tsx` | Grouped by kind from `COLLECTIONS`. |
 | Sizes & prices | `SizesPrices.tsx` | Size cards, interactive table, multi-buy section. |
-| Special offers | `SpecialOffers.tsx` | Lead active promo (inline flyer on mobile, right-half artwork on desktop), upcoming promos, standing offers, link to wholesale. |
+| Special offers | `SpecialOffers.tsx` | Lead active promo (inline flyer on mobile, right-half artwork on desktop), website visitor offer section (`#website-offer`) with copy/apply/terms, upcoming promos, standing offers, link to wholesale. |
+| Custom blends | `CustomBlends.tsx` | Hero, three-step how-it-works, guided request form with inline validation, live WhatsApp message preview and copy, WhatsApp hand-off and cross-links. |
 | Wholesale | `Wholesale.tsx` | Wholesale price list, flyer images, Bronze/Silver/Gold starter kits, suggested resale table, wholesale Mobile Money and delivery notes; all actions open WhatsApp with pre-filled messages. |
 | About | `AboutUs.tsx` | Editorial sections array, wide photo, `#team` founder/partner profiles with bios and stats, CTA band. |
 | Contact | `ContactDelivery.tsx` | Contact cards, `#delivery`, `#payment`, `#faq` accordion, WhatsApp inquiry form. |
-| Order review | `OrderReview.tsx` | Empty state, editable lines, delivery/pickup details, validation, preview, send, sent state. |
+| Order review | `OrderReview.tsx` | Empty state, editable lines, website-offer code input/apply/remove, delivery/pickup details, validation, preview with discount lines, send, sent state. |
 | Not found | `NotFound.tsx` | Friendly 404 inside the shell. |
 
 ## 6. Routing and navigation
@@ -285,8 +299,8 @@ npm run build
         └─ import src/data/catalog.ts → write dist/sitemap.xml
 ```
 
-- **Sitemap contents (34 URLs):** 8 canonical static routes (`/`, `/shop`, `/collections`,
-  `/sizes-prices`, `/offers`, `/wholesale`, `/about`, `/contact`) and 26 product pages
+- **Sitemap contents (35 URLs):** 9 canonical static routes (`/`, `/shop`, `/collections`,
+  `/sizes-prices`, `/offers`, `/custom-blends`, `/wholesale`, `/about`, `/contact`) and 26 product pages
   (`/fragrance/<id>`). Filtered/search shop query URLs are excluded because they
   canonicalize to `/shop`. `lastmod` is the build date; `changefreq`/priority are sensible
   defaults.

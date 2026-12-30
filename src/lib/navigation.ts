@@ -6,6 +6,7 @@ export const NAV_ITEMS: { to: string; label: string; end?: boolean }[] = [
   { to: '/collections', label: 'Collections' },
   { to: '/sizes-prices', label: 'Sizes & Prices' },
   { to: '/offers', label: 'Special Offers' },
+  { to: '/custom-blends', label: 'Custom Blends' },
   { to: '/wholesale', label: 'Wholesale' },
   { to: '/about', label: 'About Us' },
   { to: '/contact', label: 'Contact' },

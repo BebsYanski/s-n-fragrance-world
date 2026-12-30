@@ -26,7 +26,7 @@ export function Logo({
 
   return (
     <span
-      className={`inline-flex items-center gap-2.5 leading-none ${className}`}
+      className={`logo-shine inline-flex items-center gap-2.5 leading-none ${className}`}
       role="img"
       aria-label="S & N Fragrance World"
     >

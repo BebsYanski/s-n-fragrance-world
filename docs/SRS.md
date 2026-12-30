@@ -4,7 +4,7 @@
 
 | Field | Value |
 | --- | --- |
-| Document version | 1.2 |
+| Document version | 1.3 |
 | Status | Baseline (as-built) |
 | Date | 30 December 2026 |
 | System | S & N Fragrance World website (`https://snfragranceworld.com/`; legacy Workers URL redirects; fallback `https://bebsyanski.github.io/s-n-fragrance-world/`) |
@@ -19,6 +19,7 @@
 | 1.0 | 2026-12-17 | Initial baseline covering the rebuilt static storefront, catalogue, pricing engine, WhatsApp ordering flow and automated deployment. |
 | 1.1 | 2026-12-28 | Cloudflare Workers Static Assets recorded as primary host; added wholesale price list, reseller starter kits, suggested resale plan, wholesale payment/contact details, new flyer images and updated verification/appendices. |
 | 1.2 | 2026-12-30 | Custom domain `https://snfragranceworld.com/` and Worker canonical redirects; founder/partner profiles and portraits on `/about#team` with Home teaser and JSON-LD; route-aware canonical/meta; sitemap corrected to 34 canonical URLs. |
+| 1.3 | 2026-12-30 | Persistent site-wide WhatsApp action, restrained micro-interactions, configurable website visitor offer (`SNWEB5`, proposed terms pending confirmation) and `/custom-blends` request page with WhatsApp hand-off; sitemap now 35 canonical URLs. |
 
 ---
 
@@ -42,10 +43,13 @@ It is written for:
 **In scope**
 
 - Marketing and catalogue website for an online-only perfume-oil business:
-  - Home, Shop, Product detail, Collections, Sizes & Prices, Special Offers, Wholesale & Starter Kits, About, Contact and Order Review pages.
+  - Home, Shop, Product detail, Collections, Sizes & Prices, Special Offers, Custom Blends, Wholesale & Starter Kits, About, Contact and Order Review pages.
   - 26 fragrance products across three audiences (women, men, unisex), six bottle sizes (6 ml, 10 ml, 15 ml, 20 ml, 30 ml, 50 ml).
   - Date-driven pricing and promotions, standing multi-buy bundles, automatic cheapest-combination pricing in the order selection.
   - A client-side “order selection” persisted in the browser, an order review form (delivery or pickup) with validation, a message preview, and a pre-filled WhatsApp order message.
+  - A configurable, date-driven website visitor discount applied to the retail perfume-oil subtotal after multi-buy savings, with claim/dismiss persistence and inclusion in the WhatsApp message.
+  - A guided custom-blend request form (30 ml/50 ml) that builds a pre-filled WhatsApp request without a backend.
+  - A persistent WhatsApp action and restrained micro-interactions that respect `prefers-reduced-motion`.
   - Business information: contact channels, Google review link, Saturday delivery zones and fees, Buea pickup point, MTN Mobile Money and Orange Money payment details, FAQ, plus wholesale perfume-oil price list, Bronze/Silver/Gold reseller starter kits, suggested resale prices and wholesale payment/delivery notes.
   - SEO metadata, structured data, sitemap and robots file; Cloudflare Workers SPA routing and GitHub Pages fallback.
   - Automated quality checks and deployment to Cloudflare Workers (primary) and GitHub Pages (fallback).
@@ -71,6 +75,7 @@ It is written for:
 | **Wholesale price list** | Minimum perfume-oil order quantities with bottles (12 × 3 ml for 6,000 FCFA, 12 × 6 ml for 18,000, 10 × 10 ml for 20,000, 6 × 15 ml for 18,000) and the note that 100 ml/50 ml nozzle bottles are available without bottles via WhatsApp. |
 | **Starter kit** | A reseller package (Bronze 50,000; Silver 75,000; Gold 100,000 FCFA) containing a mix of bottle sizes, supplied by S & N; ordered via WhatsApp, not through the retail cart. |
 | **Promotion** | A time-limited offer with an inclusive `startDate`–`endDate` range. It may carry a `cartRule` that is applied automatically while active. |
+| **Visitor discount** | A configurable, date-driven website offer code (`src/data/discounts.ts`) applied by the visitor to the retail perfume-oil subtotal after multi-buy savings. It never discounts delivery, wholesale orders, starter kits or custom blends. |
 | **Pickup point** | Moki's Garage, Buea — a collection point available Tuesday–Friday, 9:00 AM–4:00 PM. **Not a store**; the business is online-only. |
 | **FCFA / XAF** | Central African CFA franc, the currency of Cameroon. All prices are whole FCFA amounts. |
 | **SPA** | Single-page application. |
@@ -194,7 +199,8 @@ Visitor ──► Static SPA (Cloudflare Workers; GitHub Pages fallback)
 | **BR-09** | Delivery is on **Saturdays only**: within Buea 1,000 FCFA; out of town (anywhere in Cameroon) 1,500 FCFA through a recognised transport agency. Pickup incurs no delivery fee. |
 | **BR-10** | S & N is not liable for loss, damage, delay or mishandling when a customer requests an alternative delivery method. The delivery terms on the Contact page state this. |
 | **BR-11** | Payment is by MTN Mobile Money or Orange Money after confirmation, with a screenshot forwarded on WhatsApp. MTN details include merchant code `*126*4*802390*amount#`. No card or online payment is collected by the site. |
-| **BR-12** | Custom blends are offered on request in 30 ml and 50 ml via WhatsApp; they are not separately listed products. |
+| **BR-12** | Custom blends are offered on request in 30 ml and 50 ml via WhatsApp; they are not separately listed products. The `/custom-blends` page collects preferences and opens WhatsApp with a request; no blend price is quoted on the site and nothing is confirmed until S & N replies. |
+| **BR-21** | Website visitor discounts are configured in `src/data/discounts.ts` with an inclusive start/end date, code, whole-number percentage, optional minimum subtotal/cap and terms. A code is valid only while active; it applies once to the retail perfume-oil subtotal after multi-buy savings, rounded to whole FCFA, and never to delivery, wholesale, starter kits or custom blends. The `SNWEB5` campaign (5% off, 1 Dec 2026 – 28 Feb 2027) is a proposed configuration pending business confirmation. |
 | **BR-13** | An order line must reference an existing product, a valid catalogue size and a whole quantity between 1 and 99. Any other stored data is discarded silently. |
 | **BR-14** | Delivery requires a non-empty delivery location. Pickup requires no location. |
 | **BR-15** | Google reviews are directed to the business's review link (<https://g.page/r/CdPXeaIeL9g_EBM/review>). No customer email address is published on the site. |
@@ -216,7 +222,7 @@ requirements below are implemented unless marked otherwise.
 | ID | Priority | Requirement |
 | --- | --- | --- |
 | FR-NAV-01 | M | Every page uses a shared shell with a “Skip to content” link, sticky header and footer. `<title>` and meta description update on every route. |
-| FR-NAV-02 | M | The header shows the logo, links to Home, Shop, Collections, Sizes & Prices, Special Offers, Wholesale, About Us and Contact, a search-free “Shop now” button on large screens, and an order button with a live bottle-count badge. |
+| FR-NAV-02 | M | The header shows the logo, links to Home, Shop, Collections, Sizes & Prices, Special Offers, Custom Blends, Wholesale, About Us and Contact, a search-free “Shop now” button on large screens, and an order button with a live bottle-count badge. |
 | FR-NAV-03 | M | When a promotion is active or upcoming, a slim gold announcement bar above the header links to `/offers` with the promotion kicker and title. It is absent when no promotion is live/upcoming. |
 | FR-NAV-04 | M | The active navigation item is visually and programmatically marked (`aria-current="page"`), including product detail pages under Shop. |
 | FR-NAV-05 | M | On screens narrower than the `xl` breakpoint the primary navigation is replaced by a full-screen menu dialog (role `dialog`, `aria-modal`, labelled “Menu”) with the same links, a WhatsApp button and the online-boutique note. |
@@ -225,6 +231,9 @@ requirements below are implemented unless marked otherwise.
 | FR-NAV-08 | M | Navigating to a new path scrolls to the top; navigating to a URL with a hash (e.g. `/contact#faq`) scrolls smoothly to that section after render. |
 | FR-NAV-09 | M | Any unknown URL renders the Not Found page with links back to Home and Shop, with no console errors. |
 | FR-NAV-10 | S | If no photo exists for a product, an illustrated, unbranded bottle graphic (`BottleArt`) is shown instead of a broken image. |
+| FR-NAV-11 | M | A persistent WhatsApp action (`WhatsAppFab`) stays fixed on every page with an accessible label, is hidden while the order drawer is open, and is raised above mobile order/order-review bars so it never overlaps them; it respects `prefers-reduced-motion`. |
+| FR-NAV-12 | M | A dismissible website visitor offer bar appears below the header while a featured visitor campaign is active, shows the code/offer and lets the visitor apply or dismiss it (dismissal remembered per campaign in localStorage); `?offer=CODE` claims a valid code automatically. |
+| FR-NAV-13 | M | Restrained micro-interactions (button sheen, logo shine, nav underline growth, cart-badge beat, product image zoom/sheen, field focus glow, FAQ hover, sticky WhatsApp pulse) are CSS/framer-motion based, performance-friendly, and disabled or collapsed under `prefers-reduced-motion: reduce`. |
 
 ### 4.2 Home page (`FR-HOME`)
 
@@ -237,6 +246,7 @@ requirements below are implemented unless marked otherwise.
 | FR-HOME-05 | M | A “Why choose S & N” section presents factual brand propositions (undiluted oils, bottled in Cameroon, long-lasting, value) sourced from business material. |
 | FR-HOME-06 | M | When a promotion is active, a promotional band shows its title, dates, value and link to `/offers`; when none is active the band is omitted or shows a sensible fallback without an expired offer. |
 | FR-HOME-07 | M | A story section presents the brand imagery and the online/perfume-oil positioning with a link to About. |
+| FR-HOME-11 | M | A custom-blends teaser links to `/custom-blends` and explains that blends are available on request in 30 ml and 50 ml, with details confirmed on WhatsApp. |
 | FR-HOME-08 | M | A testimonials section never displays invented quotes. Because no testimonials have been supplied, it invites customers to leave a Google review via the review link. When real quotes are added to `siteConfig.testimonials`, they are displayed instead. |
 | FR-HOME-09 | M | A final call-to-action invites the visitor to shop or ask for help on WhatsApp. |
 | FR-HOME-10 | M | A wholesale teaser section shows the starter-kit flyer, wholesale minimums and starter-kit starting price with links to `/wholesale` and a pre-filled WhatsApp starter-kit enquiry. |
@@ -299,6 +309,9 @@ requirements below are implemented unless marked otherwise.
 | FR-OFFER-04 | M | Active promotional cart rules (e.g. 5 × 10 ml for 10,000 FCFA during 12–20 December 2026) are applied automatically in the order selection and labelled in the drawer/order summary. |
 | FR-OFFER-05 | M | Expired promotions are hidden automatically: with the live date of 28 December 2026 both the anniversary bundles (12–20 December 2026) and the 1–12 December gift promotion are expired and not shown; the page states that no limited-time offer is running and shows the standing multi-buy offers. Unit tests with injected dates verify the 17 December active state. |
 | FR-OFFER-06 | S | The page explains how to claim an offer (add qualifying bottles to the order; price applied automatically; availability confirmed on WhatsApp) and links reseller buyers to `/wholesale`. |
+| FR-OFFER-07 | M | `/offers#website-offer` displays the active featured visitor campaign with its code, percentage, validity dates, terms, copy-code and apply controls; when applied the page confirms it and links to Shop. |
+| FR-OFFER-08 | M | The visitor offer is applied to the retail perfume-oil subtotal after multi-buy savings in the drawer, mobile order bar, order review summary and WhatsApp message; invalid, expired, upcoming or ineligible codes show an inline error and do not change totals. |
+| FR-OFFER-09 | M | A code can be removed on `/order`; only one visitor code applies per order. |
 
 ### 4.8 About (`FR-ABOUT`)
 
@@ -307,6 +320,17 @@ requirements below are implemented unless marked otherwise.
 | FR-ABOUT-01 | M | `/about` presents the brand story (including the supplied founding date 12 December 2025), philosophy, commitment, approach to fragrance and vision using only non-fabricated copy consistent with supplied material, with business photographs, and mentions wholesale supply and reseller starter kits. |
 | FR-ABOUT-02 | M | Calls to action link to Shop, Contact and WhatsApp. |
 | FR-ABOUT-03 | M | `/about#team` presents the founder and business partner profiles (portrait with descriptive alt text, name, role, supplied bio, founder milestones) transcribed from the supplied writeups, and Home includes a compact founders teaser linking to `/about#team`. |
+
+### 4.8a Custom blends (`FR-BLEND`)
+
+| ID | Priority | Requirement |
+| --- | --- | --- |
+| FR-BLEND-01 | M | `/custom-blends` explains that custom blends are available on request in 30 ml and 50 ml, how the request process works (brief → WhatsApp reply confirming blend, price and availability → confirm/pay/receive), and that nothing is confirmed until S & N replies. |
+| FR-BLEND-02 | M | A guided form collects optional name, one or more scent families (or free-text fragrances/notes already loved), occasion, strength/presence, required 30 ml/50 ml bottle size, and optional dislikes/sensitivities/notes. |
+| FR-BLEND-03 | M | Submitting without at least one scent family or loved-note text, or without a bottle size, is blocked with inline `role="alert"` errors and does not open WhatsApp. |
+| FR-BLEND-04 | M | A live WhatsApp message preview updates as the form changes and can be copied; submitting opens WhatsApp with the pre-filled request (including a claimed website offer code when active) and shows a sent status with fallback guidance. |
+| FR-BLEND-05 | M | No blend price or capability is invented or quoted on the site; custom blends are excluded from visitor discounts and the retail cart. |
+| FR-BLEND-06 | S | Links to `/custom-blends` appear in the header/footer, Home teaser, About, Shop, Sizes & Prices and Contact FAQ/inquiry links. |
 
 ### 4.9 Contact, delivery, payment and FAQ (`FR-CONTACT`)
 
@@ -321,6 +345,7 @@ requirements below are implemented unless marked otherwise.
 | FR-CONT-07 | M | An inquiry form collects an optional name and phone number, a topic (choosing a fragrance, an order placed, delivery or pickup, gifts or bulk orders, wholesale or starter kits, custom blends, something else) and a required message. Submitting an empty message shows an inline error (“Please write a short message.” with `role="alert"`, linked via `aria-describedby`); a valid submit opens WhatsApp with a pre-filled inquiry message. |
 | FR-CONT-08 | M | Deep links `/contact#delivery`, `/contact#payment` and `/contact#faq` scroll to the relevant section; footer links use these anchors. |
 | FR-CONT-09 | M | The FAQ includes questions and answers about wholesale/reseller starter kits and buying perfume oil without bottles (referring to 100 ml/50 ml nozzle bottles and WhatsApp). |
+| FR-CONT-10 | S | The FAQ explains how to use website visitor offers and points custom-blend questions to `/custom-blends` or WhatsApp. |
 
 ### 4.10 Order selection / cart (`FR-CART`)
 
@@ -333,7 +358,8 @@ requirements below are implemented unless marked otherwise.
 | FR-CART-05 | M | The drawer shows an empty state with a “Browse fragrances” link when there are no items, and a note that delivery is added on the next step. |
 | FR-CART-06 | M | The drawer’s “Review order” action navigates to `/order`. It closes via close button, backdrop or Escape, and restores scroll. |
 | FR-CART-07 | M | Totals are computed automatically: per bottle size, across fragrances, choose the cheapest combination of unit prices, standing multi-buy rules and active promotion cart rules; savings = list total − subtotal. |
-| FR-CART-08 | M | A mobile sticky order bar (on pages where shown) summarises item count and total and opens the drawer; the header order button shows a badge with total bottle count. |
+| FR-CART-08 | M | A mobile sticky order bar (on pages where shown) summarises item count and the discounted subtotal and opens the drawer; the header order button shows a badge with total bottle count. |
+| FR-CART-10 | M | The drawer shows the applied visitor-offer row and discounted subtotal when a valid code is claimed, without changing the `cartTotals()` multi-buy calculation. |
 | FR-CART-09 | M | Removing a line (Remove button or setting its quantity to 0) deletes it from the selection and from storage. After an order is sent, “Clear order & go home” empties the selection and storage. |
 
 ### 4.11 Order review and WhatsApp handoff (`FR-ORDER`)
@@ -342,13 +368,14 @@ requirements below are implemented unless marked otherwise.
 | --- | --- | --- |
 | FR-ORD-01 | M | `/order` with an empty selection shows an empty state explaining there is nothing to review and a link to browse fragrances. It never pre-seeds items. |
 | FR-ORD-02 | M | With items, `/order` lists each line with product, size, unit price, quantity stepper, line total and remove action; the selection can be edited inline. |
-| FR-ORD-03 | M | A summary panel shows bottle count, list total, multi-buy savings and applied bundle labels, delivery fee (or pickup), and estimated total. |
+| FR-ORD-03 | M | A summary panel shows bottle count, list total, multi-buy savings and applied bundle labels, any visitor-offer discount, delivery fee (or pickup), and estimated total. |
+| FR-ORD-13 | M | `/order` includes a Website offer section where a code can be entered, validated and removed; errors are announced with `role="alert"` and the applied code/discount is shown in the summary and preview. |
 | FR-ORD-04 | M | Delivery/pickup options are “Within Buea — 1,000 FCFA” (default), “Out of town (anywhere in Cameroon) — 1,500 FCFA” and “Pick up at Moki's Garage, Buea (Tue–Fri, 9:00–4:00 PM) — free”. |
 | FR-ORD-05 | M | The details form collects name (optional), delivery location (required when a delivery option is chosen; field hidden for pickup) and optional instructions. |
 | FR-ORD-06 | M | Submitting without the required location is blocked, shows an inline error (“Please tell us where to deliver.” with `role="alert"`), and does not navigate or open WhatsApp. |
 | FR-ORD-07 | M | “Preview message” toggles a preview of the exact WhatsApp message text (`<pre>`), including placeholder location “To be shared” until a location is entered. |
 | FR-ORD-08 | M | “Send order on WhatsApp” (and the preview send button) opens `https://wa.me/237652279222?text=…` in a new tab with the itemised, URL-encoded message, then shows a sent state headed “Order sent to WhatsApp” with recovery guidance if WhatsApp did not open, and a Google review invitation. |
-| FR-ORD-09 | M | The message lists greeting, optional “My name is …”, numbered lines with product name, size, quantity and per-bottle price, list total and savings when applicable, subtotal, delivery fee and total (or pickup wording and total) for delivery/pickup, delivery location or pickup collection point, optional instructions, and “Please confirm availability and delivery arrangements.” |
+| FR-ORD-09 | M | The message lists greeting, optional “My name is …”, numbered lines with product name, size, quantity and per-bottle price, list total and savings when applicable, subtotal, any website-offer discount and subtotal after offer, delivery fee and total (or pickup wording and total) for delivery/pickup, delivery location or pickup collection point, optional instructions, and “Please confirm availability and delivery arrangements.” |
 | FR-ORD-10 | M | The page states that sending the message does not confirm the order and that the order is confirmed only when S & N replies, and explains payment after confirmation. |
 | FR-ORD-11 | M | After sending, “Clear order & go home” empties the selection and returns to `/`. |
 | FR-ORD-12 | M | When `/order` is reached without prior steps, no previous data is fabricated; all details are entered by the visitor in this session. |
@@ -364,6 +391,7 @@ requirements below are implemented unless marked otherwise.
 | FR-DATA-05 | M | No component hard-codes a price, phone number, delivery fee or promotion date. |
 | FR-DATA-06 | M | Wholesale price-list rows, starter-kit packages, suggested resale prices, wholesale payment details and delivery note are defined in `src/data/wholesale.ts`, with resale/margin calculations covered by unit tests. |
 | FR-DATA-07 | M | Founder/partner profiles (names, roles, bios, stats, portrait paths, dimensions and alt text) are defined in `src/data/founders.ts` and covered by unit tests, including checks that the deployed portrait files exist. |
+| FR-DATA-08 | M | Website visitor discounts are defined in `src/data/discounts.ts` and pure validation/application logic in `src/lib/discounts.ts`; custom-blend options and the message builder live in `src/lib/customBlend.ts`, both covered by unit tests. |
 
 ### 4.13 SEO and discoverability (`FR-SEO`)
 
@@ -374,7 +402,7 @@ requirements below are implemented unless marked otherwise.
 | FR-SEO-02 | M | The post-build replaces `__SITE_URL__` placeholders in `index.html` with the configured public site URL. |
 | FR-SEO-03 | M | JSON-LD `OnlineStore` structured data includes name, slogan, description, URL, image, logo, founding date, founder/member profiles, telephone numbers, price range, currency, accepted payment methods, area served, locality/region/country and `sameAs` profile/review links. |
 | FR-SEO-04 | M | Every route sets its own `document.title` (with “| S & N Fragrance World” suffix except Home), meta description and canonical URL via `usePageMeta`; query strings/hashes are stripped from the canonical path. |
-| FR-SEO-05 | M | The post-build writes `sitemap.xml` with the 8 canonical static routes (including `/wholesale` and `/about`) and 26 product routes (34 entries); filtered/search shop query URLs are excluded because they canonicalize to `/shop`; `robots.txt` references the sitemap. |
+| FR-SEO-05 | M | The post-build writes `sitemap.xml` with the 9 canonical static routes (including `/custom-blends`, `/wholesale` and `/about`) and 26 product routes (35 entries); filtered/search shop query URLs are excluded because they canonicalize to `/shop`; `robots.txt` references the sitemap. |
 | FR-SEO-08 | M | On Cloudflare Workers, HTTP requests on the apex and requests on the legacy `workers.dev` hostname return a permanent 301 to the matching path/query on `https://snfragranceworld.com/`; `www.snfragranceworld.com` returns 301 to the apex (dashboard rule currently collapses to root; Worker code supports path/query preservation when routed); local/preview hosts are left untouched. |
 | FR-SEO-06 | M | Unknown URLs served by static hosting are redirected to the SPA's nested route and render the correct page or the in-app Not Found page, without a server redirect loop. |
 | FR-SEO-07 | M | A `<noscript>` block offers business name, WhatsApp link and phone numbers when JavaScript is unavailable. |
@@ -405,7 +433,7 @@ requirements below are implemented unless marked otherwise.
 | **Collection** | `id`, `name`, `kind` (`audience｜mood｜occasion`), `line`, `description`, `image`, `visible`, `onHome` | `src/data/collections.ts` | 9 collections, all visible and non-empty; 6 on home. |
 | **Promotion** | `id`, `type`, `title`, `kicker`, `description`, `startDate`, `endDate`, `image`, `deals[]`, `terms[]`, `featuredRank` | `src/data/promotions.ts` | 2 promotions; both expired and hidden as of 28 Dec 2026 (anniversary 12–20 Dec, gift 1–12 Dec). |
 | **Deal** | `title`, `price`, `originalPrice`, `valueNote`, `cartRule` (nullable `{ml, quantity, price}`) | within Promotion | Anniversary 5 × 10 ml rule is applied in carts; 4 × 3 ml is informational. |
-| **Business config** | contact (3 phone numbers), social, delivery zones/terms, pickup, payment methods, product facts/cautions, catalogue notice, testimonials, FAQ (11 items) | `src/data/config.ts` | Single object `siteConfig`. |
+| **Business config** | contact (3 phone numbers), social, delivery zones/terms, pickup, payment methods, product facts/cautions, catalogue notice, testimonials, FAQ (12 items) | `src/data/config.ts` | Single object `siteConfig`. |
 | **Wholesale price row** | `ml`, `bottles`, `price` | `src/data/wholesale.ts` | 4 minimum-order rows: 3/6/10/15 ml. |
 | **Reseller unit price** | `ml`, `buying`, `selling` | `src/data/wholesale.ts` | Suggested buying/selling price per bottle for 3–50 ml. |
 | **Starter kit** | `id` (`bronze｜silver｜gold`), `name`, `tier`, `price`, `includes[{ml, quantity}]`, `extras[]` | `src/data/wholesale.ts` | 3 packages from the Dec 2026 flyer; resale value/margin derived by helpers. |
@@ -433,7 +461,8 @@ requirements below are implemented unless marked otherwise.
 | `/shop?q=<text>` | Search query |
 | `/shop?sort=featured｜popular｜price-asc｜price-desc` | Sort order (default `featured` omitted) |
 | `/fragrance/<productId>` | Product detail |
-| `/collections`, `/sizes-prices`, `/offers`, `/wholesale`, `/about`, `/contact`, `/order` | Static routes (`/wholesale#price-list`, `/wholesale#kits`, `/about#team` section anchors) |
+| `/collections`, `/sizes-prices`, `/offers`, `/custom-blends`, `/wholesale`, `/about`, `/contact`, `/order` | Static routes (`/offers#website-offer`, `/wholesale#price-list`, `/wholesale#kits`, `/about#team` section anchors) |
+| `/?offer=<code>` (also `?discount=<code>`) | Claims a valid active visitor offer code and stores it in the browser |
 | `/contact#delivery`, `#payment`, `#faq` | Section anchors |
 | any unknown path | Not Found page |
 
@@ -470,13 +499,13 @@ requirements below are implemented unless marked otherwise.
 - Primary host: Cloudflare Workers Static Assets via Workers Builds (`wrangler.toml` `[assets]` with `not_found_handling = "single-page-application"`; build command `npm run build`, deploy command `npx wrangler deploy`; build variables `NODE_VERSION=22`, `BASE_PATH=/`, `SITE_URL=https://s-n-fragrance-world.bebongnchu-yannick.workers.dev/` or custom domain).
 - Fallback host: GitHub Pages project site at `https://bebsyanski.github.io/s-n-fragrance-world/` (build derives `BASE_PATH`/`SITE_URL` from the repository name).
 - Build inputs: `BASE_PATH` (default `/`) and `SITE_URL` (default `https://bebsyanski.github.io/s-n-fragrance-world/`); `WORKERS_CI=1` selects Workers `_headers` output, `CF_PAGES=1` selects Cloudflare Pages `_redirects`/`_headers`.
-- Build outputs in `dist/`: `index.html` (with resolved site URL), hashed JS/CSS under `assets/`, host-specific fallback (`_headers` for Workers; `_redirects`/`_headers` for Pages; `404.html` for GitHub Pages), `sitemap.xml` (34 URLs), `robots.txt`, `site.webmanifest`, favicons, `og-image.jpg`, and `images/**`.
+- Build outputs in `dist/`: `index.html` (with resolved site URL), hashed JS/CSS under `assets/`, host-specific fallback (`_headers` for Workers; `_redirects`/`_headers` for Pages; `404.html` for GitHub Pages), `sitemap.xml` (35 URLs), `robots.txt`, `site.webmanifest`, favicons, `og-image.jpg`, and `images/**`.
 - Cloudflare Workers contract: unknown paths return `index.html` with HTTP 200 at the original URL via Static Assets SPA fallback.
 - GitHub Pages fallback contract: for an unknown path the host serves `404.html`; its inline script rewrites the location to `<base>?/<route>[&<query>][#hash]`; the inline script in `index.html` restores the path before the router starts.
 
 ### 6.4 Storage interface
 
-- `window.localStorage` key `sn-order-v1` (see §5.2). Read failures are caught; write failures are non-fatal.
+- `window.localStorage` keys `sn-order-v1` (order selection), `sn-offer-code-v1` (claimed visitor offer code) and `sn-offer-dismissed-v1` (dismissed visitor-offer bar campaign id). Read failures are caught; write failures are non-fatal.
 
 ### 6.5 External navigations
 
@@ -545,7 +574,7 @@ requirements below are implemented unless marked otherwise.
 | NFR-SEO-01 | Each route has a unique, descriptive title and meta description; homepage title includes brand, product category and location. |
 | NFR-SEO-02 | Canonical URL, Open Graph and Twitter card metadata are present and route-aware (`usePageMeta`); `og-image.jpg` is 1200×630; one canonical HTTPS origin (`https://snfragranceworld.com/`) with 301 redirects from HTTP, `www` and legacy hosts. |
 | NFR-SEO-03 | `OnlineStore` JSON-LD validates structurally and matches visible business facts, including founding date and founder/member profiles. |
-| NFR-SEO-04 | `sitemap.xml` lists all 34 indexable canonical URLs (8 static + 26 products, no filtered query URLs); `robots.txt` allows crawling and points to the sitemap. |
+| NFR-SEO-04 | `sitemap.xml` lists all 35 indexable canonical URLs (9 static + 26 products, no filtered query URLs); `robots.txt` allows crawling and points to the sitemap. |
 
 ---
 
@@ -651,14 +680,14 @@ requirements below are implemented unless marked otherwise.
 | Requirement area | Verification method | Evidence |
 | --- | --- | --- |
 | Pricing, promotion dates, multi-buy DP, totals, formatting | Unit tests (`src/lib/pricing.test.ts`, 21 tests) | `npm test` |
-| WhatsApp message content and links | Unit tests (`src/lib/whatsapp.test.ts`, 7 tests) | `npm test` |
+| WhatsApp message content and links | Unit tests (`src/lib/whatsapp.test.ts`, 9 tests) | `npm test` |
 | Wholesale price list, starter-kit prices/contents, suggested resale values and projected margins | Unit tests (`src/lib/wholesale.test.ts`, 5 tests) | `npm test` |
 | Routes, titles, broken images, horizontal overflow (320–1440 px), console errors, wholesale/FAQ content and WhatsApp links | Headless Chrome route sweep (13 routes × 2 viewports) + overflow/content checks | [TESTING_AND_QA.md](TESTING_AND_QA.md) §3 |
 | Cart, multi-buy, drawer, order form, preview, validation, sent state, URL filters, pagination-free shop state, mobile menu/sheet, FAQ accordion, anchors, persistence/sanitisation, offers expiry, sizes selection | Headless Chrome interaction flows (61 checks) | [TESTING_AND_QA.md](TESTING_AND_QA.md) §4 |
 | Deep links and assets under GitHub Pages base path | Sub-path build + Pages-like server (404 fallback) checks | [TESTING_AND_QA.md](TESTING_AND_QA.md) §5 |
 | Types, lint, formatting | `npm run typecheck`, `npm run lint`, `npm run format` | CI logs |
 | Dependency security | `npm audit` | zero vulnerabilities |
-| Production build, sitemap (34 entries), robots, host fallback (`_headers`/`404.html`/`_redirects`), placeholder replacement | `npm run build` output and inspection of `dist/` | Build logs / [DEPLOYMENT.md](DEPLOYMENT.md) |
+| Production build, sitemap (35 entries), robots, host fallback (`_headers`/`404.html`/`_redirects`), placeholder replacement | `npm run build` output and inspection of `dist/` | Build logs / [DEPLOYMENT.md](DEPLOYMENT.md) |
 | Live deployment | Cloudflare Workers Builds + GitHub Pages fallback workflow + live URL checks | Cloudflare dashboard / GitHub Actions / [DEPLOYMENT.md](DEPLOYMENT.md) |
 
 Detailed test cases and a manual regression checklist for future changes are maintained

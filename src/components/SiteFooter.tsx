@@ -9,7 +9,7 @@ export function SiteFooter() {
   const year = new Date().getFullYear()
   return (
     <footer className="bg-ink text-ivory">
-      <div className="mx-auto max-w-[1320px] px-5 pb-10 pt-16 sm:px-6 lg:px-10 lg:pt-20">
+      <div className="mx-auto max-w-[1320px] px-5 pb-24 pt-16 sm:px-6 lg:px-10 lg:pt-20">
         <div className="grid gap-12 lg:grid-cols-[1.3fr_1fr_1fr_1.2fr]">
           <div className="max-w-sm">
             <Logo tone="light" size="md" tagline />
@@ -32,6 +32,7 @@ export function SiteFooter() {
               <FooterLink to="/shop?audience=unisex">Unisex</FooterLink>
               <FooterLink to="/collections">Collections</FooterLink>
               <FooterLink to="/offers">Special offers</FooterLink>
+              <FooterLink to="/custom-blends">Custom blends</FooterLink>
               <FooterLink to="/wholesale">Wholesale &amp; starter kits</FooterLink>
             </ul>
           </div>
@@ -43,6 +44,7 @@ export function SiteFooter() {
               <FooterLink to="/contact#delivery">Delivery &amp; pickup</FooterLink>
               <FooterLink to="/contact#payment">Payment methods</FooterLink>
               <FooterLink to="/contact#faq">FAQ</FooterLink>
+              <FooterLink to="/offers#website-offer">Website visitor offer</FooterLink>
               <FooterLink to="/order">Review your order</FooterLink>
               <FooterLink to="/about">About us</FooterLink>
             </ul>
@@ -108,7 +110,10 @@ export function SiteFooter() {
 function FooterLink({ to, children }: { to: string; children: React.ReactNode }) {
   return (
     <li>
-      <Link to={to} className="text-ivory/70 transition-colors duration-150 hover:text-gold-soft">
+      <Link
+        to={to}
+        className="inline-block text-ivory/70 transition-[color,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:translate-x-0.5 hover:text-gold-soft"
+      >
         {children}
       </Link>
     </li>

@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Search, SlidersHorizontal, X } from 'lucide-react'
 
 import { PageShell } from '../components/PageShell'
 import { ProductCard } from '../components/ProductCard'
 import { WhatsAppLink } from '../components/Buttons'
+import { buttonClass } from '../lib/buttonStyles'
 import { PRODUCTS, SIZES, audienceTitle, type Audience, type SizeMl } from '../data/catalog'
 import { COLLECTIONS, getCollection } from '../data/collections'
 import { siteConfig } from '../data/config'
@@ -273,8 +274,22 @@ export default function Shop() {
             </div>
           )}
 
+          <div className="mt-16 grid gap-6 border border-ink/10 bg-cream p-6 sm:grid-cols-[1fr_auto] sm:items-center sm:p-8">
+            <div>
+              <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-gold-deep">Not on the shelf?</p>
+              <p className="mt-2 font-serif text-3xl leading-tight">Request a custom blend.</p>
+              <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-body">
+                We also prepare custom blends on request in 30ml and 50ml. Tell us what you love and we will confirm the
+                details on WhatsApp.
+              </p>
+            </div>
+            <Link to="/custom-blends" className={buttonClass('ink', 'md')}>
+              Start a request
+            </Link>
+          </div>
+
           {!anyFilter && (
-            <p className="mt-16 border-t border-ink/10 pt-6 text-xs leading-relaxed text-muted">
+            <p className="mt-10 border-t border-ink/10 pt-6 text-xs leading-relaxed text-muted">
               {siteConfig.catalogueNotice}
             </p>
           )}

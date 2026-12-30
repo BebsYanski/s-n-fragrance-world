@@ -5,6 +5,8 @@ import { ShoppingBag, X } from 'lucide-react'
 import { cart, useCart } from '../lib/cart'
 import { getProduct } from '../data/catalog'
 import { cartTotals, fcfa, priceFor } from '../lib/pricing'
+import { applyVisitorDiscount } from '../lib/discounts'
+import { useOffer } from '../lib/offerStore'
 import { ProductThumb } from './ProductThumb'
 import { QtyStepper } from './QtyStepper'
 import { Button } from './Buttons'
@@ -12,8 +14,11 @@ import { Button } from './Buttons'
 /** The order drawer. Opens when something is added; leads to the order review page. */
 export function CartDrawer() {
   const { lines, open } = useCart()
+  const { code } = useOffer()
   const navigate = useNavigate()
   const t = cartTotals(lines)
+  const discount = applyVisitorDiscount(t.subtotal, code)
+  const subtotal = discount ? discount.subtotalAfter : t.subtotal
 
   useEffect(() => {
     if (!open) return
@@ -156,9 +161,17 @@ export function CartDrawer() {
                       <span className="tabular-nums">−{fcfa(t.savings)}</span>
                     </div>
                   )}
+                  {discount && (
+                    <div className="mb-2 flex justify-between text-sm text-gold-deep">
+                      <span>
+                        Website offer ({discount.code}, {discount.percent}%)
+                      </span>
+                      <span className="tabular-nums">−{fcfa(discount.amount)}</span>
+                    </div>
+                  )}
                   <div className="flex items-baseline justify-between">
                     <span className="text-sm">Subtotal</span>
-                    <span className="font-serif text-2xl tabular-nums">{fcfa(t.subtotal)}</span>
+                    <span className="font-serif text-2xl tabular-nums">{fcfa(subtotal)}</span>
                   </div>
                   <p className="mt-1 text-xs text-muted">Delivery is added on the next step.</p>
                   <Button variant="ink" size="lg" className="mt-4 w-full" onClick={goToReview}>

@@ -1,5 +1,6 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CalendarDays } from 'lucide-react'
+import { CalendarDays, Check, Copy, Tag } from 'lucide-react'
 
 import { PageShell } from '../components/PageShell'
 import { Reveal } from '../components/Reveal'
@@ -9,6 +10,8 @@ import { MULTI_BUY } from '../data/catalog'
 import { IMAGES } from '../data/images'
 import type { Promotion } from '../data/promotions'
 import { daysLeft, fcfa, formatDate, formatRange, livePromotions, priceFor, promoStatus } from '../lib/pricing'
+import { featuredVisitorDiscount } from '../lib/discounts'
+import { offer, useOffer } from '../lib/offerStore'
 import { quickMessage } from '../lib/whatsapp'
 import { usePageMeta } from '../lib/seo'
 
@@ -30,6 +33,7 @@ export default function SpecialOffers() {
   const live = livePromotions()
   const [lead, ...rest] = live
   const leadActive = lead && promoStatus(lead) === 'active'
+  const visitorOffer = featuredVisitorDiscount()
 
   return (
     <PageShell>
@@ -84,12 +88,15 @@ export default function SpecialOffers() {
               </div>
             ) : (
               <p className="mt-8 text-lg text-ivory/75">
-                There are no limited-time offers running today. Our multi-buy prices below apply every day.
+                There are no featured sales running today. Our everyday multi-buy prices apply every day
+                {visitorOffer ? ', and the website visitor offer is below.' : '.'}
               </p>
             )}
           </div>
         </div>
       </section>
+
+      {visitorOffer && <WebsiteOfferSection campaign={visitorOffer} />}
 
       {/* Other promotions */}
       {rest.length > 0 && (
@@ -145,6 +152,88 @@ export default function SpecialOffers() {
         </div>
       </section>
     </PageShell>
+  )
+}
+
+function WebsiteOfferSection({ campaign }: { campaign: NonNullable<ReturnType<typeof featuredVisitorDiscount>> }) {
+  const { code } = useOffer()
+  const [copied, setCopied] = useState(false)
+  const applied = code === campaign.code
+
+  const copyCode = async () => {
+    try {
+      await navigator.clipboard.writeText(campaign.code)
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 1800)
+    } catch {
+      /* clipboard unavailable — the code remains visible to copy manually */
+    }
+  }
+
+  return (
+    <section id="website-offer" className="scroll-mt-24 border-y border-ink/10 bg-cream">
+      <div className="mx-auto grid max-w-[1320px] gap-10 px-5 py-16 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-10 lg:py-20">
+        <Reveal className="lg:col-span-5">
+          <p className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.24em] text-gold-deep">
+            <Tag className="size-3.5" aria-hidden />
+            {campaign.kicker}
+          </p>
+          <h2 className="mt-4 font-serif text-4xl font-medium leading-tight sm:text-5xl">{campaign.title}</h2>
+          <p className="mt-5 max-w-lg text-[17px] leading-relaxed text-body">{campaign.description}</p>
+          <p className="mt-4 text-sm text-muted">
+            Valid {formatDate(campaign.startDate)} – {formatDate(campaign.endDate)}.
+          </p>
+        </Reveal>
+        <Reveal className="lg:col-span-6 lg:col-start-7" delay={0.05}>
+          <div className="border border-ink/10 bg-ivory p-6 sm:p-8">
+            <p className="text-[11px] uppercase tracking-[0.2em] text-muted">Your code</p>
+            <div className="mt-2 flex flex-wrap items-center gap-3">
+              <span className="font-serif text-4xl tracking-[0.08em]">{campaign.code}</span>
+              <span className="bg-gold px-2.5 py-1 text-[11px] font-medium uppercase tracking-[0.16em] text-ink">
+                Save {campaign.percent}%
+              </span>
+              <button
+                type="button"
+                onClick={copyCode}
+                className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] text-muted underline underline-offset-4 transition-colors duration-150 hover:text-ink"
+              >
+                {copied ? <Check className="size-3.5" aria-hidden /> : <Copy className="size-3.5" aria-hidden />}
+                {copied ? 'Copied' : 'Copy code'}
+              </button>
+            </div>
+
+            {applied ? (
+              <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <p role="status" className="inline-flex items-center gap-2 text-sm font-medium text-ink">
+                  <Check className="size-4 text-whatsapp" aria-hidden /> Offer applied to your order summary.
+                </p>
+                <Link to="/shop" className={buttonClass('outline-dark', 'sm')}>
+                  Shop fragrances
+                </Link>
+              </div>
+            ) : (
+              <div className="mt-5 flex flex-wrap gap-3">
+                <button type="button" onClick={() => offer.claim(campaign.code)} className={buttonClass('ink', 'md')}>
+                  Apply offer
+                </button>
+                <Link to="/shop" className={buttonClass('outline-dark', 'md')}>
+                  Start shopping
+                </Link>
+              </div>
+            )}
+
+            <ul className="mt-6 space-y-2 border-t border-ink/10 pt-5 text-sm leading-relaxed text-body">
+              {campaign.terms.map((term) => (
+                <li key={term} className="flex gap-2">
+                  <span className="mt-2 size-1 shrink-0 rounded-full bg-gold-deep" aria-hidden />
+                  {term}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Reveal>
+      </div>
+    </section>
   )
 }
 

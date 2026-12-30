@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { CartLine } from './pricing'
 import { buildOrderMessage, quickMessage, whatsappLink } from './whatsapp'
 
 const on = '2026-12-14'
@@ -74,6 +75,28 @@ describe('buildOrderMessage', () => {
     )
     expect(msg).not.toContain('Instructions:')
     expect(msg).not.toContain('My name is')
+  })
+
+  it('includes an active website offer in the subtotal and total', () => {
+    const msg = buildOrderMessage(
+      [{ productId: 'pink-chiffon', ml: 10, qty: 1 }],
+      { name: 'Ada', location: 'Molyko, Buea', method: 'buea', instructions: '', discountCode: 'snweb5' },
+      '2026-12-14',
+    )
+    expect(msg).toContain('Subtotal: 3,000 FCFA')
+    expect(msg).toContain('Website offer (SNWEB5, 5%): −150 FCFA')
+    expect(msg).toContain('Subtotal after offer: 2,850 FCFA')
+    expect(msg).toContain('Delivery (Within Buea): 1,000 FCFA')
+    expect(msg).toContain('Total: 3,850 FCFA')
+  })
+
+  it('ignores expired or unknown website offers', () => {
+    const lines: CartLine[] = [{ productId: 'pink-chiffon', ml: 10, qty: 1 }]
+    const details = { name: '', location: '', method: 'pickup', instructions: '' }
+    expect(buildOrderMessage(lines, { ...details, discountCode: 'SNWEB5' }, '2027-03-01')).not.toContain(
+      'Website offer',
+    )
+    expect(buildOrderMessage(lines, { ...details, discountCode: 'NOPE' }, on)).not.toContain('Website offer')
   })
 })
 

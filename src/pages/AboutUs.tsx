@@ -169,14 +169,21 @@ export default function AboutUs() {
             </h2>
             <p className="mt-6 max-w-md text-[17px] leading-relaxed text-ivory/75">
               Every S &amp; N bottle is filled with undiluted perfume oil and labelled by us. Alongside our catalogue we
-              also prepare custom blends on request in 30ml and 50ml — ask us on WhatsApp.
+              also prepare custom blends on request in 30ml and 50ml —{' '}
+              <Link
+                to="/custom-blends"
+                className="text-gold-soft underline underline-offset-4 transition-colors duration-150 hover:text-gold"
+              >
+                send us your preferences
+              </Link>{' '}
+              or ask us on WhatsApp.
             </p>
             <div className="mt-10 flex flex-col gap-3 sm:flex-row">
               <Link to="/shop" className={buttonClass('gold', 'lg')}>
                 Find your fragrance
               </Link>
-              <Link to="/contact" className={buttonClass('outline-light', 'lg')}>
-                Talk to us
+              <Link to="/custom-blends" className={buttonClass('outline-light', 'lg')}>
+                Request a custom blend
               </Link>
             </div>
           </div>

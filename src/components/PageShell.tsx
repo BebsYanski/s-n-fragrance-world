@@ -3,7 +3,11 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { SiteHeader } from './SiteHeader'
 import { SiteFooter } from './SiteFooter'
 import { CartDrawer } from './CartDrawer'
+import { VisitorOfferBar } from './VisitorOfferBar'
+import { WhatsAppFab } from './WhatsAppFab'
 import { cart, useCart } from '../lib/cart'
+import { applyVisitorDiscount } from '../lib/discounts'
+import { useOffer } from '../lib/offerStore'
 import { cartTotals, fcfa } from '../lib/pricing'
 
 /** Header, footer, order drawer and the mobile order bar around every page. */
@@ -18,7 +22,10 @@ export function PageShell({
   reserveBottom?: boolean
 }) {
   const { lines, open } = useCart()
+  const { code } = useOffer()
   const t = cartTotals(lines)
+  const discount = applyVisitorDiscount(t.subtotal, code)
+  const barSubtotal = discount ? discount.subtotalAfter : t.subtotal
   const showBar = !hideOrderBar && !open && t.count > 0
 
   return (
@@ -30,9 +37,11 @@ export function PageShell({
         Skip to content
       </a>
       <SiteHeader />
+      <VisitorOfferBar />
       <main id="main">{children}</main>
       <SiteFooter />
       <CartDrawer />
+      <WhatsAppFab raised={showBar || reserveBottom} hidden={open} />
 
       {/* Mobile: the order is always one tap away */}
       <AnimatePresence>
@@ -52,7 +61,7 @@ export function PageShell({
               <span className="text-left">
                 <span className="block text-[11px] uppercase tracking-[0.16em] text-gold">Your order</span>
                 <span className="text-sm">
-                  {t.count} bottle{t.count === 1 ? '' : 's'} · {fcfa(t.subtotal)}
+                  {t.count} bottle{t.count === 1 ? '' : 's'} · {fcfa(barSubtotal)}
                 </span>
               </span>
               <span className="bg-gold px-4 py-2.5 text-[11px] font-medium uppercase tracking-[0.16em] text-ink">
