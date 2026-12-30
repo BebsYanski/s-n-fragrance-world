@@ -16,7 +16,7 @@ Pages` run on every push to `main`; CI also runs on pull requests.
 | Types | `npm run typecheck` (`tsc --noEmit`) | Strict TypeScript with `noUnusedLocals`, `noUnusedParameters`; covers `src`, `worker` and `vite.config.ts`. |
 | Lint | `npm run lint` (`eslint .`) | JS/TS recommended rules, React Hooks rules, React Refresh export rule (passes with zero warnings). |
 | Format | `npm run format` (`prettier --check .`, CI only) | Formatting of code, JSON, YAML, Markdown, `index.html`; `.prettierignore` excludes build output, lockfile and generated public assets, `docs` folder. |
-| Unit tests | `npm test` (`vitest run`) | 58 tests: pricing (21), discounts (8), custom-blend messages (4), WhatsApp (9), wholesale (5), founders (3), route SEO/canonical (3) and Worker redirect rules (5). |
+| Unit tests | `npm test` (`vitest run`) | 61 tests: pricing (21), discounts (8), custom-blend messages (4), WhatsApp (9), wholesale (5), founders (3), testimonials (3), route SEO/canonical (3) and Worker redirect rules (5). |
 | Build | `npm run build` | Type-check, Vite production build, post-build (URL replacement, host fallback, sitemap 35 canonical entries, robots). |
 | Dependency audit | `npm audit` (manual/periodic, not wired as a failing CI step) | Zero known vulnerabilities (checked 28 Dec 2026). |
 
@@ -70,12 +70,16 @@ Checks the two supplied profiles (names and roles), the founder founding date/mi
 (`12 December 2025`, over 5,000 ml, more than 300 clients) and that each portrait path
 points to an existing 4:5 WebP under `public/` with alt text containing the person's name.
 
-### 2.7 `src/lib/seo.test.ts` — 3 tests
+### 2.7 `src/data/testimonials.test.ts` — 3 tests
+
+Checks that at least six permissioned Google reviews have non-empty names/quotes, ratings between 1 and 5 and `source: 'Google'`; that the 4.9 / 26 summary, capture date and public Google Maps listing URL are consistent with the displayed list; and that no review is duplicated.
+
+### 2.8 `src/lib/seo.test.ts` — 3 tests
 
 Checks `canonicalPageUrl()` strips query strings and hashes, removes trailing slashes from
 non-root routes and preserves the root slash with the canonical origin.
 
-### 2.8 `src/lib/canonical.test.ts` — 5 tests
+### 2.9 `src/lib/canonical.test.ts` — 5 tests
 
 Checks `canonicalRedirectUrl()` redirects HTTP apex, `www` and the legacy `workers.dev`
 host to `https://snfragranceworld.com/` preserving path/query, leaves canonical HTTPS
@@ -128,6 +132,11 @@ also verified:
   blend price is shown; mobile layout has no overflow.
 - **Micro-interactions:** reduced-motion emulation hides the WhatsApp pulse ring and logo
   shine.
+- **Testimonials:** Home `#reviews` renders the 4.9 / 26-review summary (link to the
+  Google Maps listing with `cid`, descriptive `aria-label`), nine review cards with
+  star-row labels (seven 5★, two 4★), verbatim names/quotes and “Google review” source; no
+  raw screenshots or videos are embedded. Headless-Chrome screenshots at 1440×900 and
+  390×844 were reviewed; 0 console errors, 0 horizontal overflow and no broken layout.
 
 After the pass, the mobile order-bar subtotal was aligned with the discounted subtotal
 and the offers-page expectation was rechecked with an already-applied code.
@@ -266,7 +275,7 @@ widths:
 
 **Content pages**
 
-- [ ] Home sections render; featured shows 4; testimonials show review invitation (or real quotes if added).
+- [ ] Home sections render; featured shows 4; testimonials show the 4.9 / 26 summary link and nine real star-rated Google reviews, with Google review and WhatsApp feedback CTAs; no invented quotes or raw screenshot UI.
 - [ ] Offers page lead promo, days left, upcoming/expired logic, flyer layout mobile/desktop; website-offer section (`#website-offer`) copy/apply/terms; standing bundles correct.
 - [ ] Custom blends page: hero/how-it-works, required scent-family/notes and bottle-size validation, live preview, copy button, WhatsApp hand-off, no invented prices, mobile layout; Home/About/Shop/Contact/Footer links present.
 - [ ] Sticky WhatsApp is visible everywhere, hidden with the drawer open, raised above mobile order and order-review bars, and has no conflicting overlap at 320/390/768/1440 px.

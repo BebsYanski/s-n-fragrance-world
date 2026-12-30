@@ -29,6 +29,24 @@ And — added 30 December 2026 — the founder/team material in
   the display name `Bebongnchu Yannick Nkwetta` (matches the retail Orange Money account
   name “Yannick Bebongnchu” in payment config).
 
+And — added 30 December 2026, with permission to use the reviews on the site — the Google
+review and founder video material in [`assets/reviews/`](../assets/reviews/) and
+[`assets/video with founder.mp4`](../assets/video%20with%20founder.mp4):
+
+- 15 Google review screenshots (`photo_*_2026-12-30_15-08-55.jpg` and
+  `photo_*_2026-12-30_15-09-01.jpg`) showing the listing at **4.9 ★ from 26 reviews** and
+  individual reviews with owner replies.
+- `video_2026-12-30_15-07-53.mp4` — 95-second vertical screen recording of the Google
+  review list (590×1280, no audio, ≈ 12 MB).
+- `assets/video with founder.mp4` — 10-second vertical clip (720×1248, with audio,
+  ≈ 2.7 MB) of a woman at an event; not embedded on the site pending confirmation.
+
+The review text displayed on Home was transcribed verbatim from the screenshots (see
+§1.2). The raw screenshots and videos are archive-only and are **not** copied to
+`public/` or deployed. Keep this archive in mind when choosing future media: the review
+screen recording shows the owner's Reply/Edit/Delete controls and phone status bar, and
+the founder clip has no S&N context or confirmed caption.
+
 The source files are archived in [`assets/source-images/`](../assets/source-images/)
 (87 files, ≈ 23 MB: 84 original photos/flyers + 2 wholesale flyer images + the 233 KB
 handwritten PDF). The supplied 7.4 MB handwritten PDF was recompressed with Ghostscript to
@@ -57,6 +75,8 @@ source archive is part of the deployed site.
 | TikTok | `@sn_fragrance_world` → `https://www.tiktok.com/@sn_fragrance_world` | Footer, Contact, JSON-LD `sameAs` | Flyers print “@s&nfragrance_world” / “sn_fragrance world”; normalised to a valid URL handle (see §5) |
 | Facebook | “S&N Fragrance World” with a Facebook search URL fallback | Footer, Contact | Flyer shows a Facebook icon/name but no usable URL (see §5) |
 | Google review link | `https://g.page/r/CdPXeaIeL9g_EBM/review` | Home reviews, Contact, footer, sent state, JSON-LD `sameAs` | Link supplied by the owner |
+| Google review summary | 4.9 from 26 reviews, captured 30 Dec 2026; public listing `https://maps.google.com/?cid=4600478827980380115` | Home reviews summary and “Leave a Google review” CTA | Supplied Google review screenshots (`assets/reviews/`); permission to use reviews granted 30 Dec 2026 |
+| Real Google reviews (9 shown) | Verbatim quotes, names and ratings from the supplied screenshots (seven 5★ and two 4★) | Home `#reviews` testimonial grid | `assets/reviews/photo_*` — do not edit wording or ratings |
 | Sizes | 6, 10, 15, 20, 30, 50 ml | Shop, product detail, sizes page | Price-list flyer / labels |
 | Single-bottle prices | 6 ml 2,000; 10 ml 3,000; 15 ml 4,000; 20 ml 5,000; 30 ml 8,000; 50 ml 13,000 FCFA (from 1 Dec 2026; 10,000 before) | Everywhere | Price-list flyer + 50 ml price-change flyer effective 2026-12-01 |
 | Standing multi-buy offers | 3 × 6 ml 5,000; 4 × 10 ml 10,000; 3 × 20 ml 13,000; 2 × 30 ml 14,000 FCFA (mixable same-size bottles) | Product hints, drawer, sizes page, offers, messages | Price-list flyer |
@@ -300,7 +320,9 @@ when the business provides the real information.
 | Collections and mood/occasion tags | Nine curated collections, all non-empty, editorial (ADR-014). | Business to confirm names, membership and which appear on Home. |
 | Popularity ranking, featured flags, product tints | Provisional editorial values (`popularity`, `featured`, `tint` in `catalog.ts`). | Update from real sales data and preferred oil colours. |
 | Anniversary 4 × 3 ml deal | Archived in the expired anniversary promotion (12–20 Dec 2026, hidden since 21 Dec 2026); 5,000 FCFA was an anniversary-only deal and 3 ml is not a catalogue size, so it has no cart rule. | Confirm whether 3 ml should be orderable via WhatsApp only or added to the catalogue permanently. |
-| Testimonials | Empty array; Home shows a Google review invitation instead. | Supply real quotes with customer permission; add `{ quote, name, location? }` to `siteConfig.testimonials`. |
+| Testimonials | Nine real Google reviews transcribed verbatim from the supplied screenshots (with permission), plus the 4.9 / 26-review summary and a link to the Google Maps listing. | Refresh `siteConfig.googleReviews` (rating, count, `capturedOn`, listing URL) and `siteConfig.testimonials` as new reviews are supplied; update the `testimonials.test.ts` expectations if the count changes. |
+| Review screenshots and review video | 15 screenshots and a 95-second vertical recording are in `assets/reviews/` as source archive only; not embedded on the site (raw UI shows owner controls/status bar and the video is heavy). | Not required for the site; keep as provenance. |
+| Founder clip | `assets/video with founder.mp4` is a 10-second vertical clip with audio showing a woman at an event with other identifiable attendees; not embedded. | Confirm it is the founder, that the footage and attendees are cleared, and whether she wants it on `/about#team`; if yes, add a muted/click-to-play clip with a factual caption or record a short spoken intro. |
 | Partner name and role | Display name `Bebongnchu Yannick Nkwetta` comes from the supplied portrait filename (matches “Yannick Bebongnchu” in Orange Money config); role `Business & Finance Partner` is derived from the writeup/filename. | Confirm the full name spelling/order and preferred public role title. |
 | Founder milestones and wording | “Over 5,000 ml” and “more than 300 clients” in the supplied writeup are dated around one year after the 12 December 2025 launch; quoted as supplied. | Confirm the figures and the “In just one year” wording are current and approved for publication. |
 | Custom blends | Dedicated `/custom-blends` request page (30 ml/50 ml, guided fields, live WhatsApp preview); also linked from Home/About/Shop/FAQ. | Confirm sizes, fields and wording; no blend price is quoted. |
@@ -328,7 +350,7 @@ when the business provides the real information.
 | Products, sizes, prices, multi-buy, audiences | `src/data/catalog.ts` | — |
 | Collections | `src/data/collections.ts` | — |
 | Promotions | `src/data/promotions.ts` | — |
-| Contacts, socials, delivery, pickup, payment, facts, cautions, notice, testimonials, FAQ | `src/data/config.ts` | Static meta/JSON-LD in `index.html` (manual sync) |
+| Contacts, socials, review link, Google review summary, delivery, pickup, payment, facts, cautions, notice, testimonials, FAQ | `src/data/config.ts` | Static meta/JSON-LD in `index.html` (manual sync) |
 | Wholesale price list, starter kits, suggested resale prices, wholesale payments | `src/data/wholesale.ts` | — |
 | Images | `src/data/images.ts` + `public/images/**` | — |
 | Page-specific editorial copy | `src/pages/**` | — |

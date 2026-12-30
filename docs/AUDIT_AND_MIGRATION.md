@@ -76,7 +76,7 @@ recreated as a component library with Tailwind v4 tokens
 | Content pages | Collections, Sizes & Prices, Special Offers (live expiry), Wholesale & Starter Kits, About, Contact (delivery/payment/FAQ anchors), Home sections (incl. wholesale teaser), Google review invitation, honest online-only messaging. |
 | SEO / metadata | `index.html` meta, Open Graph/Twitter, JSON-LD `OnlineStore`, `usePageMeta` per route, `og-image.jpg`, icons, manifest, generated `sitemap.xml` (35 canonical URLs at 30 Dec 2026) and `robots.txt`. |
 | Hosting | `scripts/postbuild.mjs` (URL injection, Workers/Pages/GitHub Pages fallback, sitemap, robots), Cloudflare Workers Builds (primary), GitHub Actions CI and Pages deploy workflows, base-path-safe assets. |
-| Quality | ESLint 9 flat config, Prettier, strict TypeScript, Vitest (58 tests at 30 Dec 2026), headless-Chrome QA sweeps. |
+| Quality | ESLint 9 flat config, Prettier, strict TypeScript, Vitest (61 tests at 30 Dec 2026), headless-Chrome QA sweeps. |
 | Documentation | This `docs/` set and a new root README. |
 
 ### Discarded
@@ -106,7 +106,7 @@ recreated as a component library with Tailwind v4 tokens
 | Stale shop filters | `audience`, `collection`, `q`, `sort` read from and written to the URL; legacy aliases (`for-her`, `for-him`, `women`, `men`, `unisex`) normalised. | `src/pages/Shop.tsx` |
 | Crash on unknown product | `getProduct(id)` result checked; unknown id renders “Fragrance not found” with links back; invalid cart ids dropped by sanitisation and `cartTotals`. | `src/pages/ProductDetail.tsx`, `src/lib/cart.ts`, `src/lib/pricing.ts` |
 | Broken/duplicated image references | Image manifest rebuilt for 36 verified WebP photo files (plus 2 wholesale flyer WebPs added later); the 36 original photos were perceptually matched to their originals; `productImage()` + `BottleArt` fallback for the 10 photo-less products; Unisex collection uses a distinct photo. | `src/data/images.ts`, `public/images/**`, `docs/CONTENT_AND_ASSETS.md` |
-| Business accuracy | Online-only wording and “Pickup point only — we do not have a walk-in store” across pickup areas and FAQ; MTN merchant code and Orange details transcribed; catalogue disclaimer added; review link used instead of fake testimonials. | `src/data/config.ts`, pages |
+| Business accuracy | Online-only wording and “Pickup point only — we do not have a walk-in store” across pickup areas and FAQ; MTN merchant code and Orange details transcribed; catalogue disclaimer added; review link used instead of fake testimonials, later replaced with nine real permissioned Google reviews and a 4.9 / 26-review summary (ADR-022). | `src/data/config.ts`, pages |
 | Missing engineering setup | Strict TS, ESLint, Prettier, Vitest, CI + deploy workflows, Node engines pinned; zero `npm audit` vulnerabilities. | `package.json`, `eslint.config.js`, `tsconfig.json`, `.github/workflows/**` |
 | Missing SEO infrastructure | `index.html` meta + JSON-LD, per-route titles/descriptions, `og-image.jpg`, icons/manifest, sitemap/robots from post-build. | `index.html`, `src/lib/seo.ts`, `scripts/postbuild.mjs` |
 | Huge/unoptimised originals | 87 source files archived in `assets/source-images/` (≈ 23 MB; the 7.4 MB wholesale PDF was recompressed to 233 KB for Git transport, not deployed); 40 WebP images in `public/images/` (≈ 3.3 MB) at display-appropriate dimensions; metadata stripped. | `assets/source-images/**`, `public/images/**` |

@@ -8,7 +8,8 @@ Cameroon — or pickup at the Buea pickup point. The site also presents the whol
 perfume-oil price list and Bronze, Silver and Gold reseller starter kits. A guided
 `/custom-blends` request page lets customers describe a custom blend (30 ml or 50 ml)
 and hand off to WhatsApp, and a persistent WhatsApp button stays within reach on every
-page.
+page. The home page features real Google reviews (4.9 from 26 reviews, captured
+30 December 2026) transcribed from the business's review screenshots.
 
 > **Production:** Cloudflare Workers with Static Assets via Workers Builds — <https://snfragranceworld.com/> (see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) §5.1). HTTP, `www` and the legacy `workers.dev` hostname redirect permanently to the apex domain.
 >
@@ -27,6 +28,7 @@ page.
 | Build & post-build        | `scripts/postbuild.mjs`               | Cloudflare `_headers`/`_redirects` or GitHub `404.html`, URL injection, `sitemap.xml`, `robots.txt`           |
 | Deployable assets         | `public/`                             | 40 Web-optimised WebP images (photographs, founders, wholesale flyers), logo/icons, OG image, web manifest    |
 | Source photographs        | `assets/source-images/`               | 87 business source files: 84 photos/flyers + wholesale flyers and selling-plan PDF (not deployed)             |
+| Review source material    | `assets/reviews/`                     | Supplied Google review screenshots and review video (archive only; not deployed)                              |
 | CI/CD                     | `.github/workflows/`, `wrangler.toml` | GitHub Actions for checks and GitHub Pages fallback; Cloudflare Workers Builds via `wrangler.toml`            |
 | Documentation             | `docs/`                               | SRS, architecture, ADRs, content provenance, QA, deployment, design system                                    |
 

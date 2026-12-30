@@ -470,6 +470,7 @@ FAQ entry in `config.ts`.
 | `contact.phones` | Footer, contact page, wholesale page, JSON-LD (`index.html` duplicated) | Display format `652 279 222`; footer builds `tel:+237…`. Current list: `652 279 222`, `680 244 748`, `694 695 314` (last from the wholesale flyer). |
 | `contact.whatsappNumber`, `whatsappDisplay` | All WhatsApp links and messages | International format without `+`: `237652279222`. **Confirm this is the WhatsApp line when changing phones.** |
 | `reviewUrl` | Testimonials, Contact, footer, sent state, JSON-LD `sameAs` | `https://g.page/r/CdPXeaIeL9g_EBM/review`. |
+| `googleReviews` | Home Testimonials summary | `{ rating: 4.9, count: 26, capturedOn: '2026-12-30', listingUrl: 'https://maps.google.com/?cid=4600478827980380115' }`; from supplied screenshots. |
 | `social[]` | Contact page, footer, JSON-LD `sameAs` (TikTok) | TikTok URL normalised to `@sn_fragrance_world`; Facebook uses a search URL fallback until the real page URL is known. |
 | `delivery.zones[]` | Order page delivery options, fees, message, contact page | `{ id, label, fee, note }`; `buea` 1,000; `out-of-town` 1,500. |
 | `delivery.terms[]`, `summary`, `days`, `estimatedPeriod` | Contact `#delivery` and FAQ | Saturdays only; agency rule; alternative-method disclaimer. |
@@ -477,7 +478,7 @@ FAQ entry in `config.ts`.
 | `payment.methods[]` | Contact `#payment`, order sidebar | MTN: number `683 315 497`, name `Sakwe Melvis`, merchantCode `*126*4*802390*amount#`; Orange: `692 358 645`, `Yannick Bebongnchu`. |
 | `productFacts[]`, `productCautions[]` | Product detail, about | From labels: 100% undiluted oil perfume, bottled in Cameroon, long-lasting, premium value; external use only, avoid eyes, keep from heat/flame. |
 | `catalogueNotice` | Footer, product pages | “Our perfume oils are named after the scent each one is matched to. S & N Fragrance World is not affiliated with the brands those names belong to.” **Business to confirm wording.** |
-| `testimonials[]` | Home | Empty: section invites Google reviews instead of showing fake quotes. Add `{ quote, name, location? }` only with customer permission. |
+| `testimonials[]` | Home | Nine real Google reviews transcribed verbatim from supplied screenshots with permission: `{ quote, name, rating, source: 'Google' }`; seven 5★ and two 4★. Do not edit quotes or invent ratings; add/remove only with customer permission. |
 | `faq[]` | Contact `#faq` accordion | 12 Q&As; includes physical store, availability, payment, custom blends, review guidance, website visitor offers, wholesale/starter kits and oil without bottles. |
 
 **Duplicated facts to keep in sync manually:** `index.html` contains static meta

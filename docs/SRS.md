@@ -4,7 +4,7 @@
 
 | Field | Value |
 | --- | --- |
-| Document version | 1.3 |
+| Document version | 1.4 |
 | Status | Baseline (as-built) |
 | Date | 30 December 2026 |
 | System | S & N Fragrance World website (`https://snfragranceworld.com/`; legacy Workers URL redirects; fallback `https://bebsyanski.github.io/s-n-fragrance-world/`) |
@@ -20,6 +20,7 @@
 | 1.1 | 2026-12-28 | Cloudflare Workers Static Assets recorded as primary host; added wholesale price list, reseller starter kits, suggested resale plan, wholesale payment/contact details, new flyer images and updated verification/appendices. |
 | 1.2 | 2026-12-30 | Custom domain `https://snfragranceworld.com/` and Worker canonical redirects; founder/partner profiles and portraits on `/about#team` with Home teaser and JSON-LD; route-aware canonical/meta; sitemap corrected to 34 canonical URLs. |
 | 1.3 | 2026-12-30 | Persistent site-wide WhatsApp action, restrained micro-interactions, configurable website visitor offer (`SNWEB5`, proposed terms pending confirmation) and `/custom-blends` request page with WhatsApp hand-off; sitemap now 35 canonical URLs. |
+| 1.4 | 2026-12-30 | Nine real Google reviews (with permission) and the 4.9 / 26-review summary added to Home from the business's screenshots; supplied review video and founder clip evaluated and documented as not embedded. |
 
 ---
 
@@ -88,6 +89,7 @@ It is written for:
 - Business source material: 87 archived files in `assets/source-images/` — 84 original business photographs/flyers plus 2 wholesale flyer images and the handwritten `Starter Kit.pdf` selling plan, recompressed for Git transport (transcribed in [CONTENT_AND_ASSETS.md](CONTENT_AND_ASSETS.md)).
 - [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md), [CATALOGUE_AND_PRICING.md](CATALOGUE_AND_PRICING.md), [DEPLOYMENT.md](DEPLOYMENT.md), [TESTING_AND_QA.md](TESTING_AND_QA.md), [ACCESSIBILITY_AND_SEO.md](ACCESSIBILITY_AND_SEO.md), [AUDIT_AND_MIGRATION.md](AUDIT_AND_MIGRATION.md), [LIMITATIONS_AND_ROADMAP.md](LIMITATIONS_AND_ROADMAP.md).
 - Google review link supplied by the business: <https://g.page/r/CdPXeaIeL9g_EBM/review>.
+- Google review screenshots supplied by the business on 30 Dec 2026 in [`assets/reviews/`](../assets/reviews/) (permission granted for website use), the accompanying review screen recording, and the supplied founder clip [`assets/video with founder.mp4`](../assets/video%20with%20founder.mp4); see [CONTENT_AND_ASSETS.md](CONTENT_AND_ASSETS.md).
 
 ### 1.5 Document overview
 
@@ -203,7 +205,7 @@ Visitor ──► Static SPA (Cloudflare Workers; GitHub Pages fallback)
 | **BR-21** | Website visitor discounts are configured in `src/data/discounts.ts` with an inclusive start/end date, code, whole-number percentage, optional minimum subtotal/cap and terms. A code is valid only while active; it applies once to the retail perfume-oil subtotal after multi-buy savings, rounded to whole FCFA, and never to delivery, wholesale, starter kits or custom blends. The `SNWEB5` campaign (5% off, 1 Dec 2026 – 28 Feb 2027) is a proposed configuration pending business confirmation. |
 | **BR-13** | An order line must reference an existing product, a valid catalogue size and a whole quantity between 1 and 99. Any other stored data is discarded silently. |
 | **BR-14** | Delivery requires a non-empty delivery location. Pickup requires no location. |
-| **BR-15** | Google reviews are directed to the business's review link (<https://g.page/r/CdPXeaIeL9g_EBM/review>). No customer email address is published on the site. |
+| **BR-15** | Google reviews are directed to the business's review link (<https://g.page/r/CdPXeaIeL9g_EBM/review>). Home also displays nine real Google reviews transcribed verbatim (names, quotes, star ratings and source, used with permission granted 30 Dec 2026) and a 4.9 / 26-review summary captured 30 Dec 2026, linked to the public Google Maps listing; no invented or edited reviews. The `SNWEB5` review video and founder clip are not embedded. No customer email address is published on the site. |
 | **BR-16** | Collection tags, popularity order, featured flags, product tints and the anniversary 4 × 3 ml deal are editorial aids; they are not stock or sales claims and are pending business confirmation. |
 | **BR-17** | Wholesale perfume-oil orders and reseller starter kits are handled as WhatsApp enquiries, not through the retail order selection. The site displays the transcribed wholesale minimums, package contents and prices, and opens WhatsApp with a pre-filled message; final contents, total and delivery are confirmed by S & N on WhatsApp. |
 | **BR-18** | The December 2026 starter-kit flyer is authoritative for package contents and prices. Suggested resale prices per bottle come from the handwritten Starter Kit plan; kit resale values and projected margins are computed as `Σ(quantity × suggested selling price)` and `resale value − package price`, labelled as estimates before delivery/other costs, with a confirmation caveat. |
@@ -247,7 +249,7 @@ requirements below are implemented unless marked otherwise.
 | FR-HOME-06 | M | When a promotion is active, a promotional band shows its title, dates, value and link to `/offers`; when none is active the band is omitted or shows a sensible fallback without an expired offer. |
 | FR-HOME-07 | M | A story section presents the brand imagery and the online/perfume-oil positioning with a link to About. |
 | FR-HOME-11 | M | A custom-blends teaser links to `/custom-blends` and explains that blends are available on request in 30 ml and 50 ml, with details confirmed on WhatsApp. |
-| FR-HOME-08 | M | A testimonials section never displays invented quotes. Because no testimonials have been supplied, it invites customers to leave a Google review via the review link. When real quotes are added to `siteConfig.testimonials`, they are displayed instead. |
+| FR-HOME-08 | M | A testimonials section displays only real, permissioned Google reviews from `siteConfig.testimonials`: star rating per review, verbatim quote, reviewer name and “Google review” source, plus the Google rating summary (4.9 from 26 reviews, captured 30 Dec 2026) linked to the public listing. It never invents or edits quotes; if the list is empty it falls back to the Google review invitation. The supplied raw screenshots and videos are not embedded. |
 | FR-HOME-09 | M | A final call-to-action invites the visitor to shop or ask for help on WhatsApp. |
 | FR-HOME-10 | M | A wholesale teaser section shows the starter-kit flyer, wholesale minimums and starter-kit starting price with links to `/wholesale` and a pre-filled WhatsApp starter-kit enquiry. |
 
@@ -433,7 +435,7 @@ requirements below are implemented unless marked otherwise.
 | **Collection** | `id`, `name`, `kind` (`audience｜mood｜occasion`), `line`, `description`, `image`, `visible`, `onHome` | `src/data/collections.ts` | 9 collections, all visible and non-empty; 6 on home. |
 | **Promotion** | `id`, `type`, `title`, `kicker`, `description`, `startDate`, `endDate`, `image`, `deals[]`, `terms[]`, `featuredRank` | `src/data/promotions.ts` | 2 promotions; both expired and hidden as of 28 Dec 2026 (anniversary 12–20 Dec, gift 1–12 Dec). |
 | **Deal** | `title`, `price`, `originalPrice`, `valueNote`, `cartRule` (nullable `{ml, quantity, price}`) | within Promotion | Anniversary 5 × 10 ml rule is applied in carts; 4 × 3 ml is informational. |
-| **Business config** | contact (3 phone numbers), social, delivery zones/terms, pickup, payment methods, product facts/cautions, catalogue notice, testimonials, FAQ (12 items) | `src/data/config.ts` | Single object `siteConfig`. |
+| **Business config** | contact (3 phone numbers), social, review link, Google review summary (rating, count, capture date, listing URL), delivery zones/terms, pickup, payment methods, product facts/cautions, catalogue notice, testimonials (9 verbatim Google reviews with ratings), FAQ (12 items) | `src/data/config.ts` | Single object `siteConfig`. |
 | **Wholesale price row** | `ml`, `bottles`, `price` | `src/data/wholesale.ts` | 4 minimum-order rows: 3/6/10/15 ml. |
 | **Reseller unit price** | `ml`, `buying`, `selling` | `src/data/wholesale.ts` | Suggested buying/selling price per bottle for 3–50 ml. |
 | **Starter kit** | `id` (`bronze｜silver｜gold`), `name`, `tier`, `price`, `includes[{ml, quantity}]`, `extras[]` | `src/data/wholesale.ts` | 3 packages from the Dec 2026 flyer; resale value/margin derived by helpers. |
@@ -681,6 +683,7 @@ requirements below are implemented unless marked otherwise.
 | --- | --- | --- |
 | Pricing, promotion dates, multi-buy DP, totals, formatting | Unit tests (`src/lib/pricing.test.ts`, 21 tests) | `npm test` |
 | WhatsApp message content and links | Unit tests (`src/lib/whatsapp.test.ts`, 9 tests) | `npm test` |
+| Real Google reviews and rating summary consistency | Unit tests (`src/data/testimonials.test.ts`, 3 tests) | `npm test` |
 | Wholesale price list, starter-kit prices/contents, suggested resale values and projected margins | Unit tests (`src/lib/wholesale.test.ts`, 5 tests) | `npm test` |
 | Routes, titles, broken images, horizontal overflow (320–1440 px), console errors, wholesale/FAQ content and WhatsApp links | Headless Chrome route sweep (13 routes × 2 viewports) + overflow/content checks | [TESTING_AND_QA.md](TESTING_AND_QA.md) §3 |
 | Cart, multi-buy, drawer, order form, preview, validation, sent state, URL filters, pagination-free shop state, mobile menu/sheet, FAQ accordion, anchors, persistence/sanitisation, offers expiry, sizes selection | Headless Chrome interaction flows (61 checks) | [TESTING_AND_QA.md](TESTING_AND_QA.md) §4 |
@@ -714,7 +717,7 @@ in [TESTING_AND_QA.md](TESTING_AND_QA.md).
 
 ## 11. Future requirements (post-1.0 candidates)
 
-- Real customer testimonials (with permission) displayed on Home.
+- Periodic refresh of the Google rating summary (`googleReviews.rating`, `count`, `capturedOn`, `listingUrl`) and of `siteConfig.testimonials` as new permissioned reviews are supplied.
 - Product descriptions, fragrance families and notes from the business.
 - Catalogue notice and collection taxonomy confirmed by the business.
 - Admin/content editing or headless CMS if the owner prefers not to edit files.

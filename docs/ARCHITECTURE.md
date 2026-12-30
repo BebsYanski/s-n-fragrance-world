@@ -80,7 +80,7 @@ user-initiated navigation to WhatsApp.
 | Motion | framer-motion 11 | Entrance reveals, drawer/menu/sheet transitions, badge pop. |
 | Icons | lucide-react | Tree-shaken SVG icons. |
 | Fonts | `@fontsource/cormorant-garamond`, `@fontsource/jost` (latin subsets) | Bundled WOFF2, no Google Fonts requests. |
-| Unit tests | Vitest 5 (node environment) | Pricing, discounts, custom-blend messages, WhatsApp, wholesale/starter-kit, founder data, route canonical and edge-redirect tests (58 tests). |
+| Unit tests | Vitest 5 (node environment) | Pricing, discounts, custom-blend messages, WhatsApp, wholesale/starter-kit, founder/testimonial data, route canonical and edge-redirect tests (61 tests). |
 | Quality | ESLint 9 (flat config), typescript-eslint, react-hooks, react-refresh; Prettier 3 | Zero warnings policy. |
 | Hosting | Cloudflare Workers Static Assets (recommended); GitHub Pages (fallback) | Static files from `dist/`. Workers Builds deploys via `wrangler deploy` with `_headers`, `wrangler.toml` SPA fallback and `worker/index.ts` canonical-host redirects; served from a Douala PoP at `https://snfragranceworld.com/`. GitHub Pages uses Actions + `404.html`. |
 
@@ -93,6 +93,8 @@ user-initiated navigation to WhatsApp.
 │   └── deploy.yml                # Build + deploy to GitHub Pages on main
 ├── assets/source-images/         # 87 business source files: photos/flyers + wholesale assets (archive; not deployed)
 ├── assets/management/            # 2 supplied founder/partner portraits + bios (archive; not deployed)
+├── assets/reviews/               # 15 supplied Google review screenshots + review screen recording (archive; not deployed)
+├── assets/video with founder.mp4 # supplied founder clip (archive; not deployed; pending verification)
 ├── docs/                         # This documentation set + reference screenshots
 ├── public/                       # Copied verbatim to dist/ by Vite
 │   ├── images/                   # 40 optimised WebP images (hero, products, collections, gallery, founders, wholesale flyers…)
@@ -110,11 +112,12 @@ user-initiated navigation to WhatsApp.
 │   │   ├── catalog.ts            # PRODUCTS, SIZES, MULTI_BUY, AUDIENCES, helpers (pure, no imports)
 │   │   ├── collections.ts        # COLLECTIONS + collectionHref()
 │   │   ├── promotions.ts         # PROMOTIONS (dated, optional cart rules)
-│   │   ├── config.ts             # siteConfig: business facts, delivery, pickup, payment, FAQ
+│   │   ├── config.ts             # siteConfig: business facts, delivery, pickup, payment, FAQ, googleReviews, testimonials
 │   │   ├── wholesale.ts          # wholesale price list, starter kits, suggested resale plan (pure data)
 │   │   ├── founders.ts           # founder/partner profiles, portraits, roles, stats (from supplied writeups)
 │   │   ├── discounts.ts          # VISITOR_DISCOUNTS campaigns (proposed SNWEB5) and terms
-│   │   ├── founders.test.ts      # profile/copy/portrait existence tests
+│   │   ├── founders.test.ts      # 3 profile/copy/portrait existence tests
+│   │   ├── testimonials.test.ts  # 3 real review/summary consistency tests
 │   │   └── images.ts             # IMAGES manifest, asset() base-path resolver, productImage()
 │   ├── lib/
 │   │   ├── pricing.ts            # today(), priceFor(), promoStatus(), cartTotals(), fcfa(), dates
@@ -155,7 +158,7 @@ user-initiated navigation to WhatsApp.
 | `collections.ts` | Merchandising collections and their mapping to shop URLs. | `COLLECTIONS`, `getCollection`, `collectionHref` |
 | `promotions.ts` | Dated promotional campaigns, deals, optional cart rule, terms. | `PROMOTIONS` |
 | `discounts.ts` | Configurable website visitor discount campaign(s): code, percent, inclusive dates, optional minimum/cap, terms, featured flag. `SNWEB5` is a proposed campaign pending confirmation. | `VISITOR_DISCOUNTS`, `VisitorDiscount` |
-| `config.ts` | Business identity, contacts, social links, review URL, delivery zones/terms, pickup point, payment methods, product facts/cautions, catalogue notice, testimonials, FAQ. | `siteConfig` |
+| `config.ts` | Business identity, contacts, social links, review URL, Google review summary (`rating`, `count`, `capturedOn`, `listingUrl`), delivery zones/terms, pickup point, payment methods, product facts/cautions, catalogue notice, nine verbatim permissioned Google reviews, FAQ. | `siteConfig` |
 | `wholesale.ts` | Wholesale price list, oil-without-bottles note, reseller unit buying/suggested selling prices, starter-kit packages and resale/margin helpers, wholesale Mobile Money details (pure, no imports). | `WHOLESALE_PRICE_LIST`, `RESELLER_UNIT_PRICES`, `STARTER_KITS`, `WHOLESALE_PAYMENT`, `starterKitResaleValue`, `starterKitProjectedMargin` |
 | `founders.ts` | Founder/partner profiles, roles, supplied bios, leader milestones, portrait paths/dimensions/alt text. | `FOUNDERS`, `Founder` |
 | `images.ts` | Resolves public asset paths against `BASE_URL`; keeps product photo and founder portrait mapping separate from catalogue. | `IMAGES`, `asset`, `productImage` |
@@ -204,7 +207,7 @@ via type stripping without a separate build step. Image paths would pull in
 
 | Page | File(s) | Notes |
 | --- | --- | --- |
-| Home | `Home.tsx`, `home/{Hero,Welcome,CollectionsRow,Featured,WhyUs,OffersBand,Story,CustomBlendsTeaser,FoundersTeaser,WholesaleTeaser,Testimonials,FinalCta}.tsx` | Each section is its own component; Home composes them and sets SEO. `CustomBlendsTeaser` links to `/custom-blends`; `FoundersTeaser` links to `/about#team`; `WholesaleTeaser` links to `/wholesale`. |
+| Home | `Home.tsx`, `home/{Hero,Welcome,CollectionsRow,Featured,WhyUs,OffersBand,Story,CustomBlendsTeaser,FoundersTeaser,WholesaleTeaser,Testimonials,FinalCta}.tsx` | Each section is its own component; Home composes them and sets SEO. `CustomBlendsTeaser` links to `/custom-blends`; `FoundersTeaser` links to `/about#team`; `WholesaleTeaser` links to `/wholesale`; `Testimonials` renders the 4.9 / 26-review summary and nine star-rated Google reviews from `siteConfig`. |
 | Shop | `Shop.tsx` | URL-driven audience/collection/search/sort; local size/budget filters; desktop sidebar and mobile filter sheet share one `FilterPanel`. |
 | Product detail | `ProductDetail.tsx` | Resolves `:productId`, shows Not Found fallback, manages selected size/qty, STICKY mobile add bar, related products. |
 | Collections | `Collections.tsx` | Grouped by kind from `COLLECTIONS`. |

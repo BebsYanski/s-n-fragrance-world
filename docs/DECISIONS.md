@@ -436,7 +436,7 @@ cookies and weight; textual location + WhatsApp is clearer for an online-only bu
 
 **Decision.** Transcribe flyer and label facts into `siteConfig`: phones, WhatsApp, review
 URL, socials, delivery zones/terms, pickup, payment methods (including MTN merchant code),
-product facts/cautions, catalogue notice, testimonials (empty) and a flyer-based FAQ that
+product facts/cautions, catalogue notice, testimonials (empty at the time; populated from supplied Google reviews by ADR-022) and a flyer-based FAQ that
 answers real ordering questions including “Do you have a physical store?” (later expanded
 to 11 items by ADR-018). Remove the
 placeholder email entirely. The transcription sources are recorded in
@@ -654,6 +654,53 @@ custom-blend prices (rejected: business has not supplied them).
 
 ---
 
+## ADR-022 — Real Google reviews on Home; review screenshots/videos and founder clip held in source archive
+
+**Date:** 2026-12-30 · **Status:** Accepted
+
+**Context.** Google Maps shows the listing at 4.9 stars, but logged-out browsers get a
+limited view and the Google Search fallback was blocked by a bot check. The business
+supplied 15 Google review screenshots, a 95-second vertical screen recording of the
+reviews (590×1280, no audio, 12 MB) and a 10-second founder clip (720×1248, with audio)
+under `assets/reviews/` and `assets/video with founder.mp4`, and confirmed permission to
+use the reviews on the site. The screenshots include 4.9 ★ (26 reviews) and more reviews
+than before.
+
+**Decision.**
+
+- Transcribe nine permissioned reviews verbatim (names, wording, emoji and ratings,
+  including two 4-star reviews) into typed `siteConfig.testimonials` entries
+  (`quote`, `name`, `rating`, `source: 'Google'`), rendered on Home as a 3-column
+  editorial grid of star-rated quote cards. Add a `googleReviews` summary
+  (4.9, 26 reviews, captured 2026-12-30, public Google Maps listing via CID) linked from
+  Home, while keeping the “Leave a Google review” and WhatsApp feedback CTAs.
+- Do not embed the raw screenshots or the review screen recording: they show the phone
+  status bar, Google's dark review management UI and owner “Reply / Edit / Delete”
+  controls, and the 12 MB vertical video would be heavy and off-style. The clean text
+  cards are searchable, accessible and consistent with the design system.
+- Do not use the founder clip yet. It is a styled 10-second event clip of a woman with
+  other identifiable attendees, no S&N context or caption, and cannot be verified from
+  the file alone that it is the founder and cleared for publication. Hold it in the source
+  archive; if the business confirms it is the founder and approves the footage, it can be
+  added later as a muted/click-to-play clip on `/about#team` with a factual caption, or
+  replaced with a short spoken introduction.
+- Keep all supplied media under `assets/` (never `public/`), so nothing ships to `dist/`.
+
+**Consequences.** Home shows authentic social proof and a current rating summary without
+third-party embeds or runtime requests. The rating/count can become stale; update
+`googleReviews` (rating, count, `capturedOn`, listing URL) and add/remove reviews when
+new material is supplied. The source archive grows by the supplied files; deploy size is
+unchanged. Reviews are transcribed from screenshots, so a future typo fix in a source
+review would require updating the quote rather than silently editing it here.
+
+**Alternatives considered.** Cropping screenshots into a collage (rejected: still shows
+Google UI and clashes with quiet-luxury editorial cards); embedding the review video
+(rejected: owner controls/status bar, weight and vertical format); adding
+`AggregateRating` JSON-LD (rejected: self-serving review markup and staleness risk);
+inventing or paraphrasing quotes (rejected: must remain verbatim and permissioned).
+
+---
+
 ## Summary table
 
 | ADR | Decision | Status |
@@ -679,3 +726,4 @@ custom-blend prices (rejected: business has not supplied them).
 | 019 | Canonical `https://snfragranceworld.com/` origin with Worker 301 redirects | Accepted |
 | 020 | Founder/team section from supplied writeups and locally retouched portraits | Accepted (partner name/role and milestones pending confirmation) |
 | 021 | Visitor discount config, `/custom-blends` request page, sticky WhatsApp and restrained micro-interactions | Accepted (SNWEB5 campaign terms pending business confirmation) |
+| 022 | Real Google reviews on Home; screenshots/review video and founder clip held in source archive | Accepted (founder clip pending verification/approval) |

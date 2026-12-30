@@ -27,6 +27,13 @@ export type FaqItem = {
   a: string
 }
 
+export type Testimonial = {
+  quote: string
+  name: string
+  rating: 1 | 2 | 3 | 4 | 5
+  source: 'Google'
+}
+
 export const siteConfig = {
   name: 'S & N Fragrance World',
   shortName: 'S&N',
@@ -52,6 +59,18 @@ export const siteConfig = {
 
   /** Google review link supplied by the business. */
   reviewUrl: 'https://g.page/r/CdPXeaIeL9g_EBM/review',
+
+  /**
+   * Google review summary from the business's review screenshots supplied on
+   * 30 Dec 2026. Update rating/count/capturedOn when the listing changes.
+   */
+  googleReviews: {
+    rating: 4.9,
+    count: 26,
+    capturedOn: '2026-12-30',
+    /** Public Google Maps listing (CID) for reading all reviews. */
+    listingUrl: 'https://maps.google.com/?cid=4600478827980380115',
+  },
 
   /**
    * Social profiles.
@@ -148,8 +167,73 @@ export const siteConfig = {
   catalogueNotice:
     'Our perfume oils are named after the scent each one is matched to. S & N Fragrance World is not affiliated with the brands those names belong to.',
 
-  /** Real customer testimonials go here once customers give permission: { quote, name, location? }. */
-  testimonials: [] as { quote: string; name: string; location?: string }[],
+  /**
+   * Real Google reviews transcribed verbatim from the business's screenshots
+   * (assets/reviews, 30 Dec 2026), used with permission. Keep wording and
+   * ratings as supplied; do not edit quotes.
+   */
+  testimonials: [
+    {
+      quote:
+        "I just wanted to share my honest review. I absolutely love my S&N Fragrance! The scent is elegant, luxurious, and long-lasting. It exceeded my expectations, and I'm genuinely impressed with the quality. I'll definitely be purchasing again. Thank you!",
+      name: 'Kum Brenda',
+      rating: 5,
+      source: 'Google',
+    },
+    {
+      quote:
+        'They smell so good, soft and elegant. I also like the fact that they last for a long time and I always get compliments. Definitely worth it',
+      name: 'Tume Modest',
+      rating: 5,
+      source: 'Google',
+    },
+    {
+      quote:
+        'First time buying and I must say I am super impressed 😍 Fragrance is Heavenlyyyyyyyyyy She even gave me a bonus😘💗',
+      name: 'Brilliant Mercy',
+      rating: 5,
+      source: 'Google',
+    },
+    {
+      quote:
+        'I think this is probably the best scents business I have encountered. So much confidence you carry when you put their scent.',
+      name: 'DaveCatel',
+      rating: 5,
+      source: 'Google',
+    },
+    {
+      quote:
+        'Very professional and reliable. The product matched the description perfectly, and I appreciated the careful packaging',
+      name: 'Esuka Bestus Mengele',
+      rating: 4,
+      source: 'Google',
+    },
+    {
+      quote: 'Long lasting and affordable.... Honestly the hype is worth it .',
+      name: 'Aicha Dabbabi',
+      rating: 5,
+      source: 'Google',
+    },
+    {
+      quote:
+        'I’m leaving a 4 start because it’s my first time shopping 🛍️ here and it wasn’t bad at all, but I can see 5 stars coming from me soon😊',
+      name: 'Ewang Richard',
+      rating: 4,
+      source: 'Google',
+    },
+    {
+      quote: 'Beautiful and sweet customer service, heavenly fragrances that’s leaves you wanting more',
+      name: 'Yoti Berenice',
+      rating: 5,
+      source: 'Google',
+    },
+    {
+      quote: 'The very best ❤️❤️',
+      name: 'Nkwenti Thelma',
+      rating: 5,
+      source: 'Google',
+    },
+  ] satisfies Testimonial[],
 
   faq: [
     {

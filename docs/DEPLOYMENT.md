@@ -542,7 +542,7 @@ Cloudflare Pages → project → **Custom domains** → **Set up a custom domain
 | When prices/fees/numbers change | Update `src/data/catalog.ts`/`config.ts` and the duplicated facts in `index.html` (JSON-LD/meta); run tests and build. |
 | When founder/team details change | Update `src/data/founders.ts` (and `src/data/images.ts` if portraits change), the JSON-LD `founder`/`member`/`foundingDate` in `index.html`, and `docs/CONTENT_AND_ASSETS.md` §1.2/§5. |
 | Monthly | `npm audit` (expect zero vulnerabilities); review `npm outdated` and update dependencies in a PR; verify the live site and deep links. |
-| Quarterly | Review [LIMITATIONS_AND_ROADMAP.md](LIMITATIONS_AND_ROADMAP.md) with the business; replace provisional copy/collections with confirmed content; check Google review link and social URLs. |
+| Quarterly | Review [LIMITATIONS_AND_ROADMAP.md](LIMITATIONS_AND_ROADMAP.md) with the business; replace provisional copy/collections with confirmed content; check the Google review link, rating/count summary (`siteConfig.googleReviews`) and social URLs. |
 
 Dependency updates: keep versions pinned as in `package.json`; update via PR with
 `npm ci`, `npm audit`, all checks and the browser QA sweep (see
