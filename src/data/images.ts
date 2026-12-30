@@ -27,6 +27,11 @@ export const IMAGES = {
   promoAnniversary: asset('images/promo-anniversary.webp'),
   ogImage: asset('og-image.jpg'),
 
+  founders: {
+    melvis: asset('images/founders/melvis-sakwe.webp'),
+    yannick: asset('images/founders/yannick-bebongnchu.webp'),
+  },
+
   wholesale: {
     priceList: asset('images/wholesale/price-list.webp'),
     starterKit: asset('images/wholesale/starter-kit.webp'),

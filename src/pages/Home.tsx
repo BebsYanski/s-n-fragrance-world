@@ -7,6 +7,7 @@ import { Featured } from './home/Featured'
 import { WhyUs } from './home/WhyUs'
 import { OffersBand } from './home/OffersBand'
 import { Story } from './home/Story'
+import { FoundersTeaser } from './home/FoundersTeaser'
 import { WholesaleTeaser } from './home/WholesaleTeaser'
 import { Testimonials } from './home/Testimonials'
 import { FinalCta } from './home/FinalCta'
@@ -22,6 +23,7 @@ export default function Home() {
       <WhyUs />
       <OffersBand />
       <Story />
+      <FoundersTeaser />
       <WholesaleTeaser />
       <Testimonials />
       <FinalCta />

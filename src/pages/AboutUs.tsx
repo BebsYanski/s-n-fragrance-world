@@ -4,15 +4,16 @@ import { PageShell } from '../components/PageShell'
 import { Reveal } from '../components/Reveal'
 import { buttonClass } from '../lib/buttonStyles'
 import { IMAGES } from '../data/images'
+import { FOUNDERS } from '../data/founders'
 import { siteConfig } from '../data/config'
 import { usePageMeta } from '../lib/seo'
 
-/** Editable copy. No founding history or founder names are stated beyond what the business supplied. */
+/** Editable copy grounded in the business's own material and supplied founder writeups. */
 const SECTIONS = [
   {
     title: 'Our story',
     body: [
-      'S & N Fragrance World began with a simple belief: everyone deserves to smell wonderful, and finding your scent should be a pleasure rather than a luxury out of reach.',
+      'S & N Fragrance World was founded on 12 December 2025 with a simple belief: everyone deserves to smell wonderful, and finding your scent should be a pleasure rather than a luxury out of reach.',
       'From Buea, we are an online fragrance boutique sharing scents for women, for men and for everyone in between — in bottle sizes that let you try something new or settle into a favourite.',
     ],
   },
@@ -47,8 +48,8 @@ const SECTIONS = [
 
 export default function AboutUs() {
   usePageMeta(
-    'About Us',
-    'S & N Fragrance World is an online fragrance boutique based in Buea, Cameroon, selling 100% undiluted perfume oils bottled in Cameroon in sizes from 6ml to 50ml.',
+    'About Us & Meet the Founders',
+    'Meet the founder and partner behind S & N Fragrance World, an online perfume-oil boutique founded in Buea, Cameroon on 12 December 2025.',
   )
 
   return (
@@ -74,6 +75,65 @@ export default function AboutUs() {
           className="aspect-[16/10] w-full object-cover object-[50%_40%] sm:aspect-[21/9]"
         />
       </div>
+
+      <section id="team" className="scroll-mt-24 bg-cream">
+        <div className="mx-auto max-w-[1320px] px-5 py-20 sm:px-6 lg:px-10 lg:py-28">
+          <Reveal>
+            <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-gold-deep">Meet the team</p>
+            <div className="mt-4 grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-10">
+              <h2 className="font-serif text-5xl font-medium leading-[1.02] sm:text-6xl lg:col-span-7">
+                The people behind
+                <span className="block italic text-gold-deep">S &amp; N Fragrance World.</span>
+              </h2>
+              <p className="text-[17px] leading-relaxed text-body lg:col-span-4 lg:col-start-9">
+                A shared passion for fragrance, and a commitment to building a brand customers can trust.
+              </p>
+            </div>
+          </Reveal>
+
+          <div className="mt-16 space-y-20 lg:mt-20 lg:space-y-28">
+            {FOUNDERS.map((person, index) => {
+              const imageOnRight = index % 2 === 1
+              return (
+                <Reveal key={person.id} className="grid gap-10 lg:grid-cols-12 lg:gap-16">
+                  <div className={`lg:col-span-5 ${imageOnRight ? 'lg:order-2 lg:col-start-8' : ''}`}>
+                    <img
+                      src={person.image}
+                      alt={person.alt}
+                      width={person.imageWidth}
+                      height={person.imageHeight}
+                      loading="lazy"
+                      decoding="async"
+                      className="aspect-[4/5] w-full object-cover"
+                    />
+                  </div>
+                  <div className={`lg:col-span-6 ${imageOnRight ? 'lg:order-1 lg:col-start-1' : 'lg:col-start-7'}`}>
+                    <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-gold-deep">{person.role}</p>
+                    <h3 className="mt-3 font-serif text-4xl font-medium leading-tight sm:text-5xl">{person.name}</h3>
+
+                    {person.stats && (
+                      <dl className="mt-7 grid gap-5 border-y border-ink/15 py-6 sm:grid-cols-3">
+                        {person.stats.map((stat) => (
+                          <div key={stat.label}>
+                            <dt className="text-[10px] uppercase tracking-[0.18em] text-muted">{stat.label}</dt>
+                            <dd className="mt-1 font-serif text-2xl leading-tight text-gold-deep">{stat.value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    )}
+
+                    <div className="mt-7 space-y-4 text-[17px] leading-relaxed text-body">
+                      {person.bio.map((paragraph) => (
+                        <p key={paragraph}>{paragraph}</p>
+                      ))}
+                    </div>
+                  </div>
+                </Reveal>
+              )
+            })}
+          </div>
+        </div>
+      </section>
 
       <section className="mx-auto max-w-[1320px] px-5 py-20 sm:px-6 lg:px-10 lg:py-28">
         {SECTIONS.map((s, i) => (
