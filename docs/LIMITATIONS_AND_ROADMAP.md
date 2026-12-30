@@ -71,15 +71,11 @@ highest-value follow-ups for accuracy.
 3. **Focus trap / focus restore** for overlays.
 4. **Announce cart changes** to assistive tech (a polite live region when items are added).
 5. **Playwright E2E in CI** with `page.clock` fixed dates, covering the 61 manual flows.
-6. **Preserve path/query on `www` deep links** — the Cloudflare dashboard redirect rule for
-   `www.snfragranceworld.com` currently sends every path to `https://snfragranceworld.com/`
-   root before Worker code runs. Update it to dynamic path/query forwarding or route
-   `www` to the Worker (which already preserves path/query).
-7. **Accessibility/performance audits in CI** — Lighthouse CI or axe-core, plus budget for
+6. **Accessibility/performance audits in CI** — Lighthouse CI or axe-core, plus budget for
    JS/CSS/image sizes.
-8. **Structured product data** — optional `Product`/`ItemList` JSON-LD without fake offers
+7. **Structured product data** — optional `Product`/`ItemList` JSON-LD without fake offers
    or ratings; could help product rich results once prices are stable enough.
-9. **Sitemap `lastmod`** is the build date for every URL; per-route real modification dates
+8. **Sitemap `lastmod`** is the build date for every URL; per-route real modification dates
    would be more precise if the catalogue grows.
 10. **Design/asset guardrails** — an automated check that every `IMAGES` entry exists in
    `public/` and every deployed product image is referenced could prevent manifest drift.

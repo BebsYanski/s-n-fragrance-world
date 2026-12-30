@@ -412,11 +412,8 @@ switches for local testing when the Cloudflare CI variables are not convenient.
     → `301` to `https://snfragranceworld.com/…` (path/query preserved);
     `https://s-n-fragrance-world.bebongnchu-yannick.workers.dev/…` → `301` to
     `https://snfragranceworld.com/…` (path/query preserved);
-    `https://www.snfragranceworld.com/…` → `301` to the apex. **Observed 30 Dec 2026:**
-    an existing Cloudflare dashboard redirect rule handles `www` before the Worker and
-    currently lands on `https://snfragranceworld.com/` (root, path/query dropped). To
-    preserve deep-link paths, update that dashboard rule (or route `www` to the Worker),
-    which already implements path/query-preserving 301s in `src/lib/canonical.ts`.
+    `https://www.snfragranceworld.com/…` → `301` to the matching path/query on the apex
+    (verified live on 30 Dec 2026, e.g. `/custom-blends?x=1` preserved).
 11. Add to order → drawer → `/order` preview → WhatsApp link opens with the message.
 12. **Open the URL on a mobile-data connection in Cameroon** (ideally both MTN and
     Orange), not only Wi-Fi/Starlink, and repeat checks 1–4.
@@ -460,8 +457,9 @@ Cloudflare's Douala edge, with free automatic HTTPS and no path prefix.
 4. Canonical host handling lives in `worker/index.ts` + `src/lib/canonical.ts`: HTTP,
    `www` and the legacy `workers.dev` hostname 301 to the apex HTTPS origin; confirm the
    SSL certificate is active for both apex and `www`. If a dashboard Redirect Rule exists
-   for `www`, it runs before the Worker: set it to dynamic path/query forwarding (or route
-   `www` to the Worker) so deep links are not collapsed to the root.
+   for `www`, it runs before the Worker: keep it on dynamic path/query forwarding (or route
+   `www` to the Worker) so deep links are not collapsed to the root. Live verification on
+   30 Dec 2026 confirmed all three redirects preserve path/query.
 5. Re-run the Cloudflare live checks in §6.1 against the custom domain.
 
 `wrangler.toml` does not need to change for a different custom domain, but

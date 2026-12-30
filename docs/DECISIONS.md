@@ -554,12 +554,10 @@ the sitemap lists only the 35 canonical URLs (filtered shop queries excluded).
 configuration to forget, and local/preview environments unaffected. `wrangler.toml` now
 requires `env.ASSETS`; a broken Worker entrypoint would affect all requests, so the
 config is validated with `wrangler deploy --dry-run` and local `wrangler dev` checks.
-Live verification on 30 Dec 2026 confirmed HTTP apex and legacy `workers.dev` preserve
-path/query; the pre-existing Cloudflare dashboard rule for `www` still runs first and
-currently redirects every `www` path to the apex root. That dashboard rule should be
-changed to dynamic path/query forwarding (or `www` routed to the Worker) to complete the
-path-preserving behavior. Cloudflare dashboard “Always Use HTTPS” / bulk redirect rules
-may remain enabled as a second layer, but are no longer required.
+Live verification on 30 Dec 2026 confirmed HTTP apex, legacy `workers.dev` and `www`
+all preserve path/query (e.g. `/custom-blends?x=1`). Cloudflare dashboard “Always Use
+HTTPS” / bulk redirect rules may remain enabled as a second layer, but are no longer
+required.
 
 **Alternatives considered.** Dashboard-only Always Use HTTPS plus separate redirect rules
 (rejected: not versioned in the repo and not reproducible); serving from `www` instead
