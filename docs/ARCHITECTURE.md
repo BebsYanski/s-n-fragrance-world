@@ -80,7 +80,7 @@ user-initiated navigation to WhatsApp.
 | Motion | framer-motion 11 | Entrance reveals, drawer/menu/sheet transitions, badge pop. |
 | Icons | lucide-react | Tree-shaken SVG icons. |
 | Fonts | `@fontsource/cormorant-garamond`, `@fontsource/jost` (latin subsets) | Bundled WOFF2, no Google Fonts requests. |
-| Unit tests | Vitest 5 (node environment) | Pricing, discounts, custom-blend messages, WhatsApp, wholesale/starter-kit, founder/testimonial data, route canonical and edge-redirect tests (61 tests). |
+| Unit tests | Vitest 5 (node environment) | Pricing, discounts, custom-blend messages, WhatsApp, wholesale/starter-kit, founder/testimonial data, navigation grouping, route canonical and edge-redirect tests (63 tests). |
 | Quality | ESLint 9 (flat config), typescript-eslint, react-hooks, react-refresh; Prettier 3 | Zero warnings policy. |
 | Hosting | Cloudflare Workers Static Assets (recommended); GitHub Pages (fallback) | Static files from `dist/`. Workers Builds deploys via `wrangler deploy` with `_headers`, `wrangler.toml` SPA fallback and `worker/index.ts` canonical-host redirects; served from a Douala PoP at `https://snfragranceworld.com/`. GitHub Pages uses Actions + `404.html`. |
 
@@ -128,7 +128,7 @@ user-initiated navigation to WhatsApp.
 │   │   ├── whatsapp.ts           # buildOrderMessage(), whatsappLink(), quickMessage()
 │   │   ├── seo.ts                # usePageMeta() route title/description/canonical/OG; seo.test.ts
 │   │   ├── canonical.ts          # canonical origin + legacy-host redirect rules; canonical.test.ts
-│   │   ├── navigation.ts         # NAV_ITEMS and shop link builders
+│   │   ├── navigation.ts         # NAV_ITEMS, desktop PRIMARY/MORE groups and shop link builders
 │   │   ├── buttonStyles.ts       # buttonClass() variants/sizes
 │   │   ├── pricing.test.ts       # 21 unit tests
 │   │   ├── discounts.test.ts     # 8 unit tests
@@ -180,7 +180,7 @@ via type stripping without a separate build step. Image paths would pull in
 | `whatsapp.ts` | Builds the order message text (`buildOrderMessage`), optional visitor-offer discount lines, `wa.me` link (`whatsappLink`) and quick chat links (`quickMessage`). Reuses `cartTotals`/`priceFor`/`applyVisitorDiscount` so the message matches the UI. |
 | `seo.ts` | `usePageMeta(title, description, { isHome })` updates `document.title`, meta description, canonical (`canonicalPageUrl`, query/hash stripped), OG/Twitter title/description/URL on route changes; exports homepage title and suffix. |
 | `canonical.ts` | Canonical origin (`https://snfragranceworld.com`), legacy hosts and `canonicalRedirectUrl()` used by the Worker entrypoint and tests. |
-| `navigation.ts` | Header/footer navigation items and shop URL builders. |
+| `navigation.ts` | Navigation items, desktop primary/More grouping (all links preserved for mobile/footer) and shop URL builders. |
 | `buttonStyles.ts` | Shared button classes (`gold`, `ink`, `outline-light`, `outline-dark`, `whatsapp` variants × `sm`/`md`/`lg` sizes) usable on `<Link>`, `<a>`, `<button>`. |
 
 ### 5.3 Components (`src/components/`)
@@ -190,7 +190,7 @@ via type stripping without a separate build step. Image paths would pull in
 | `PageShell` | Wraps every page: skip link, `SiteHeader`, `VisitorOfferBar`, `<main id="main">`, `SiteFooter`, `CartDrawer`, `WhatsAppFab` (hidden with drawer open, raised above mobile bars), mobile order bar with discounted subtotal. |
 | `WhatsAppFab` | Persistent fixed WhatsApp chat action with accessible label, pulse ring and safe-area offset; hidden while the cart drawer is open. |
 | `VisitorOfferBar` | Slim dismissible bar under the header for the active featured visitor offer; apply/dismiss controls and `?offer=` claiming. |
-| `SiteHeader` | Promo announcement bar with sheen, sticky header, desktop nav with underline growth, “Shop now”, order button with beacon badge, animated mobile menu dialog with scroll lock and Escape handling. |
+| `SiteHeader` | Promo announcement bar with sheen, sticky header, spacious desktop nav with underline growth and an accessible “More” disclosure (Sizes & Prices, Wholesale, Contact), “Shop now”, order button with beacon badge, animated mobile menu dialog with scroll lock and Escape handling. |
 | `SiteFooter` | Link columns, contact info, socials, review link, catalogue notice. |
 | `CartDrawer` | Right-side order drawer (dialog) with line items, `QtyStepper`, savings summary, empty state, “Review order”. |
 | `QtyStepper` | Accessible −/+ stepper with `aria-live` quantity. |

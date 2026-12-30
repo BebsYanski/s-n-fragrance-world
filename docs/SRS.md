@@ -224,9 +224,9 @@ requirements below are implemented unless marked otherwise.
 | ID | Priority | Requirement |
 | --- | --- | --- |
 | FR-NAV-01 | M | Every page uses a shared shell with a “Skip to content” link, sticky header and footer. `<title>` and meta description update on every route. |
-| FR-NAV-02 | M | The header shows the logo, links to Home, Shop, Collections, Sizes & Prices, Special Offers, Custom Blends, Wholesale, About Us and Contact, a search-free “Shop now” button on large screens, and an order button with a live bottle-count badge. |
+| FR-NAV-02 | M | The header shows the logo, a spacious desktop navigation with primary links to Home, Shop, Collections, Special Offers, Custom Blends and About Us plus a “More” disclosure containing Sizes & Prices, Wholesale and Contact, a search-free “Shop now” button on large screens, and an order button with a live bottle-count badge. |
 | FR-NAV-03 | M | When a promotion is active or upcoming, a slim gold announcement bar above the header links to `/offers` with the promotion kicker and title. It is absent when no promotion is live/upcoming. |
-| FR-NAV-04 | M | The active navigation item is visually and programmatically marked (`aria-current="page"`), including product detail pages under Shop. |
+| FR-NAV-04 | M | The active navigation item is visually and programmatically marked (`aria-current="page"`), including product detail pages under Shop and links inside the desktop “More” disclosure; “More” is highlighted while one of its pages is active. |
 | FR-NAV-05 | M | On screens narrower than the `xl` breakpoint the primary navigation is replaced by a full-screen menu dialog (role `dialog`, `aria-modal`, labelled “Menu”) with the same links, a WhatsApp button and the online-boutique note. |
 | FR-NAV-06 | M | The mobile menu closes on selecting a link, pressing Escape or tapping the close button. While open, page scrolling behind it is locked and restored on close. |
 | FR-NAV-07 | M | The footer repeats shop links (including “Wholesale & starter kits”), help links (sizes, delivery & pickup anchor, payment anchor, FAQ anchor, order review, about), location with “Online boutique · no walk-in store”, phone numbers as `tel:` links, social profiles, Google review link, catalogue notice and copyright. |
@@ -236,6 +236,7 @@ requirements below are implemented unless marked otherwise.
 | FR-NAV-11 | M | A persistent WhatsApp action (`WhatsAppFab`) stays fixed on every page with an accessible label, is hidden while the order drawer is open, and is raised above mobile order/order-review bars so it never overlaps them; it respects `prefers-reduced-motion`. |
 | FR-NAV-12 | M | A dismissible website visitor offer bar appears below the header while a featured visitor campaign is active, shows the code/offer and lets the visitor apply or dismiss it (dismissal remembered per campaign in localStorage); `?offer=CODE` claims a valid code automatically. |
 | FR-NAV-13 | M | Restrained micro-interactions (button sheen, logo shine, nav underline growth, cart-badge beat, product image zoom/sheen, field focus glow, FAQ hover, sticky WhatsApp pulse) are CSS/framer-motion based, performance-friendly, and disabled or collapsed under `prefers-reduced-motion: reduce`. |
+| FR-NAV-14 | M | The desktop “More” disclosure opens and closes on click, sets `aria-expanded`/`aria-controls`, closes on selecting a link, outside clicks, Escape and browser back/forward navigation, and keeps all links reachable by keyboard. |
 
 ### 4.2 Home page (`FR-HOME`)
 

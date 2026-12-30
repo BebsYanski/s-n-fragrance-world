@@ -16,7 +16,7 @@ Pages` run on every push to `main`; CI also runs on pull requests.
 | Types | `npm run typecheck` (`tsc --noEmit`) | Strict TypeScript with `noUnusedLocals`, `noUnusedParameters`; covers `src`, `worker` and `vite.config.ts`. |
 | Lint | `npm run lint` (`eslint .`) | JS/TS recommended rules, React Hooks rules, React Refresh export rule (passes with zero warnings). |
 | Format | `npm run format` (`prettier --check .`, CI only) | Formatting of code, JSON, YAML, Markdown, `index.html`; `.prettierignore` excludes build output, lockfile and generated public assets, `docs` folder. |
-| Unit tests | `npm test` (`vitest run`) | 61 tests: pricing (21), discounts (8), custom-blend messages (4), WhatsApp (9), wholesale (5), founders (3), testimonials (3), route SEO/canonical (3) and Worker redirect rules (5). |
+| Unit tests | `npm test` (`vitest run`) | 63 tests: pricing (21), discounts (8), custom-blend messages (4), WhatsApp (9), wholesale (5), founders (3), testimonials (3), navigation grouping (2), route SEO/canonical (3) and Worker redirect rules (5). |
 | Build | `npm run build` | Type-check, Vite production build, post-build (URL replacement, host fallback, sitemap 35 canonical entries, robots). |
 | Dependency audit | `npm audit` (manual/periodic, not wired as a failing CI step) | Zero known vulnerabilities (checked 28 Dec 2026). |
 

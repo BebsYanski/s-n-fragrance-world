@@ -1,6 +1,8 @@
 import type { Audience } from '../data/catalog'
 
-export const NAV_ITEMS: { to: string; label: string; end?: boolean }[] = [
+export type NavItem = { to: string; label: string; end?: boolean }
+
+export const NAV_ITEMS: NavItem[] = [
   { to: '/', label: 'Home', end: true },
   { to: '/shop', label: 'Shop' },
   { to: '/collections', label: 'Collections' },
@@ -11,6 +13,13 @@ export const NAV_ITEMS: { to: string; label: string; end?: boolean }[] = [
   { to: '/about', label: 'About Us' },
   { to: '/contact', label: 'Contact' },
 ]
+
+// Keep the desktop bar spacious: secondary destinations live in a “More”
+// disclosure, while the mobile menu and footer still show every link.
+const MORE_NAV_PATHS = new Set(['/sizes-prices', '/wholesale', '/contact'])
+
+export const PRIMARY_NAV_ITEMS = NAV_ITEMS.filter((item) => !MORE_NAV_PATHS.has(item.to))
+export const MORE_NAV_ITEMS = NAV_ITEMS.filter((item) => MORE_NAV_PATHS.has(item.to))
 
 export const shopAudienceHref = (audience: Audience) => `/shop?audience=${audience}`
 export const shopCollectionHref = (collectionId: string) => `/shop?collection=${collectionId}`

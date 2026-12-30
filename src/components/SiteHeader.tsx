@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { Menu, ShoppingBag, X } from 'lucide-react'
+import { ChevronDown, Menu, ShoppingBag, X } from 'lucide-react'
 import { Logo } from './Logo'
 import { WhatsAppLink } from './Buttons'
 import { buttonClass } from '../lib/buttonStyles'
-import { NAV_ITEMS } from '../lib/navigation'
+import { MORE_NAV_ITEMS, NAV_ITEMS, PRIMARY_NAV_ITEMS } from '../lib/navigation'
 import { cart, useCart } from '../lib/cart'
 import { quickMessage } from '../lib/whatsapp'
 import { siteConfig } from '../data/config'
@@ -14,6 +14,8 @@ import { featuredPromotion } from '../lib/pricing'
 export function SiteHeader() {
   const { lines, lastAdded } = useCart()
   const [menu, setMenu] = useState(false)
+  const [moreOpen, setMoreOpen] = useState(false)
+  const moreRef = useRef<HTMLDivElement>(null)
   const location = useLocation()
   const count = lines.reduce((s, l) => s + l.qty, 0)
   const promo = featuredPromotion()
@@ -36,11 +38,36 @@ export function SiteHeader() {
     }
   }, [menu])
 
+  // Close the desktop “More” disclosure on outside clicks, Escape and browser
+  // back/forward navigation (links inside the panel close it on click).
+  useEffect(() => {
+    const close = () => setMoreOpen(false)
+    window.addEventListener('popstate', close)
+    return () => window.removeEventListener('popstate', close)
+  }, [])
+
+  useEffect(() => {
+    if (!moreOpen) return
+    const onPointerDown = (e: MouseEvent) => {
+      if (!moreRef.current?.contains(e.target as Node)) setMoreOpen(false)
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMoreOpen(false)
+    }
+    document.addEventListener('mousedown', onPointerDown)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [moreOpen])
+
   const isActive = (to: string, end?: boolean) => {
     if (end) return location.pathname === to
     if (to === '/shop') return location.pathname === '/shop' || onFragrance
     return location.pathname === to || location.pathname.startsWith(`${to}/`)
   }
+  const moreActive = MORE_NAV_ITEMS.some((n) => isActive(n.to, n.end))
 
   return (
     <>
@@ -70,15 +97,15 @@ export function SiteHeader() {
             </Link>
           </div>
 
-          <nav className="hidden items-center gap-4 xl:flex 2xl:gap-5" aria-label="Main">
-            {NAV_ITEMS.map((n) => {
+          <nav className="hidden items-center gap-6 xl:flex 2xl:gap-8" aria-label="Main">
+            {PRIMARY_NAV_ITEMS.map((n) => {
               const active = isActive(n.to, n.end)
               return (
                 <Link
                   key={n.to}
                   to={n.to}
                   aria-current={active ? 'page' : undefined}
-                  className={`group relative py-2 text-[12px] font-medium uppercase tracking-[0.14em] transition-colors duration-150 ${
+                  className={`group relative py-2 text-[12px] font-medium uppercase tracking-[0.14em] whitespace-nowrap transition-colors duration-150 ${
                     active ? 'text-gold' : 'text-ivory/75 hover:text-ivory'
                   }`}
                 >
@@ -92,6 +119,63 @@ export function SiteHeader() {
                 </Link>
               )
             })}
+
+            <div ref={moreRef} className="relative">
+              <button
+                type="button"
+                aria-expanded={moreOpen}
+                aria-controls="desktop-more-menu"
+                onClick={() => setMoreOpen((open) => !open)}
+                className={`group relative inline-flex items-center gap-1 py-2 text-[12px] font-medium uppercase tracking-[0.14em] whitespace-nowrap transition-colors duration-150 ${
+                  moreActive || moreOpen ? 'text-gold' : 'text-ivory/75 hover:text-ivory'
+                }`}
+              >
+                More
+                <ChevronDown
+                  className={`size-3.5 transition-transform duration-200 ${moreOpen ? 'rotate-180' : ''}`}
+                  strokeWidth={1.75}
+                  aria-hidden
+                />
+                <span
+                  className={`absolute inset-x-0 -bottom-0.5 h-px origin-left bg-gold transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+                    moreActive || moreOpen ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
+                  }`}
+                  aria-hidden
+                />
+              </button>
+
+              <AnimatePresence>
+                {moreOpen && (
+                  <motion.div
+                    id="desktop-more-menu"
+                    initial={{ opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={reduceMotion ? { duration: 0 } : { duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
+                    className="absolute right-0 top-full z-50 w-56 pt-3"
+                  >
+                    <div className="divide-y divide-ivory/[0.07] overflow-hidden rounded-sm border border-ivory/10 bg-ink shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
+                      {MORE_NAV_ITEMS.map((n) => {
+                        const active = isActive(n.to, n.end)
+                        return (
+                          <Link
+                            key={n.to}
+                            to={n.to}
+                            onClick={() => setMoreOpen(false)}
+                            aria-current={active ? 'page' : undefined}
+                            className={`block px-5 py-3.5 text-[11px] font-medium uppercase tracking-[0.14em] transition-colors duration-150 ${
+                              active ? 'text-gold' : 'text-ivory/75 hover:bg-ivory/5 hover:text-gold-soft'
+                            }`}
+                          >
+                            {n.label}
+                          </Link>
+                        )
+                      })}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           </nav>
 
           <div className="flex items-center gap-3">

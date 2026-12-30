@@ -76,7 +76,7 @@ recreated as a component library with Tailwind v4 tokens
 | Content pages | Collections, Sizes & Prices, Special Offers (live expiry), Wholesale & Starter Kits, About, Contact (delivery/payment/FAQ anchors), Home sections (incl. wholesale teaser), Google review invitation, honest online-only messaging. |
 | SEO / metadata | `index.html` meta, Open Graph/Twitter, JSON-LD `OnlineStore`, `usePageMeta` per route, `og-image.jpg`, icons, manifest, generated `sitemap.xml` (35 canonical URLs at 30 Dec 2026) and `robots.txt`. |
 | Hosting | `scripts/postbuild.mjs` (URL injection, Workers/Pages/GitHub Pages fallback, sitemap, robots), Cloudflare Workers Builds (primary), GitHub Actions CI and Pages deploy workflows, base-path-safe assets. |
-| Quality | ESLint 9 flat config, Prettier, strict TypeScript, Vitest (61 tests at 30 Dec 2026), headless-Chrome QA sweeps. |
+| Quality | ESLint 9 flat config, Prettier, strict TypeScript, Vitest (63 tests at 30 Dec 2026), headless-Chrome QA sweeps. |
 | Documentation | This `docs/` set and a new root README. |
 
 ### Discarded
